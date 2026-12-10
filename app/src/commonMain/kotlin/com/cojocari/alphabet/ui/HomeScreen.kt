@@ -491,7 +491,7 @@ fun HomeScreen(
                     ) {
                         row.forEach { world ->
                             Box(Modifier.width(tileWidth)) {
-                                WorldTile(worldIcon(world), world.colors, world.label(t), tileHeight, delayIndex = world.ordinal) {
+                                WorldTile(worldIcon(world), world.colors, world.label(t), tileWidth, tileHeight, delayIndex = world.ordinal) {
                                     feltSounds.pop()
                                     speaker.say(world.label(t))
                                     onWorld(world)
@@ -516,10 +516,16 @@ private fun WorldTile(
     icon: DrawableResource,
     colors: List<Color>,
     label: String,
+    width: Dp,
     height: Dp,
     delayIndex: Int,
     onClick: () -> Unit,
 ) {
+    // Sized from the tile's width as well as its height, with room kept for
+    // the label underneath, so the icon (bob and tilt included) always sits
+    // fully inside the tile and clear of the stitching on phone and tablet.
+    val iconSize = minOf(height * 0.42f, width - 44.dp, height - 58.dp)
+        .coerceIn(40.dp, 128.dp)
     val anim = rememberInfiniteTransition(label = "tile")
     val bob by anim.animateFloat(
         initialValue = -6f,
@@ -556,13 +562,21 @@ private fun WorldTile(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceEvenly,
         ) {
-            FeltIcon(
-                icon,
-                Modifier
-                    .offset(y = bob.dp)
-                    .rotate(tilt)
-                    .size((height.value * 0.44f).coerceIn(46f, 140f).dp),
-            )
+            // Reserved box a little bigger than the icon, so the bob and
+            // tilt move inside it instead of pushing into the stitching
+            // above or the label below.
+            Box(
+                modifier = Modifier.size(iconSize + 14.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                FeltIcon(
+                    icon,
+                    Modifier
+                        .offset(y = bob.dp)
+                        .rotate(tilt)
+                        .size(iconSize),
+                )
+            }
             com.cojocari.alphabet.ui.components.FitText(
                 label,
                 // Side room so a long label ("Colors & Shapes" on a phone) wraps or shrinks before it touches the stitching.
@@ -612,6 +626,7 @@ fun WorldScreen(world: World, onBack: () -> Unit, onGame: (GameId) -> Unit, onLo
             val rows = (world.games.size + columns - 1) / columns
             val gap = 16.dp
             val tileHeight = ((maxHeight - gap * (rows - 1)) / rows).coerceIn(130.dp, 300.dp)
+            val tileWidth = (maxWidth - gap * (columns - 1)) / columns
             LazyVerticalGrid(
                 columns = GridCells.Fixed(columns),
                 horizontalArrangement = Arrangement.spacedBy(gap),
@@ -628,6 +643,7 @@ fun WorldScreen(world: World, onBack: () -> Unit, onGame: (GameId) -> Unit, onLo
                             .height(tileHeight)
                             .shadow(8.dp, RoundedCornerShape(32.dp))
                             .clip(RoundedCornerShape(32.dp))
+                            .background(FeltColors.Cream)
                             .border(5.dp, color, RoundedCornerShape(32.dp))
                             .bouncyClick {
                                 feltSounds.pop()
@@ -645,8 +661,17 @@ fun WorldScreen(world: World, onBack: () -> Unit, onGame: (GameId) -> Unit, onLo
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center,
                         ) {
-                            // Big realistic felt icon filling the tile, gently bobbing.
-                            val iconSize = (tileHeight.value * 0.62f).coerceIn(84f, 190f).dp
+                            // Big realistic felt icon, gently bobbing. Sized
+                            // from the tile width too, not height alone: on
+                            // a phone the tile is far narrower than it is
+                            // tall, and a height-only size pushed the icon
+                            // past the tile edge where it was cut off. Room
+                            // is also kept for the label underneath.
+                            val iconSize = minOf(
+                                tileHeight * 0.56f,
+                                tileWidth - 48.dp,
+                                tileHeight - 62.dp,
+                            ).coerceIn(64.dp, 176.dp)
                             val tileAnim = rememberInfiniteTransition(label = "gameTile")
                             val iconBob by tileAnim.animateFloat(
                                 initialValue = -4f, targetValue = 4f,
@@ -659,9 +684,12 @@ fun WorldScreen(world: World, onBack: () -> Unit, onGame: (GameId) -> Unit, onLo
                                 label = "iconTilt",
                             )
                             // Realistic felt icon directly on the patch, no flat
-                            // circle behind it; gentle bob/tilt only.
+                            // circle behind it; gentle bob/tilt only. The
+                            // reserved box is a little bigger than the icon
+                            // so that movement stays inside the tile and
+                            // clear of the label.
                             Box(
-                                modifier = Modifier.size(iconSize),
+                                modifier = Modifier.size(iconSize + 12.dp),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 GameTileIcon(
@@ -675,8 +703,10 @@ fun WorldScreen(world: World, onBack: () -> Unit, onGame: (GameId) -> Unit, onLo
                                 fontSize = 27.sp,
                                 fontWeight = FontWeight.Black,
                                 color = FeltColors.Ink,
+                                textAlign = TextAlign.Center,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(horizontal = 8.dp),
                             )
                         }
                         if (demo) {
@@ -846,21 +876,28 @@ private fun gameIcon(game: GameId): DrawableResource = when (game) {
 
 /**
  * Icon for a game tile. Shapes and Colors use felt-photo images like the
- * other games (Free Draw's felt brush): Shapes shows the felt toy star and
- * circle, Colors the felt rainbow with grapes. Every other game keeps its
- * unique felt icon, large and direct on the tile patch.
+ * other games (Free Draw's felt brush): Shapes shows the felt toy star with
+ * the circle, Colors the felt rainbow with grapes. Every other game keeps
+ * its unique felt icon, large and direct on the tile patch.
+ *
+ * The two-photo tiles keep the photos apart: one big photo and one smaller
+ * one in the opposite corner, with a gap between them and an inset from the
+ * edge of the icon box. Overlapping them let the top photo's pale felt halo
+ * bite a notch out of the one beneath, and photos flush with the box edge
+ * were cut off by the tile when the tile was narrow. Nothing here touches
+ * or crosses another photo, so both read as whole felt toys on the patch.
  */
 @Composable
 private fun GameTileIcon(game: GameId, modifier: Modifier = Modifier) {
     when (game) {
-        GameId.Shapes -> Box(modifier) {
-            FeltIcon(Res.drawable.shape_circle, Modifier.fillMaxSize(0.72f).align(Alignment.BottomStart))
-            FeltIcon(Res.drawable.shape_star, Modifier.fillMaxSize(0.78f).align(Alignment.TopEnd))
+        GameId.Shapes -> Box(modifier.padding(6.dp)) {
+            FeltIcon(Res.drawable.shape_star, Modifier.fillMaxSize(0.62f).align(Alignment.TopEnd))
+            FeltIcon(Res.drawable.shape_circle, Modifier.fillMaxSize(0.32f).align(Alignment.BottomStart))
         }
-        GameId.Colors -> Box(modifier) {
-            FeltIcon(Res.drawable.icon_rainbow, Modifier.fillMaxSize(0.82f).align(Alignment.TopStart))
-            FeltIcon(Res.drawable.icon_grapes, Modifier.fillMaxSize(0.62f).align(Alignment.BottomEnd))
+        GameId.Colors -> Box(modifier.padding(6.dp)) {
+            FeltIcon(Res.drawable.icon_rainbow, Modifier.fillMaxSize(0.64f).align(Alignment.TopStart))
+            FeltIcon(Res.drawable.icon_grapes, Modifier.fillMaxSize(0.30f).align(Alignment.BottomEnd))
         }
-        else -> FeltIcon(gameIcon(game), modifier)
+        else -> FeltIcon(gameIcon(game), modifier.padding(4.dp))
     }
 }

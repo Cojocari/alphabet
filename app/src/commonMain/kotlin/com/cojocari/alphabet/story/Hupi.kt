@@ -57,7 +57,6 @@ val ScarfColors = listOf(
 
 private val Ink = Color(0xFF2B2118)
 private val Cream = Color(0xFFFFF6E5)
-private val BellyFelt = Color(0xFFE8DCC8)
 private val Beak = Color(0xFFF28C28)
 private val CapDark = Color(0xFF2B2D42)
 private val Gold = Color(0xFFF2B705)
@@ -65,9 +64,10 @@ private val Gold = Color(0xFFF2B705)
 /**
  * Hupi the felt owl (the same felt Hupi as home), growing through the story.
  * [stage] is the number of chapters finished: 0 is a fluffy chick (smaller,
- * no scarf, head tuft); then he gets a scarf (1, in the child's chosen
- * [scarf] colour), backpack (2), glasses (3), book (4), purse (5),
- * pencil (6) and the graduation cap (7). Accessories and mood faces are
+ * head tuft, the felt image's own scarf showing); then he gets a scarf
+ * (1, in the child's chosen [scarf] colour), backpack (2), glasses (3),
+ * book (4), purse (5), pencil (6) and the graduation cap (7).
+ * Accessories and mood faces are
  * felt-style overlays drawn over the felt base image. He breathes, blinks,
  * flaps when happy and hops when tapped; timings unchanged.
  */
@@ -130,7 +130,7 @@ fun Hupi(
             },
             contentScale = ContentScale.Fit,
         )
-        // In front: scarf or chick belly, book, purse, mood face, glasses, cap.
+        // In front: chick tuft or recoloured scarf, book, purse, mood face, glasses, cap.
         Canvas(Modifier.fillMaxSize()) { drawFront(stage, shownMood, scarf) }
         // "?" or "💤" just above his right ear.
         val mark = when (mood) { Mood.Puzzled -> "?"; Mood.Sleepy -> "💤"; else -> null }
@@ -207,9 +207,8 @@ private fun DrawScope.drawBehind(stage: Int) {
 private fun DrawScope.drawFront(stage: Int, mood: Mood, scarf: Color) {
     val g = Geo(size.width, size.height, stage)
     if (stage == 0) {
-        // Chick: felt belly patch sewn over the baked scarf, fluffy tuft.
-        drawOval(BellyFelt, g.p(0.27f, 0.46f), Size(g.u(0.50f), g.u(0.44f)))
-        drawOval(Color(0xFFC9B391), g.p(0.27f, 0.46f), Size(g.u(0.50f), g.u(0.44f)), style = stitch(g.u(0.009f)))
+        // Chick: fluffy tuft only, no belly patch, so the felt image's red
+        // scarf stays fully visible. Smaller size plus tuft reads young.
         drawPath(
             path {
                 moveTo(g.x(0.48f), g.y(0.075f)); lineTo(g.x(0.50f), g.y(0.005f))

@@ -5,6 +5,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Box
@@ -24,14 +25,18 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cojocari.alphabet.resources.patch_square
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.painterResource
 
 /**
  * A big square felt pillow answer button with a stitched border. [right] makes it grow, [faded] dims it (wrong guess or
@@ -74,7 +79,10 @@ fun ChoiceTile(
             }
             .scale(scale)
             .alpha(fade)
-            .then(if (plain) Modifier else Modifier.shadow(10.dp, RoundedCornerShape(32.dp)).clip(RoundedCornerShape(32.dp)))
+            // Shadow shape is a share of the tile, like the patch's own rounded
+            // corners, so big tablet tiles get no squarer shadow silhouette
+            // behind the patch. Clip stays 32.dp so the corner star is kept.
+            .then(if (plain) Modifier else Modifier.shadow(10.dp, RoundedCornerShape(percent = 30)).clip(RoundedCornerShape(32.dp)))
             .bouncyClick {
                 if (!isAnswer) {
                     scope.launch {
@@ -103,11 +111,18 @@ fun ChoiceTile(
             }
             return@Box
         }
-        // Real felt patch; the tile colour washes over it so each answer keeps its colour.
-        FeltPatchImage(
-            resource = com.cojocari.alphabet.resources.Res.drawable.patch_square,
-            tint = color.copy(alpha = 0.45f),
+        // Real felt patch; the tile colour washes over it so each answer keeps
+        // its colour. Tint the patch image itself with SrcAtop, not a square
+        // colour box over it: the patch corners are transparent and their
+        // radius grows with the tile, so a square wash showed as a tinted
+        // square behind the rounded corners on big tablet tiles. SrcAtop
+        // keeps the same 0.45 wash on the felt and nothing outside it.
+        Image(
+            painter = painterResource(com.cojocari.alphabet.resources.Res.drawable.patch_square),
+            contentDescription = null,
             modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop,
+            colorFilter = ColorFilter.tint(color.copy(alpha = 0.45f), BlendMode.SrcAtop),
         )
         // Shrink longer answers so letters/words always fit inside the patch, and never let the
         // text grow past the patch's stitched edge on small tiles (four in a row on a phone).

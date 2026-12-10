@@ -499,3 +499,17 @@ exact), ChoiceTile felt wobble tilt + star pop on existing spring.
 No logic/strings/voice/timing changes. Remaining: image fixes (halos,
 shape shadows/edges, tile notches), felt lock/undo/bin/save/brush icons,
 free-draw placed stamps still emoji in saved image.
+
+### Claude fixes round (Muse, uncompiled)
+Chick stage 0: cream belly oval removed from drawFront so felt scarf is
+fully visible; shrink + tuft keep young read. Answer tiles: patch tint is
+now SrcAtop on the felt image itself (no square wash behind rounded
+corners on tablet), shadow shape proportional; text cap/wobble unchanged.
+Sticker scene: felt scenery finish (stitched sun/clouds/hills/tree meadow,
+scalloped stitched wave bands/fish/coral sea, stitched nebula/moon/planet
+space; no gradients; drag/bin/save exact). World/game tiles: icons sized
+by min(width,height) with insets, Shapes star+circle and Colors
+rainbow+grapes separated (no halo notch/cutoff), opaque tile background.
+Kept: HupiRepeat badge layout, Shapes own colours (no tint/greyscale),
+subtraction/Compare layouts, prompt bubble fill, tile text cap.
+No logic/strings/voice/timing changes.
