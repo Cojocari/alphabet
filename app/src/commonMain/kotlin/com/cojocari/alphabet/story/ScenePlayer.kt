@@ -20,7 +20,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -219,16 +220,15 @@ private fun StageLayout(showHupi: Boolean, hupi: @Composable () -> Unit, content
             content()
         } else if (wide) {
             Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.fillMaxHeight(0.6f).weight(0.28f), contentAlignment = Alignment.Center) {
-                    Box(Modifier.aspectRatio(1f)) { hupi() }
-                }
+                Box(Modifier.fillMaxHeight(0.6f).weight(0.28f), contentAlignment = Alignment.Center) { hupi() }
                 Box(Modifier.weight(1f).fillMaxHeight()) { content() }
             }
         } else {
             Column(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f).fillMaxWidth()) { content() }
                 Box(Modifier.height(130.dp).fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
-                    Box(Modifier.size(130.dp)) { hupi() }
+                    // Wider than Hupi, so his speaker badge sits beside him, never over his head.
+                    Box(Modifier.height(130.dp).width(130.dp + 64.dp)) { hupi() }
                 }
             }
         }
@@ -245,23 +245,35 @@ private fun HupiRepeat(stage: Int, mood: Mood, scarf: Color, prompt: String?) {
     val speaker = LocalSpeaker.current
     val again = prompt?.takeIf { it.isNotBlank() }?.let { { speaker.say(it) } }
     val pulse by rememberInfiniteTransition(label = "again").animateFloat(1f, 1.12f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "a")
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val badge = (maxWidth * 0.3f).coerceIn(48.dp, 84.dp)
-        Hupi(stage, mood, Modifier.fillMaxSize(), scarf, onTap = again)
-        if (again != null) {
-            Box(
-                Modifier
-                    .align(Alignment.TopEnd)
-                    .offset(x = -badge * 0.3f, y = badge * 0.45f)
-                    .size(badge)
-                    .scale(pulse)
-                    .shadow(6.dp, CircleShape)
-                    .clip(CircleShape)
-                    .background(Color.White)
-                    .border(3.dp, Color(0xFFFFB703), CircleShape)
-                    .bouncyClick { again() },
-                contentAlignment = Alignment.Center,
-            ) { com.cojocari.alphabet.ui.components.FeltPicture("🔊", badge * 0.62f) }
+    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        // Hupi and the badge each have their own column, side by side: the badge sits right
+        // next to Hupi's head, never on it. Hupi's hop when tapped only moves him up, his "?"
+        // stays inside his own square, and [gap] leaves room for the badge's 12% pulse.
+        // The badge's column is kept even when there is no badge, so Hupi never changes size
+        // or place between steps.
+        val badge = (minOf(maxWidth, maxHeight) * 0.32f).coerceIn(48.dp, 84.dp)
+        val gap = badge * 0.1f + 4.dp
+        val hupiSide = minOf(maxHeight, maxWidth - badge - gap).coerceAtLeast(48.dp)
+        Row(verticalAlignment = Alignment.Top) {
+            Box(Modifier.size(hupiSide)) {
+                Hupi(stage, mood, Modifier.fillMaxSize(), scarf, onTap = again)
+            }
+            Spacer(Modifier.width(gap))
+            Box(Modifier.padding(top = hupiSide * 0.12f).size(badge)) {
+                if (again != null) {
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .scale(pulse)
+                            .shadow(6.dp, CircleShape)
+                            .clip(CircleShape)
+                            .background(Color.White)
+                            .border(3.dp, Color(0xFFFFB703), CircleShape)
+                            .bouncyClick { again() },
+                        contentAlignment = Alignment.Center,
+                    ) { com.cojocari.alphabet.ui.components.FeltPicture("🔊", badge * 0.62f) }
+                }
+            }
         }
     }
 }
