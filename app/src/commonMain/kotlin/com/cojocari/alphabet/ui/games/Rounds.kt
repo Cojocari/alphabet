@@ -274,7 +274,8 @@ fun compareRound(language: Language, d: Difficulty, rnd: Random = Random.Default
  */
 @Composable
 internal fun Sum(thing: String, a: Int, b: Int, sign: String, result: String, crossed: Boolean, showThings: Boolean) {
-    ScaleToFit {
+    // Grows into the big bubble on tablets, so the pictures are easy to count.
+    ScaleToFit(maxGrow = 1.8f) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
