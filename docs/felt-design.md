@@ -288,3 +288,17 @@ cream halo copy behind each letter (felt cut-out feel). Question cloud
 redrawn as one smooth organic cloud path (cream fill, dashed stitched
 border following outline, soft offset shadow) instead of pill with bumps.
 Layout, words, voice and responsive sizes unchanged.
+
+## Greeting centred (2026-12-10)
+Adrian asked for the greeting elements centred. The hello letters and the
+question cloud now sit on the screen centre axis (same axis as the
+adventure banner) in portrait phone, landscape phone and tablet:
+greeting column is full-width/width-capped with CenterHorizontally in a
+centred box, cloud centred under the hello, question text centred.
+Previously phone portrait left-aligned the greeting beside Hupi, and
+landscape/tablet centred the greeting-plus-friends group, leaving the
+text left of centre. Hupi/friends now overlay the bottom end of the
+greeting box (portrait Hupi 76 dp so he clears the centred hello and
+stands in front of the cloud edge, not the text), so greeting height and
+worlds fit are unchanged. Colours, cloud shape, words, voice and type
+sizes from the colour/shape refinement unchanged.

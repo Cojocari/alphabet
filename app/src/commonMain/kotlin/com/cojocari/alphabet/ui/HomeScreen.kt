@@ -251,8 +251,11 @@ fun HomeScreen(
         // on a soft white cloud patch. Same t.greet words and voice, split
         // for presentation only. Smaller on short landscape phones; the
         // hello shrinks for long names so it always fits on one line.
-        // Phone held upright: the hello goes on the left with Hupi beside it on the right, so the text
-        // stays off the scene's sun (top right) and the worlds below get enough height to fit.
+        // Adrian: the greeting elements are centred on screen (same centre
+        // axis as the adventure banner below) in every layout. Hupi and his
+        // friends overlay the end of the greeting box instead of sitting in
+        // a row beside it, so they no longer pull the text off centre and
+        // the greeting keeps its height (the worlds below still fit).
         val phonePortrait = !wide && !shortScreen && compact
         val greeting: @Composable (Modifier) -> Unit = { greetingModifier ->
             val words = t.greet(progress.childName)
@@ -273,7 +276,7 @@ fun HomeScreen(
             )
             Column(
                 modifier = greetingModifier.padding(top = if (shortScreen) 4.dp else 8.dp),
-                horizontalAlignment = if (phonePortrait) Alignment.Start else Alignment.CenterHorizontally,
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Row(
                     modifier = Modifier.semantics { contentDescription = hello },
@@ -391,28 +394,27 @@ fun HomeScreen(
             )
         }
         if (shortScreen) {
-            // Short landscape phone: greeting beside Hupi so the banner,
+            // Short landscape phone: centred greeting, Hupi overlaid at the end, so the banner,
             // tiles and controls stay reachable in about 400 dp of height.
-            Row(
+            Box(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically,
+                contentAlignment = Alignment.Center,
             ) {
-                greeting(Modifier.weight(1f, fill = false).widthIn(max = 560.dp))
-                Spacer(Modifier.width(16.dp))
-                tapHupi(84.dp)
+                greeting(Modifier.widthIn(max = 520.dp))
+                Box(Modifier.align(Alignment.BottomEnd)) { tapHupi(84.dp) }
             }
         } else if (wide) {
-            // Landscape tablet / iPad: greeting beside Hupi and his friends, on one line. Stacked, they
+            // Landscape tablet / iPad: centred greeting, Hupi and friends overlaid at the end. Stacked, they
             // took so much height that the second row of worlds was pushed off the screen.
-            Row(
+            Box(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically,
+                contentAlignment = Alignment.Center,
             ) {
-                greeting(Modifier.weight(1f, fill = false).widthIn(max = 620.dp))
-                Spacer(Modifier.width(24.dp))
-                Row(verticalAlignment = Alignment.Bottom) {
+                greeting(Modifier.widthIn(max = 560.dp))
+                Row(
+                    modifier = Modifier.align(Alignment.BottomEnd),
+                    verticalAlignment = Alignment.Bottom,
+                ) {
                     FeltFox(Modifier.size(if (roomy) 72.dp else 60.dp))
                     tapHupi(if (roomy) 112.dp else 100.dp)
                     FeltBunny(Modifier.size(if (roomy) 76.dp else 64.dp))
@@ -420,16 +422,17 @@ fun HomeScreen(
                 }
             }
         } else if (phonePortrait) {
-            // Phone held upright: hello + question on the left, Hupi on the right in front of the sun.
+            // Phone held upright: hello + cloud centred on screen, Hupi
+            // overlaid at the bottom end (76 dp so he clears the centred
+            // hello; he stands in front of the cloud's edge, not the text).
             // The fox, bunny and hedgehog row is left out here: it cost the height the worlds need
             // (Hupi's friends still appear on the story banner and in the story).
-            Row(
+            Box(
                 modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                contentAlignment = Alignment.Center,
             ) {
-                greeting(Modifier.weight(1f))
-                Spacer(Modifier.width(8.dp))
-                tapHupi(96.dp)
+                greeting(Modifier.fillMaxWidth())
+                Box(Modifier.align(Alignment.BottomEnd)) { tapHupi(76.dp) }
             }
         } else {
             // Portrait tablet: greeting centred at the top, Hupi and
