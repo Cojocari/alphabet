@@ -38,7 +38,14 @@ import com.cojocari.alphabet.data.LocalProgress
 import com.cojocari.alphabet.data.StarsPerSticker
 import com.cojocari.alphabet.data.Stickers
 import com.cojocari.alphabet.i18n.LocalLanguage
+import com.cojocari.alphabet.resources.Res
+import com.cojocari.alphabet.resources.patch_square
 import com.cojocari.alphabet.ui.components.FeltBunny
+import com.cojocari.alphabet.ui.components.FeltColors
+import com.cojocari.alphabet.ui.components.FeltPatchImage
+import com.cojocari.alphabet.ui.components.FeltPicture
+import com.cojocari.alphabet.ui.components.LinenBackground
+import com.cojocari.alphabet.ui.components.stitchedBorder
 import com.cojocari.alphabet.ui.components.FeltFox
 import com.cojocari.alphabet.ui.components.FeltHedgehog
 import com.cojocari.alphabet.ui.components.FeltHupi
@@ -58,6 +65,7 @@ fun StickersScreen(onBack: () -> Unit, onScene: () -> Unit) {
 
     LaunchedEffect(Unit) { speaker.say(t.stickerBook(won)) }
 
+    LinenBackground(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
         val compact = com.cojocari.alphabet.ui.components.isCompactWidth()
         TopBar(onBack = onBack) {
@@ -66,18 +74,17 @@ fun StickersScreen(onBack: () -> Unit, onScene: () -> Unit) {
             if (progress.starsToNextSticker > 0) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(end = if (compact) 8.dp else 16.dp)) {
                     repeat(StarsPerSticker) { i ->
-                        Text(
-                            if (i < StarsPerSticker - progress.starsToNextSticker) "⭐" else "☆",
-                            fontSize = if (compact) 20.sp else 30.sp,
-                            color = Color(0xFFFFB703),
-                            fontWeight = FontWeight.Bold,
-                        )
+                        if (i < StarsPerSticker - progress.starsToNextSticker) {
+                            FeltStar(Modifier.size(if (compact) 24.dp else 34.dp))
+                        } else {
+                            Text("☆", fontSize = if (compact) 20.sp else 30.sp, color = FeltColors.Orange, fontWeight = FontWeight.Bold)
+                        }
                     }
-                    Text("🎁", fontSize = if (compact) 26.sp else 34.sp, modifier = Modifier.padding(start = if (compact) 4.dp else 8.dp))
+                    FeltPicture("🎁", if (compact) 30.dp else 40.dp, Modifier.padding(start = if (compact) 4.dp else 8.dp))
                 }
             }
             // Play with the stickers in a picture.
-            com.cojocari.alphabet.ui.components.RoundButton("🏞️", Color(0xFF7BD389), onClick = { sfx.tap(); onScene() }, size = if (compact) 56.dp else 72.dp)
+            com.cojocari.alphabet.ui.components.RoundButton("🌈", Color(0xFF7BD389), onClick = { sfx.tap(); onScene() }, size = if (compact) 56.dp else 72.dp)
             }
         }
         LazyVerticalGrid(
@@ -91,13 +98,15 @@ fun StickersScreen(onBack: () -> Unit, onScene: () -> Unit) {
                 val scope = rememberCoroutineScope()
                 val bounce = remember { Animatable(1f) }
                 val has = i < won
+                val patchTints = listOf(FeltColors.Coral, FeltColors.Sunshine, FeltColors.Mint, FeltColors.Sky, FeltColors.Grape, FeltColors.Rose)
                 Box(
                     modifier = Modifier
                         .aspectRatio(1f)
                         .scale(bounce.value)
                         .shadow(if (has) 6.dp else 0.dp, CircleShape)
                         .clip(CircleShape)
-                        .background(if (has) Color.White else Color(0x22000000))
+                        .background(if (has) FeltColors.Cream else Color(0x22000000))
+                        .stitchedBorder(if (has) patchTints[i % patchTints.size] else Color(0x33000000), corner = 48.dp, inset = 5.dp)
                         .bouncyClick {
                             if (has) {
                                 sfx.pop()
@@ -109,10 +118,16 @@ fun StickersScreen(onBack: () -> Unit, onScene: () -> Unit) {
                         },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(if (has) sticker else "?", fontSize = if (has) 54.sp else 34.sp, color = Color(0x55000000), fontWeight = FontWeight.Black)
+                    if (has) {
+                        FeltPatchImage(Res.drawable.patch_square, patchTints[i % patchTints.size].copy(alpha = 0.18f), Modifier.fillMaxSize())
+                        FeltPicture(sticker, 64.dp, fallbackSize = 54.sp)
+                    } else {
+                        Text("?", fontSize = 34.sp, color = Color(0x55000000), fontWeight = FontWeight.Black)
+                    }
                 }
             }
         }
+    }
     }
 }
 
@@ -157,7 +172,7 @@ fun NewStickerOverlay(sticker: String, onDone: () -> Unit) {
                 contentAlignment = Alignment.Center,
             ) {
                 FeltStar(Modifier.fillMaxSize())
-                Text(sticker, fontSize = 120.sp)
+                FeltPicture(sticker, 170.dp, fallbackSize = 120.sp)
             }
             Row(
                 modifier = Modifier.padding(top = 8.dp),
@@ -169,7 +184,9 @@ fun NewStickerOverlay(sticker: String, onDone: () -> Unit) {
                 FeltBunny(Modifier.size(84.dp))
                 FeltHedgehog(Modifier.size(72.dp))
             }
-            Text("🎉 📒 🎉", fontSize = 48.sp, modifier = Modifier.padding(top = 12.dp))
+            Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FeltStar(Modifier.size(40.dp)); FeltStar(Modifier.size(52.dp)); FeltStar(Modifier.size(40.dp))
+            }
         }
         com.cojocari.alphabet.ui.components.Celebration(trigger = 1)
     }

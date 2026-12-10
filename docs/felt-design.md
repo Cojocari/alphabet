@@ -221,3 +221,24 @@ animals to felt animals, home/gear/gift/speaker/back buttons to felt versions, L
   `icon-toy` (sitting teddy with a red bow, the old one looked like the bear) and the new `icon-yoyo`
   (`Res.drawable.icon_yoyo`). Not mapped yet: cloud, toy and yo-yo still show their emoji until Muse maps
   them in `FeltIcons.kt`.
+
+## Muse round after 9e71f11: cloud/toy/yo-yo + sticker album/scene + rest
+- FeltIcons.kt: cloud, toy and yo-yo now map to the redone felt icons
+  (icon_cloud, icon_toy, icon_yoyo); no letter picture falls back to emoji
+  for those three any more.
+- Sticker album (StickersScreen): linen background, earned stickers on cream
+  felt patches with rotating stitched ring colours and felt pictures, locked
+  stickers stay dim with "?", star progress uses felt stars, gift and scene
+  buttons felt. Reward overlay sticker is a felt picture, emoji line replaced
+  by felt stars. Behaviour, timing, voice and clicks unchanged.
+- Sticker scene (StickerSceneScreen): linen background, stitched frame around
+  the picture, felt scene-picker pictures (flower, whale, rocket), placed
+  stickers and tray stickers are felt pictures (drag, bin and saving
+  unchanged), tray buttons cream with stitched ring. Bin keeps its emoji
+  (no felt bin icon yet); painted meadow/sea/space backgrounds unchanged.
+- Rest screen (RestOverlay): felt moon and stars, breathing felt Hupi instead
+  of owl/sleepy emoji, stitched ring on the grown-ups pill. Night gradient,
+  tap-blocking, voice and parental-gate route unchanged.
+- Not done: story scenes and Hupi's house, grown-ups corner, paywall, games
+  beyond PickGame chrome (tracing, balloons, memory, counting, spelling,
+  quiz), felt bin icon.

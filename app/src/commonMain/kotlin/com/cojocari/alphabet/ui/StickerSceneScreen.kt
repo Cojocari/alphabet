@@ -48,13 +48,18 @@ import com.cojocari.alphabet.data.LocalProgress
 import com.cojocari.alphabet.data.PlacedSticker
 import com.cojocari.alphabet.data.Stickers
 import com.cojocari.alphabet.i18n.LocalLanguage
+import com.cojocari.alphabet.ui.components.FeltColors
+import com.cojocari.alphabet.ui.components.FeltPicture
+import com.cojocari.alphabet.ui.components.FeltStar
+import com.cojocari.alphabet.ui.components.LinenBackground
 import com.cojocari.alphabet.ui.components.TopBar
+import com.cojocari.alphabet.ui.components.stitchedBorder
 import com.cojocari.alphabet.ui.components.bouncyClick
 import kotlin.math.roundToInt
 import kotlin.random.Random
 
 /** The three backgrounds: meadow, sea and space. */
-private val SceneIcons = listOf("🌳", "🌊", "🚀")
+private val SceneIcons = listOf("🌸", "🐳", "🚀") // meadow flower, sea whale, space rocket (felt pictures)
 
 private const val StickerDp = 76
 
@@ -78,6 +83,7 @@ fun StickerSceneScreen(onBack: () -> Unit) {
 
     fun save() = progress.updatePlaced(items.toList())
 
+    LinenBackground(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
         TopBar(onBack = onBack) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -87,10 +93,10 @@ fun StickerSceneScreen(onBack: () -> Unit) {
                             .size(60.dp)
                             .clip(CircleShape)
                             .background(if (i == scene) Color.White else Color(0x22000000))
-                            .border(if (i == scene) 4.dp else 0.dp, Color(0xFF219EBC), CircleShape)
+                            .border(if (i == scene) 4.dp else 0.dp, FeltColors.Sky, CircleShape)
                             .bouncyClick { scene = i; sfx.tap() },
                         contentAlignment = Alignment.Center,
-                    ) { Text(icon, fontSize = 30.sp) }
+                    ) { FeltPicture(icon, 42.dp, fallbackSize = 30.sp) }
                 }
             }
         }
@@ -102,6 +108,7 @@ fun StickerSceneScreen(onBack: () -> Unit) {
                 .padding(horizontal = 16.dp)
                 .shadow(10.dp, RoundedCornerShape(28.dp))
                 .clip(RoundedCornerShape(28.dp))
+                .stitchedBorder(FeltColors.StitchCream, corner = 28.dp, inset = 6.dp)
         ) {
             val wPx = with(density) { maxWidth.toPx() }
             val hPx = with(density) { maxHeight.toPx() }
@@ -123,9 +130,10 @@ fun StickerSceneScreen(onBack: () -> Unit) {
                 if (item.scene != scene) return@forEachIndexed
                 key(item.hashCode(), index) {
                     var drag by remember { mutableStateOf(Offset.Zero) }
-                    Text(
+                    FeltPicture(
                         item.emoji,
-                        fontSize = (StickerDp * 0.8f).sp,
+                        StickerDp.dp,
+                        fallbackSize = (StickerDp * 0.8f).sp,
                         modifier = Modifier
                             .offset {
                                 androidx.compose.ui.unit.IntOffset(
@@ -169,22 +177,24 @@ fun StickerSceneScreen(onBack: () -> Unit) {
                 .padding(16.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            if (won.isEmpty()) Text("⭐ → 📒", fontSize = 34.sp)
+            if (won.isEmpty()) Row(verticalAlignment = Alignment.CenterVertically) { FeltStar(Modifier.size(40.dp)); Text(" → ", fontSize = 30.sp, color = FeltColors.Ink); FeltPicture("🌈", 44.dp) }
             won.forEach { s ->
                 Box(
                     modifier = Modifier
                         .size(64.dp)
                         .clip(CircleShape)
-                        .background(Color.White)
+                        .background(FeltColors.Cream)
+                        .stitchedBorder(FeltColors.Orange, corner = 32.dp, inset = 4.dp)
                         .bouncyClick {
                             items += PlacedSticker(scene, s, Random.nextFloat() * 0.6f + 0.2f, Random.nextFloat() * 0.6f + 0.2f)
                             sfx.pop()
                             save()
                         },
                     contentAlignment = Alignment.Center,
-                ) { Text(s, fontSize = 38.sp) }
+                ) { FeltPicture(s, 48.dp, fallbackSize = 38.sp) }
             }
         }
+    }
     }
 }
 

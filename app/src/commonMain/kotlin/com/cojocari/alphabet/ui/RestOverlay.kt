@@ -32,6 +32,12 @@ import androidx.compose.ui.unit.sp
 import com.cojocari.alphabet.audio.LocalSpeaker
 import com.cojocari.alphabet.data.LocalProgress
 import com.cojocari.alphabet.i18n.LocalLanguage
+import com.cojocari.alphabet.ui.components.FeltHupi
+import com.cojocari.alphabet.ui.components.FeltPicture
+import com.cojocari.alphabet.ui.components.FeltStar
+import com.cojocari.alphabet.ui.components.stitchedBorder
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 
 /**
  * Shown over everything when today's play time (set by a parent) is used up.
@@ -60,9 +66,12 @@ fun RestOverlay(onMoreTime: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(20.dp),
             modifier = Modifier.padding(24.dp),
         ) {
-            Text("🌙  ⭐  ✨", fontSize = 40.sp)
-            Text("🦉", fontSize = 150.sp, modifier = Modifier.scale(breathe))
-            Text("😴", fontSize = 60.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                FeltPicture("🌙", 56.dp)
+                FeltStar(Modifier.size(44.dp))
+                FeltStar(Modifier.size(32.dp))
+            }
+            FeltHupi(Modifier.size(220.dp).scale(breathe))
             Text(t.restTitle, fontSize = 40.sp, fontWeight = FontWeight.Black, color = Color.White, textAlign = TextAlign.Center)
             Text(
                 t.restMore,
@@ -72,6 +81,7 @@ fun RestOverlay(onMoreTime: () -> Unit) {
                     .padding(top = 30.dp)
                     .clip(RoundedCornerShape(20.dp))
                     .background(Color.White.copy(alpha = 0.15f))
+                    .stitchedBorder(Color.White.copy(alpha = 0.7f), corner = 20.dp, inset = 4.dp)
                     .clickable(onClick = onMoreTime)
                     .padding(horizontal = 20.dp, vertical = 12.dp),
             )

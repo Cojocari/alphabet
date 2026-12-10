@@ -21,6 +21,7 @@ import com.cojocari.alphabet.resources.icon_bird
 import com.cojocari.alphabet.resources.icon_bunny_pic
 import com.cojocari.alphabet.resources.icon_cat
 import com.cojocari.alphabet.resources.icon_chick
+import com.cojocari.alphabet.resources.icon_cloud
 import com.cojocari.alphabet.resources.icon_cow_full
 import com.cojocari.alphabet.resources.icon_cricket
 import com.cojocari.alphabet.resources.icon_dog
@@ -62,6 +63,7 @@ import com.cojocari.alphabet.resources.icon_snake
 import com.cojocari.alphabet.resources.icon_speaker
 import com.cojocari.alphabet.resources.icon_sun
 import com.cojocari.alphabet.resources.icon_tiger
+import com.cojocari.alphabet.resources.icon_toy
 import com.cojocari.alphabet.resources.icon_train
 import com.cojocari.alphabet.resources.icon_turtle
 import com.cojocari.alphabet.resources.icon_umbrella
@@ -72,15 +74,15 @@ import com.cojocari.alphabet.resources.icon_which_word
 import com.cojocari.alphabet.resources.icon_wolf
 import com.cojocari.alphabet.resources.icon_xylophone
 import com.cojocari.alphabet.resources.icon_yellow
+import com.cojocari.alphabet.resources.icon_yoyo
 import com.cojocari.alphabet.resources.icon_zebra
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
 /**
  * Felt picture for a letter/animal/UI emoji, or null to keep the emoji.
- * Deliberately unmapped (known flawed assets, redo later): ☁️ cloud
- * (icon-cloud almost invisible), 🧸 toy (icon-toy looks like a bear),
- * 🪀 yo-yo (no felt icon yet).
+ * Cloud, toy and yo-yo use the redone felt icons (pale blue cloud,
+ * sitting teddy, red/teal yo-yo).
  */
 fun feltIconForEmoji(emoji: String): DrawableResource? = when (emoji.trim()) {
     "🍎" -> Res.drawable.icon_apple
@@ -122,6 +124,9 @@ fun feltIconForEmoji(emoji: String): DrawableResource? = when (emoji.trim()) {
     "🐻" -> Res.drawable.icon_bear
     "🚢" -> Res.drawable.icon_ship
     "🧇" -> Res.drawable.icon_waffle
+    "☁️", "☁" -> Res.drawable.icon_cloud
+    "🧸" -> Res.drawable.icon_toy
+    "🪀" -> Res.drawable.icon_yoyo
     // UI buttons.
     "🔊" -> Res.drawable.icon_speaker
     "⬅️", "⬅", "➡️", "➡" -> Res.drawable.icon_back
