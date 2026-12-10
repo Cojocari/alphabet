@@ -156,3 +156,13 @@ In `develop`: the WebP images and the wide home scene (above, same files as v3's
   new-sticker reward, stitch-zip on the story NextArrow. Effects quieter than voice,
   never stop/delay it. **Music-box loop deliberately not wired** — ask Adrian before
   background music by default (above). Other games still use synth Sfx for now.
+
+## Music-box loop (2026-12-10, Muse, uncompiled — Adrian/Claude to build)
+- Adrian delegated the call: music ON by default, but only on home + story map
+  (calm menu contexts), volume 0.22, stops in games and story scenes, respects
+  the existing parent sound-effects setting (`progress.soundEffects`; no separate
+  music toggle exists, none added). `FeltSounds.music(on)` + `FeltMusic(enabled)`
+  composable (DisposableEffect start/stop, no duplicates on recomposition);
+  Android MediaPlayer looping from APK assets, iOS AVAudioPlayer numberOfLoops=-1.
+- No voice ducking: stopping outside menus is the rule; greeting voice on home
+  plays over quiet music. Ducking can be added later if Adrian finds it busy.

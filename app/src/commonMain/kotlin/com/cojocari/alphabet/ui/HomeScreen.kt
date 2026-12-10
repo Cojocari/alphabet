@@ -94,6 +94,8 @@ fun HomeScreen(
     val language = LocalLanguage.current
     val t = language.strings
     LaunchedEffect(language) { speaker.say(t.greet(progress.childName)) }
+    // Quiet music box on home only; it stops when leaving for a game/story.
+    com.cojocari.alphabet.audio.FeltMusic(progress.soundEffects)
     val roomy = com.cojocari.alphabet.ui.components.windowWidthDp() >= 600
     val anim = rememberInfiniteTransition(label = "home")
     val giftWiggle by anim.animateFloat(-12f, 12f, infiniteRepeatable(tween(300), RepeatMode.Reverse), label = "gift")

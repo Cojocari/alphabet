@@ -96,6 +96,8 @@ fun StoryMapScreen(
     val pulse by rememberInfiniteTransition(label = "map").animateFloat(1f, 1.14f, infiniteRepeatable(tween(600), RepeatMode.Reverse), label = "p")
 
     LaunchedEffect(Unit) { speaker.say(if (current == 0) s.title else s.mapHello) }
+    // Quiet music box on the map only; story scenes themselves stay music-free.
+    com.cojocari.alphabet.audio.FeltMusic(progress.soundEffects)
 
     fun tap(scene: Int) {
         sfx.tap()

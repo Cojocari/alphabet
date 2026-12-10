@@ -48,9 +48,37 @@ class IosFeltSounds(private val enabled: () -> Boolean) : FeltSounds {
     override fun sparkle() = play("sparkle", 0.65f)
     override fun stitchZip() = play("stitch-zip", 0.5f)
 
+    private var musicPlayer: AVAudioPlayer? = null
+
+    override fun music(on: Boolean) {
+        if (!on || !enabled()) {
+            runCatching { musicPlayer?.pause() }
+            return
+        }
+        runCatching {
+            val player = musicPlayer ?: run {
+                val url = NSURL.URLWithString(Res.getUri("files/sounds/music-box-loop.wav"))
+                    ?: return@runCatching
+                AVAudioPlayer(contentsOfURL = url, error = null)?.also {
+                    it.numberOfLoops = -1
+                    it.volume = MUSIC_VOLUME
+                    it.prepareToPlay()
+                    musicPlayer = it
+                } ?: return@runCatching
+            }
+            if (!player.playing) player.play()
+        }
+    }
+
     override fun stop() {
+        runCatching { musicPlayer?.stop() }
+        musicPlayer = null
         players.values.forEach { runCatching { it.stop() } }
         players.clear()
+    }
+
+    private companion object {
+        const val MUSIC_VOLUME = 0.22f
     }
 }
 
