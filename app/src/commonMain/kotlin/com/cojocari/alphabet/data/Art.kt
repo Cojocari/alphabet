@@ -6,15 +6,15 @@ import androidx.compose.ui.graphics.Color
 class ArtColor(val color: Color, val example: String)
 
 val ArtColors = listOf(
-    ArtColor(Color(0xFFE63946), "🍎"), // red
-    ArtColor(Color(0xFFF77F00), "🍊"), // orange
-    ArtColor(Color(0xFFFFD60A), "🍌"), // yellow
-    ArtColor(Color(0xFF43AA8B), "🐸"), // green
-    ArtColor(Color(0xFF1E88E5), "🐳"), // blue
-    ArtColor(Color(0xFF8338EC), "🍇"), // purple
-    ArtColor(Color(0xFFFF5DA2), "🌸"), // pink
-    ArtColor(Color(0xFF8D5524), "🐻"), // brown
-    ArtColor(Color(0xFF222222), "🎩"), // black
+    ArtColor(Color(0xFFE30613), "🍎"), // red
+    ArtColor(Color(0xFFFF7B00), "🍊"), // orange
+    ArtColor(Color(0xFFFFC400), "🍌"), // yellow
+    ArtColor(Color(0xFF00B140), "🐸"), // green
+    ArtColor(Color(0xFF0066FF), "🐳"), // blue
+    ArtColor(Color(0xFF7B1FA2), "🍇"), // purple
+    ArtColor(Color(0xFFFF2E88), "🌸"), // pink
+    ArtColor(Color(0xFF7B3F00), "🐻"), // brown
+    ArtColor(Color(0xFF111111), "🎩"), // black
     ArtColor(Color(0xFFFFFFFF), "☁️"), // white
 )
 

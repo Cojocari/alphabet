@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Text
@@ -18,11 +19,9 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -357,7 +356,11 @@ fun colorRound(language: Language, d: Difficulty, rnd: Random = Random.Default):
         right = { t.rightColor(it, t.colorNames[target]) },
         wrong = { t.wrongColor(t.colorNames[choices[it]]) },
         noBoard = true,
-    ) { solved -> Text(if (solved) ArtColors[target].example else " ", fontSize = 160.sp) }
+    ) { solved ->
+        if (solved) Box(Modifier.size(150.dp)) {
+            ColorChoiceForm(ArtColors[target].color, ArtColors[target].example)
+        } else Text(" ", fontSize = 160.sp)
+    }
 }
 
 fun shapeRound(language: Language, d: Difficulty, rnd: Random = Random.Default): PickRound {
@@ -387,33 +390,26 @@ fun shapeRound(language: Language, d: Difficulty, rnd: Random = Random.Default):
 @Composable
 private fun ColorChoiceForm(color: Color, example: String) {
     BoxWithConstraints(Modifier.fillMaxSize().padding(6.dp), contentAlignment = Alignment.Center) {
-        val pictureSize = (minOf(maxWidth, maxHeight) * 0.62f)
+        // Colour dominates: the felt picture is small, in the middle.
+        val pictureSize = (minOf(maxWidth, maxHeight) * 0.44f)
         Canvas(Modifier.fillMaxSize()) {
             val r = size.minDimension / 2f
             val centre = Offset(size.width / 2f, size.height / 2f)
-            drawCircle(Color.Black.copy(alpha = 0.22f), r, centre + Offset(0f, r * 0.07f))
-            // Felt-photo fill like Hupi and the animals: puffy radial
-            // gradient, fibre flecks, soft highlight. Not flat vector.
+            drawCircle(Color.Black.copy(alpha = 0.25f), r, centre + Offset(0f, r * 0.06f))
+            // Solid, saturated, unmistakable real colour. No gradient,
+            // no highlight, no flecks: nothing washes the colour out.
+            drawCircle(color, r, centre)
+            // Dark outline so every colour, white and yellow included,
+            // stands out clearly on the cream linen.
             drawCircle(
-                Brush.radialGradient(
-                    listOf(lerp(color, Color.White, 0.38f), color, lerp(color, Color.Black, 0.20f)),
-                    center = centre + Offset(-r * 0.35f, -r * 0.35f), radius = r * 1.7f,
-                ), r, centre,
+                Color(0xFF4A3226), r * 0.985f, centre,
+                style = Stroke(width = r * 0.05f),
             )
-            val fleck = Random(color.hashCode())
-            repeat(90) {
-                val a = fleck.nextFloat() * 6.283f
-                val d = kotlin.math.sqrt(fleck.nextFloat()) * r * 0.92f
-                drawCircle(
-                    if (fleck.nextBoolean()) Color.White.copy(alpha = 0.10f) else Color.Black.copy(alpha = 0.08f),
-                    r * 0.018f, centre + Offset(kotlin.math.cos(a) * d, kotlin.math.sin(a) * d),
-                )
-            }
-            drawOval(Color.White.copy(alpha = 0.28f), centre + Offset(-r * 0.55f, -r * 0.72f), androidx.compose.ui.geometry.Size(r * 0.75f, r * 0.42f))
-            // Stitched outline, same style as the felt tiles; dark stitch on white so it is seen.
-            val stitch = if (color == Color.White) Color(0xFF9E9E9E) else Color.White
+            // White stitched ring just inside the edge, felt style;
+            // dark stitch on white and yellow so it is still seen.
+            val stitch = if (color == Color.White || color == Color(0xFFFFC400)) Color(0xFF4A3226) else Color.White
             drawCircle(
-                stitch, r * 0.88f, centre,
+                stitch, r * 0.86f, centre,
                 style = Stroke(width = r * 0.045f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(r * 0.12f, r * 0.09f))),
             )
         }

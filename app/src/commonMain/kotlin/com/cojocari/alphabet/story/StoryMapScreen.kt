@@ -38,7 +38,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
@@ -52,6 +51,7 @@ import com.cojocari.alphabet.audio.LocalSfx
 import com.cojocari.alphabet.audio.LocalSpeaker
 import com.cojocari.alphabet.data.LocalProgress
 import com.cojocari.alphabet.i18n.LocalLanguage
+import com.cojocari.alphabet.ui.components.FeltPicture
 import com.cojocari.alphabet.ui.components.FeltStar
 import com.cojocari.alphabet.ui.components.LinenBackground
 import com.cojocari.alphabet.ui.components.RoundButton
@@ -62,8 +62,8 @@ import com.cojocari.alphabet.ui.theme.Ink
 
 internal val ChapterEmoji = listOf("🪺", "🐄", "🌊", "📚", "🧺", "🏔️", "🏫")
 private val ChapterColors = listOf(
-    Color(0xFF52B788), Color(0xFFF4A261), Color(0xFF4CC9F0), Color(0xFFB5838D),
-    Color(0xFFE9C46A), Color(0xFF9D8DF1), Color(0xFF43AA8B),
+    Color(0xFF2E9E4F), Color(0xFFF28C28), Color(0xFF1E88E5), Color(0xFFD64570),
+    Color(0xFFF2B705), Color(0xFF7B4B94), Color(0xFF00B140),
 )
 
 /** Where each stop sits across the path (0 = left edge, 1 = right edge). */
@@ -94,6 +94,9 @@ fun StoryMapScreen(
     val list = rememberLazyListState(initialFirstVisibleItemIndex = chapterOf(current.coerceAtMost(TotalScenes - 1)))
     val warmup = !story.warmupDoneToday && story.met().any { it.belongsTo(language) }
     val pulse by rememberInfiniteTransition(label = "map").animateFloat(1f, 1.14f, infiniteRepeatable(tween(600), RepeatMode.Reverse), label = "p")
+    // Stitches march slowly along the path; Hupi hops gently beside the next stop.
+    val stitchPhase by rememberInfiniteTransition(label = "stitch").animateFloat(0f, 32f, infiniteRepeatable(tween(1400), RepeatMode.Restart), label = "s")
+    val hop by rememberInfiniteTransition(label = "hop").animateFloat(0f, -10f, infiniteRepeatable(tween(550), RepeatMode.Reverse), label = "h")
 
     LaunchedEffect(Unit) { speaker.say(if (current == 0) s.title else s.mapHello) }
     // Quiet music box on the map only; story scenes themselves stay music-free.
@@ -149,6 +152,8 @@ fun StoryMapScreen(
                         next = current,
                         locked = { it >= FreeAdventureScenes && !progress.premium },
                         pulse = pulse,
+                        stitchPhase = stitchPhase,
+                        hop = hop,
                         onTap = ::tap,
                     )
                 }
@@ -171,6 +176,8 @@ internal fun ChapterSection(
     next: Int?,
     locked: (Int) -> Boolean,
     pulse: Float,
+    stitchPhase: Float = 0f,
+    hop: Float = 0f,
     onTap: (Int) -> Unit,
 ) {
     val story = LocalStory.current
@@ -182,12 +189,16 @@ internal fun ChapterSection(
                 .fillMaxWidth()
                 .shadow(6.dp, RoundedCornerShape(28.dp))
                 .clip(RoundedCornerShape(28.dp))
-                .background(Brush.horizontalGradient(listOf(color, color.copy(alpha = 0.7f))))
+                .background(color)
                 .stitchedBorder(corner = 28.dp, inset = 5.dp)
                 .padding(horizontal = 20.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(ChapterEmoji[chapter], fontSize = 40.sp)
+            Box(
+                Modifier.size(56.dp).clip(CircleShape).background(Color(0xFFFFFBF2))
+                    .border(3.dp, Color.White, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) { FeltPicture(ChapterEmoji[chapter], 42.dp) }
             Text(
                 label,
                 fontSize = 24.sp,
@@ -212,8 +223,17 @@ internal fun ChapterSection(
                     }
                     lineTo(pts.last().x, size.height)
                 }
-                drawPath(p, Color.White, style = Stroke(22.dp.toPx(), cap = StrokeCap.Round))
-                drawPath(p, color.copy(alpha = 0.5f), style = Stroke(4.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(18f, 14f))))
+                // Cream felt ribbon with a marching coloured stitch down
+                // the middle, like thread sewn through the linen.
+                drawPath(p, Color(0xFFFFFBF2), style = Stroke(26.dp.toPx(), cap = StrokeCap.Round))
+                drawPath(p, color.copy(alpha = 0.35f), style = Stroke(26.dp.toPx(), cap = StrokeCap.Round))
+                drawPath(
+                    p, color,
+                    style = Stroke(
+                        5.dp.toPx(), cap = StrokeCap.Round,
+                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(18f, 14f), phase = stitchPhase),
+                    ),
+                )
             }
             for (i in 0 until ScenesPerChapter) {
                 val scene = chapter * ScenesPerChapter + i
@@ -230,8 +250,8 @@ internal fun ChapterSection(
                         .scale(if (isNext && !lockedHere) pulse else 1f)
                         .shadow(if (isNext) 10.dp else 4.dp, CircleShape)
                         .clip(CircleShape)
-                        .background(if (done) Color(0xFFFFE066) else Color.White)
-                        .border(5.dp, if (isNext) color else color.copy(alpha = 0.4f), CircleShape)
+                        .background(if (done || isNext) color else Color(0xFFFFFBF2))
+                        .border(5.dp, if (done || isNext) Color.White else color.copy(alpha = 0.55f), CircleShape)
                         .bouncyClick { onTap(scene) },
                     contentAlignment = Alignment.Center,
                 ) {
@@ -241,7 +261,9 @@ internal fun ChapterSection(
                         show -> "🎭"
                         else -> friendOf(scene)?.emoji ?: "⭐"
                     }
-                    Text(face, fontSize = if (show) 46.sp else 36.sp, modifier = Modifier.alpha(if (done || isNext) 1f else 0.4f))
+                    Box(Modifier.alpha(if (done || isNext) 1f else 0.45f)) {
+                        FeltPicture(face, if (show) 56.dp else 48.dp)
+                    }
                     if (done) Text(treasureOf(scene) ?: "⭐", fontSize = 24.sp, modifier = Modifier.align(Alignment.TopEnd))
                     if (lockedHere) Text("🔒", fontSize = 20.sp, modifier = Modifier.align(Alignment.BottomEnd))
                 }
@@ -251,7 +273,7 @@ internal fun ChapterSection(
                         story.stage,
                         Mood.Happy,
                         Modifier
-                            .offset(x = if (left) x - size / 2 - 86.dp else x + size / 2 + 6.dp, y = y - 44.dp)
+                            .offset(x = if (left) x - size / 2 - 86.dp else x + size / 2 + 6.dp, y = y - 44.dp + hop.dp)
                             .size(80.dp),
                         ScarfColors[story.scarf],
                     )

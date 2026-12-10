@@ -361,3 +361,16 @@ colours cannot give the answer away and texture/stitching stay visible.
 World tiles: Shapes = felt toy star + circle, Colors = felt rainbow +
 grapes, same felt-photo style as Free Draw; flat Compose drawings removed.
 Logic, prompts, voice and difficulty unchanged.
+
+
+## Colours clarity + story minimap (2026-12-10, Muse)
+- Colours minigame: choice discs are solid saturated real colours (ArtColors
+  vivid: red E30613, orange FF7B00, yellow FFC400, green 00B140, blue 0066FF,
+  purple 7B1FA2, pink FF2E88, brown 7B3F00, black 111111, white) with dark
+  outline and white stitch ring; gradient/highlight/flecks removed, felt
+  picture shrunk to 44% so colour dominates. Solved prompt shows same disc.
+- Story minimap: vivid chapter patches, chapter icon as felt picture on cream
+  circle, cream felt ribbon path with marching coloured stitch animation,
+  done/next stops solid chapter colour with white border and felt star,
+  stop faces as felt pictures, grown Hupi (stage + scarf preserved) hopping
+  gently beside next stop. Music box, taps, pacing unchanged; no skip.
