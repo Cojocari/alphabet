@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -64,13 +65,36 @@ import com.cojocari.alphabet.ui.components.FeltSpeechBubble
 import com.cojocari.alphabet.resources.Res
 import com.cojocari.alphabet.resources.patch_orange
 import com.cojocari.alphabet.resources.patch_square
+import com.cojocari.alphabet.resources.icon_abacus
+import com.cojocari.alphabet.resources.icon_add
+import com.cojocari.alphabet.resources.icon_animals_all
 import com.cojocari.alphabet.resources.icon_apple
+import com.cojocari.alphabet.resources.icon_balloon
+import com.cojocari.alphabet.resources.icon_bee
+import com.cojocari.alphabet.resources.icon_block
 import com.cojocari.alphabet.resources.icon_book
+import com.cojocari.alphabet.resources.icon_compare
+import com.cojocari.alphabet.resources.icon_count
+import com.cojocari.alphabet.resources.icon_cow
+import com.cojocari.alphabet.resources.icon_find
+import com.cojocari.alphabet.resources.icon_gear
+import com.cojocari.alphabet.resources.icon_gift
+import com.cojocari.alphabet.resources.icon_lion
+import com.cojocari.alphabet.resources.icon_memory
+import com.cojocari.alphabet.resources.icon_paint
 import com.cojocari.alphabet.resources.icon_palette
 import com.cojocari.alphabet.resources.icon_paw
 import com.cojocari.alphabet.resources.icon_pencil
+import com.cojocari.alphabet.resources.icon_rainbow
+import com.cojocari.alphabet.resources.icon_read_picture
 import com.cojocari.alphabet.resources.icon_shapes
+import com.cojocari.alphabet.resources.icon_speaker
+import com.cojocari.alphabet.resources.icon_spell
 import com.cojocari.alphabet.resources.icon_star
+import com.cojocari.alphabet.resources.icon_subtract
+import com.cojocari.alphabet.resources.icon_trace_big
+import com.cojocari.alphabet.resources.icon_trace_small
+import com.cojocari.alphabet.resources.icon_which_word
 import org.jetbrains.compose.resources.DrawableResource
 import com.cojocari.alphabet.ui.components.TopBar
 import com.cojocari.alphabet.ui.components.stitchedBorder
@@ -130,7 +154,7 @@ fun HomeScreen(
             ) {
                 Text("📒", fontSize = if (compact) 26.sp else 32.sp)
                 Spacer(Modifier.width(8.dp))
-                Text("⭐", fontSize = 26.sp)
+                FeltIcon(Res.drawable.icon_star, Modifier.size(30.dp))
                 Text(
                     "${progress.stars}",
                     fontSize = 26.sp,
@@ -175,7 +199,7 @@ fun HomeScreen(
                             progress.openGift()
                         },
                     contentAlignment = Alignment.Center,
-                ) { Text("🎁", fontSize = if (compact) 38.sp else 44.sp) }
+                ) { FeltIcon(Res.drawable.icon_gift, Modifier.size(if (compact) 44.dp else 52.dp)) }
             }
             Spacer(Modifier.weight(1f))
             // The owl mascot: tap it for a friendly word.
@@ -215,7 +239,7 @@ fun HomeScreen(
                     .bouncyClick(onParent),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("⚙️", fontSize = if (compact) 24.sp else 28.sp)
+                FeltIcon(Res.drawable.icon_gear, Modifier.size(if (compact) 34.dp else 40.dp))
             }
         }
 
@@ -227,20 +251,50 @@ fun HomeScreen(
         // In landscape the friends stand beside the bubble instead of the
         // scene being cropped around a centred column.
         val greeting: @Composable () -> Unit = {
+            // Redesigned greeting: a proper felt speech bubble with the hello
+            // big and warm on line one, the question smaller beneath it, a
+            // felt star accent, and room to breathe. Same words the voice
+            // says (t.greet), split for presentation only.
+            val words = t.greet(progress.childName)
+            val split = words.indexOfFirst { it == '!' || it == '.' }
+            val hello = if (split >= 0) words.substring(0, split + 1) else words
+            val question = if (split >= 0) words.substring(split + 1).trim() else ""
             FeltSpeechBubble(
                 Modifier
-                    .padding(top = 8.dp)
-                    .width(if (roomy) 520.dp else 320.dp)
-                    .height(if (roomy) 92.dp else 72.dp),
+                    .padding(top = 10.dp)
+                    .width(if (roomy) 560.dp else 340.dp)
+                    .height(if (roomy) 128.dp else 104.dp),
             ) {
-                Text(
-                    t.greet(progress.childName),
-                    fontSize = if (roomy) 26.sp else 20.sp,
-                    fontWeight = FontWeight.Black,
-                    color = FeltColors.Sky,
-                    modifier = Modifier.padding(horizontal = 36.dp, vertical = 10.dp),
-                    maxLines = 2,
-                )
+                Row(
+                    modifier = Modifier.padding(horizontal = 44.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    FeltIcon(Res.drawable.icon_star, Modifier.size(if (roomy) 40.dp else 32.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            hello,
+                            fontSize = if (roomy) 32.sp else 25.sp,
+                            fontWeight = FontWeight.Black,
+                            color = FeltColors.Ink,
+                            textAlign = TextAlign.Center,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        if (question.isNotEmpty()) {
+                            Text(
+                                question,
+                                fontSize = if (roomy) 23.sp else 18.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = FeltColors.Sky,
+                                textAlign = TextAlign.Center,
+                                maxLines = 2,
+                            )
+                        }
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    FeltIcon(Res.drawable.icon_star, Modifier.size(if (roomy) 40.dp else 32.dp))
+                }
             }
         }
         if (wide) {
@@ -423,9 +477,7 @@ fun WorldScreen(world: World, onBack: () -> Unit, onGame: (GameId) -> Unit, onLo
                     .padding(horizontal = 22.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                val headerIcon = worldIcon(world)
-                if (headerIcon != null) FeltIcon(headerIcon, Modifier.size(38.dp))
-                else Text(world.emoji, fontSize = 30.sp)
+                FeltIcon(worldIcon(world), Modifier.size(38.dp))
                 Spacer(Modifier.width(10.dp))
                 Text(world.label(t), fontSize = 30.sp, fontWeight = FontWeight.Black, color = Color.White)
             }
@@ -473,12 +525,7 @@ fun WorldScreen(world: World, onBack: () -> Unit, onGame: (GameId) -> Unit, onLo
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center,
                         ) {
-                            val gameIcon = gameIcon(game)
-                            if (gameIcon != null) {
-                                FeltIcon(gameIcon, Modifier.size((tileHeight.value * 0.36f).coerceIn(52f, 104f).dp))
-                            } else {
-                                Text(game.emoji, fontSize = (tileHeight.value * 0.32f).coerceIn(44f, 90f).sp)
-                            }
+                            FeltIcon(gameIcon(game), Modifier.size((tileHeight.value * 0.36f).coerceIn(52f, 104f).dp))
                             Text(
                                 game.label(t),
                                 fontSize = 26.sp,
@@ -614,24 +661,41 @@ private fun PathBanner(world: World, path: List<Int>, onClick: () -> Unit) {
 }
 }
 
-/** Felt icon for a world tile/header, where one clearly fits; null keeps the emoji. */
-private fun worldIcon(world: World): DrawableResource? = when (world) {
+/** Felt icon for a world tile/header: every world has its own. */
+private fun worldIcon(world: World): DrawableResource = when (world) {
+    World.Letters -> Res.drawable.icon_bee
+    World.Numbers -> Res.drawable.icon_abacus
     World.Reading -> Res.drawable.icon_book
     World.Writing -> Res.drawable.icon_pencil
-    World.Math -> Res.drawable.icon_apple
+    World.Math -> Res.drawable.icon_add
     World.Art -> Res.drawable.icon_palette
     World.Animals -> Res.drawable.icon_paw
-    World.Letters, World.Numbers -> null // ABC / 123 symbols already say it
 }
 
-/** Felt icon for a game tile, where one clearly fits; null keeps the emoji. */
-private fun gameIcon(game: GameId): DrawableResource? = when (game) {
-    GameId.ReadPicture, GameId.WhichWord, GameId.Spell -> Res.drawable.icon_book
-    GameId.TraceUpper, GameId.TraceLower, GameId.TraceNumbers -> Res.drawable.icon_pencil
-    GameId.Add, GameId.Subtract, GameId.Compare, GameId.HowMany, GameId.FirstLetter -> Res.drawable.icon_apple
-    GameId.Colors, GameId.FreeDraw -> Res.drawable.icon_palette
+/** Unique felt icon for every mini-game tile, suggesting what the game is. */
+private fun gameIcon(game: GameId): DrawableResource = when (game) {
+    GameId.LetterCards -> Res.drawable.icon_block
+    GameId.LetterBalloons -> Res.drawable.icon_balloon
+    GameId.FindLetter -> Res.drawable.icon_find
+    GameId.Memory -> Res.drawable.icon_memory
+    GameId.FirstLetter -> Res.drawable.icon_apple
+    GameId.NumberCards -> Res.drawable.icon_abacus
+    GameId.HowMany -> Res.drawable.icon_count
+    GameId.FindNumber -> Res.drawable.icon_speaker
+    GameId.NumberBalloons -> Res.drawable.icon_balloon
+    GameId.ReadPicture -> Res.drawable.icon_read_picture
+    GameId.WhichWord -> Res.drawable.icon_which_word
+    GameId.TraceUpper -> Res.drawable.icon_trace_big
+    GameId.TraceLower -> Res.drawable.icon_trace_small
+    GameId.TraceNumbers -> Res.drawable.icon_pencil
+    GameId.Spell -> Res.drawable.icon_spell
+    GameId.Add -> Res.drawable.icon_add
+    GameId.Subtract -> Res.drawable.icon_subtract
+    GameId.Compare -> Res.drawable.icon_compare
+    GameId.Colors -> Res.drawable.icon_rainbow
     GameId.Shapes -> Res.drawable.icon_shapes
-    GameId.AnimalsFarm, GameId.AnimalsWild, GameId.AnimalsAll -> Res.drawable.icon_paw
-    GameId.Memory -> Res.drawable.icon_star
-    else -> null
+    GameId.FreeDraw -> Res.drawable.icon_paint
+    GameId.AnimalsFarm -> Res.drawable.icon_cow
+    GameId.AnimalsWild -> Res.drawable.icon_lion
+    GameId.AnimalsAll -> Res.drawable.icon_animals_all
 }

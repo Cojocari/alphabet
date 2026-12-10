@@ -12,6 +12,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.cojocari.alphabet.ui.components.FeltPicture
 import com.cojocari.alphabet.ui.components.ScaleToFit
 import com.cojocari.alphabet.data.ArtColors
 import com.cojocari.alphabet.data.CountingThings
@@ -69,7 +70,7 @@ fun firstLetterRound(language: Language, d: Difficulty, rnd: Random = Random.Def
         learned = target.char,
     ) { solved ->
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(target.emoji, fontSize = 150.sp)
+            FeltPicture(target.emoji, size = 170.dp, fallbackSize = 150.sp)
             // Easy shows the word straight away as a hint; otherwise only once solved.
             Text(
                 if (solved || d == Difficulty.Easy) target.word else " ",

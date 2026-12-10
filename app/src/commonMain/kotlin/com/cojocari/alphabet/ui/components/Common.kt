@@ -49,7 +49,11 @@ fun Modifier.bouncyClick(onClick: () -> Unit): Modifier {
         .clickable(interactionSource = source, indication = null) { feltSounds.poof(); onClick() }
 }
 
-/** A big round felt emoji button with a stitched ring – no reading required. */
+/**
+ * A big round felt button with a stitched ring – no reading required.
+ * Known emoji (speaker, back, home…) render as their felt icon; the
+ * forward arrow is the felt back icon flipped. Others keep the emoji.
+ */
 @Composable
 fun RoundButton(
     emoji: String,
@@ -68,7 +72,17 @@ fun RoundButton(
             .stitchedRing(),
         contentAlignment = Alignment.Center,
     ) {
-        Text(emoji, fontSize = (size.value * 0.45f).sp)
+        val icon = feltIconForEmoji(emoji)
+        if (icon != null) {
+            FeltIcon(
+                icon,
+                Modifier
+                    .size(size * 0.72f)
+                    .then(if (isForwardArrow(emoji)) Modifier.flipHorizontally() else Modifier),
+            )
+        } else {
+            Text(emoji, fontSize = (size.value * 0.45f).sp)
+        }
     }
 }
 

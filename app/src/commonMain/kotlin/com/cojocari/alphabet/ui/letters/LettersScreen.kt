@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cojocari.alphabet.audio.LocalSpeaker
 import androidx.compose.ui.unit.TextUnit
+import com.cojocari.alphabet.ui.components.FeltPicture
 import com.cojocari.alphabet.ui.components.RoundButton
 import com.cojocari.alphabet.ui.components.TopBar
 import com.cojocari.alphabet.ui.components.bouncyClick
@@ -152,7 +153,13 @@ private fun LetterCard(letter: CardItem, onTap: () -> Unit) {
             color = letter.color,
             lineHeight = 130.sp,
         )
-        Text(letter.picture, fontSize = letter.pictureSize, textAlign = androidx.compose.ui.text.style.TextAlign.Center, lineHeight = letter.pictureSize * 1.15f)
+        // Felt picture where one exists (letter cards); counting rows keep
+        // their repeated emoji, which have no single felt icon.
+        FeltPicture(
+            letter.picture,
+            size = (letter.pictureSize.value * 1.15f).dp,
+            fallbackSize = letter.pictureSize,
+        )
         Text(
             text = letter.caption,
             fontSize = 44.sp,

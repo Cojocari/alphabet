@@ -68,6 +68,8 @@ import com.cojocari.alphabet.data.DemoWildAnimals
 import com.cojocari.alphabet.data.Habitat
 import com.cojocari.alphabet.i18n.LocalLanguage
 import com.cojocari.alphabet.ui.components.LocalGameAccess
+import com.cojocari.alphabet.ui.components.FeltAnimalPicture
+import com.cojocari.alphabet.ui.components.FeltPicture
 import com.cojocari.alphabet.ui.components.RoundButton
 import com.cojocari.alphabet.ui.components.TopBar
 import com.cojocari.alphabet.ui.components.bouncyClick
@@ -84,8 +86,11 @@ import kotlin.math.sin
  */
 @Composable
 fun AnimalsScreen(onBack: () -> Unit, all: List<Animal>, title: String, titleEmoji: String) {
-    // Newer emoji (the donkey 🫏 is from 2022) show as empty boxes on older systems: skip those.
-    val animals = remember(all) { all.filter { canShowEmoji(it.emoji) } }
+    // Newer emoji (the donkey 🫏 is from 2022) show as empty boxes on older systems:
+    // skip those unless a felt picture replaces the emoji (the donkey has one now).
+    val animals = remember(all) {
+        all.filter { canShowEmoji(it.emoji) || com.cojocari.alphabet.ui.components.feltIconForAnimal(it.key) != null }
+    }
     val speaker = LocalSpeaker.current
     val sfx = LocalSfx.current
     val access = LocalGameAccess.current
@@ -156,7 +161,7 @@ private fun AnimalGrid(
                     .padding(horizontal = 22.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(titleEmoji, fontSize = 28.sp)
+                FeltPicture(titleEmoji, size = 36.dp, fallbackSize = 28.sp)
                 Text(
                     title,
                     fontSize = 26.sp,
@@ -192,7 +197,7 @@ private fun AnimalGrid(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
-                        Text(a.emoji, fontSize = 64.sp)
+                        FeltAnimalPicture(a.key, a.emoji, size = 84.dp, fallbackSize = 64.sp)
                         Text(
                             t.animalName(a),
                             fontSize = 20.sp,
@@ -314,10 +319,11 @@ private fun AnimalDetail(
                             .border(4.dp, a.color, RoundedCornerShape(30.dp))
                             .padding(horizontal = 26.dp, vertical = 8.dp),
                     )
-                    Text(
+                    FeltAnimalPicture(
+                        a.key,
                         a.emoji,
-                        fontSize = emojiSize,
-                        lineHeight = emojiSize * 1.1f,
+                        size = minOf(maxWidth, maxHeight) * 0.46f,
+                        fallbackSize = emojiSize,
                         modifier = Modifier.graphicsLayer {
                             rotationZ = wiggle
                             scaleX = pop
@@ -357,7 +363,7 @@ private fun AnimalDetail(
                         .bouncyClick { onSelect(i) },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(a.emoji, fontSize = 32.sp, modifier = Modifier.alpha(if (isLocked) 0.35f else 1f))
+                    FeltAnimalPicture(a.key, a.emoji, size = 44.dp, fallbackSize = 32.sp, modifier = Modifier.alpha(if (isLocked) 0.35f else 1f))
                     if (isLocked) Text("🔒", fontSize = 14.sp, modifier = Modifier.align(Alignment.BottomEnd))
                 }
             }

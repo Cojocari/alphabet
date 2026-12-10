@@ -197,3 +197,19 @@ In `develop`: the WebP images and the wide home scene (above, same files as v3's
 
 **Next (Muse):** every mini-game tile to its icon, letter cards / First Letter to the felt pictures,
 animals to felt animals, home/gear/gift/speaker/back buttons to felt versions, Letters mascot to the felt bee.
+
+## Icon wiring + greeting redesign (2026-12-10, Muse, uncompiled)
+- Every mini-game tile has a unique felt icon (Add=apple+apple, Subtract=faded
+  apple, Compare=balance scale, HowMany=count stars, FindNumber=speaker,
+  TraceUpper/Lower=trace-big/small, AnimalsFarm/Wild/All=cow/lion/group, …);
+  world tiles: Letters=bee, Numbers=abacus, Math=add (no shared plain apple).
+- New `ui/components/FeltIcons.kt`: emoji→felt and animal-key→felt maps plus
+  `FeltPicture`/`FeltAnimalPicture` with emoji fallback. Unmapped on purpose:
+  cloud (icon-cloud invisible), toy (looks like bear), yo-yo (no icon yet).
+- Letter cards + First Letter prompt show felt pictures; animals grid/detail/
+  strip show felt animals (donkey no longer filtered out — it has a felt icon).
+- RoundButton renders felt speaker/back/home (forward = back flipped), so all
+  speaker/back/home/next buttons upgraded everywhere; home gift/gear/star felt.
+- Home greeting redesigned (Adrian: looked odd/style-less): bigger speech
+  bubble, hello big in ink on line one, question smaller in sky beneath, felt
+  star accents, centred. Same t.greet words/voice, presentation split only.
