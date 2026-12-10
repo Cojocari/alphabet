@@ -6,6 +6,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -249,7 +254,7 @@ internal fun Sum(thing: String, a: Int, b: Int, sign: String, result: String, cr
                 Symbol(sign)
                 Symbol("$b", numberColor(b))
             } else if (crossed) {
-                Group(objects(thing, a - b), a, emojiSize, extra = objects("❌", b))
+                TakeAwayGroup(thing, a, b, emojiSize)
                 Symbol(sign)
                 Symbol("$b", numberColor(b))
             } else {
@@ -264,11 +269,47 @@ internal fun Sum(thing: String, a: Int, b: Int, sign: String, result: String, cr
 }
 
 @Composable
-private fun Group(things: String, n: Int, size: TextUnit, extra: String? = null) {
+private fun Group(things: String, n: Int, size: TextUnit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(things, fontSize = size, textAlign = TextAlign.Center, lineHeight = size * 1.2f)
-        if (extra != null) Text(extra, fontSize = size, textAlign = TextAlign.Center, lineHeight = size * 1.2f)
         Text("$n", fontSize = 56.sp, fontWeight = FontWeight.Black, color = numberColor(n))
+    }
+}
+
+/**
+ * All [a] things, five per line, with the last [b] faded and crossed out where they stand,
+ * so "3 − 1" shows three apples with one taken away (not a separate row of ❌ marks).
+ */
+@Composable
+private fun TakeAwayGroup(thing: String, a: Int, b: Int, size: TextUnit) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        (0 until a).chunked(5).forEach { line ->
+            Row {
+                line.forEach { i ->
+                    val taken = i >= a - b
+                    Text(
+                        thing,
+                        fontSize = size,
+                        lineHeight = size * 1.2f,
+                        modifier = Modifier
+                            .drawWithContent {
+                                drawContent()
+                                if (taken) {
+                                    val w = this.size.width
+                                    val h = this.size.height
+                                    val inset = minOf(w, h) * 0.12f
+                                    val stroke = minOf(w, h) * 0.12f
+                                    val red = Color(0xFFE63946)
+                                    drawLine(red, Offset(inset, inset), Offset(w - inset, h - inset), stroke, StrokeCap.Round)
+                                    drawLine(red, Offset(w - inset, inset), Offset(inset, h - inset), stroke, StrokeCap.Round)
+                                }
+                            }
+                            .alpha(if (taken) 0.35f else 1f),
+                    )
+                }
+            }
+        }
+        Text("$a", fontSize = 56.sp, fontWeight = FontWeight.Black, color = numberColor(a))
     }
 }
 
