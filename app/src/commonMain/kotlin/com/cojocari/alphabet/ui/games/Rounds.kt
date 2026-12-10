@@ -1,6 +1,7 @@
 package com.cojocari.alphabet.ui.games
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
@@ -16,15 +17,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
@@ -40,7 +43,15 @@ import com.cojocari.alphabet.data.Shapes
 import com.cojocari.alphabet.data.numberColor
 import com.cojocari.alphabet.data.objects
 import com.cojocari.alphabet.i18n.Language
+import com.cojocari.alphabet.resources.Res
+import com.cojocari.alphabet.resources.shape_circle
+import com.cojocari.alphabet.resources.shape_diamond
+import com.cojocari.alphabet.resources.shape_heart
+import com.cojocari.alphabet.resources.shape_square
+import com.cojocari.alphabet.resources.shape_star
+import com.cojocari.alphabet.resources.shape_triangle
 import com.cojocari.alphabet.ui.theme.Ink
+import org.jetbrains.compose.resources.painterResource
 import kotlin.random.Random
 
 /*
@@ -354,11 +365,12 @@ fun shapeRound(language: Language, d: Difficulty, rnd: Random = Random.Default):
     val pool = Shapes.indices.toList().take(d.pick(4, 5, Shapes.size))
     val target = fresh("shape", pool, rnd)
     val (choices, answer) = options(target, pool, choices(d), rnd)
-    // Different colours on each tile, so the child looks at the shape, not the colour.
-    val tileColors = FunColors.shuffled(rnd)
+    // One tint for every choice in the round, varying between rounds, so
+    // colour never gives the shape away: the child looks at the form.
+    val tint = FunColors[rnd.nextInt(FunColors.size)]
     return PickRound(
         ask = t.shapeFind[target],
-        choices = choices.mapIndexed { i, s -> Choice(Shapes[s].glyph, tileColors[i % tileColors.size], 110.sp, plain = true) { ShapeChoiceForm(s, tileColors[i % tileColors.size]) } },
+        choices = choices.map { s -> Choice(Shapes[s].glyph, tint, 110.sp, plain = true) { ShapeChoiceForm(s, tint) } },
         answer = answer,
         right = { "$it ${t.shapeIs[target]}" },
         wrong = { "${t.shapeIs[choices[it]]} ${t.tryAgainShort}" },
@@ -410,93 +422,37 @@ private fun ColorChoiceForm(color: Color, example: String) {
 }
 
 /**
- * Shapes game choice: just the crochet form itself in a real colour, scalloped yarn-loop edge,
- * shadow, not inside a square tile. The invisible tile around it stays the big tap target.
+ * Shapes game choice: the felt toy shape itself, like Hupi and the animals,
+ * not inside a square tile. Every choice in a round gets the same colour
+ * tint (greyscale felt under a translucent real-colour wash clipped to the
+ * toy's alpha), so the fixed asset colours cannot give the answer away and
+ * the stitching and felt texture stay visible. The invisible tile around
+ * it stays the big tap target; choices stay centred with no board.
  */
 @Composable
-private fun ShapeChoiceForm(shape: Int, color: Color) {
-    // Square drawing area, so the square is a real square and no shape is stretched by a wide tile.
-    Canvas(Modifier.padding(10.dp).aspectRatio(1f)) {
-        val w = size.width
-        val h = size.height
-        val stitch = Stroke(
-            width = size.minDimension * 0.03f,
-            pathEffect = PathEffect.dashPathEffect(floatArrayOf(size.minDimension * 0.07f, size.minDimension * 0.05f)),
+private fun ShapeChoiceForm(shape: Int, tint: Color) {
+    val image = when (shape) {
+        0 -> Res.drawable.shape_circle
+        1 -> Res.drawable.shape_square
+        2 -> Res.drawable.shape_triangle
+        3 -> Res.drawable.shape_star
+        4 -> Res.drawable.shape_heart
+        else -> Res.drawable.shape_diamond
+    }
+    // Square area, so no toy is stretched by a wide tile.
+    Box(Modifier.padding(10.dp).aspectRatio(1f), contentAlignment = Alignment.Center) {
+        Image(
+            painter = painterResource(image),
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize()
+                .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+                .drawWithContent {
+                    drawContent()
+                    // Same tint wash for all choices; SrcAtop keeps it
+                    // inside the toy's own alpha, texture showing through.
+                    drawRect(tint.copy(alpha = 0.55f), blendMode = BlendMode.SrcAtop)
+                },
+            colorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }),
         )
-        fun path(scale: Float, dy: Float = 0f): Path {
-            val cx = w / 2f
-            val cy = h / 2f + dy
-            val rx = w / 2f * scale
-            val ry = h / 2f * scale
-            return Path().apply {
-                when (shape) {
-                    2 -> { moveTo(cx, cy - ry); lineTo(cx + rx, cy + ry); lineTo(cx - rx, cy + ry); close() }
-                    3 -> {
-                        for (i in 0 until 10) {
-                            val rad = if (i % 2 == 0) 1f else 0.45f
-                            val a = -kotlin.math.PI / 2 + i * kotlin.math.PI / 5
-                            val x = cx + (kotlin.math.cos(a) * rx * rad).toFloat()
-                            val y = cy + (kotlin.math.sin(a) * ry * rad).toFloat()
-                            if (i == 0) moveTo(x, y) else lineTo(x, y)
-                        }
-                        close()
-                    }
-                    4 -> {
-                        moveTo(cx, cy + ry * 0.85f)
-                        cubicTo(cx - rx * 1.2f, cy - ry * 0.1f, cx - rx * 0.55f, cy - ry, cx, cy - ry * 0.35f)
-                        cubicTo(cx + rx * 0.55f, cy - ry, cx + rx * 1.2f, cy - ry * 0.1f, cx, cy + ry * 0.85f)
-                        close()
-                    }
-                    5 -> { moveTo(cx, cy - ry); lineTo(cx + rx, cy); lineTo(cx, cy + ry); lineTo(cx - rx, cy); close() }
-                    else -> { moveTo(cx - rx, cy - ry); lineTo(cx + rx, cy - ry); lineTo(cx + rx, cy + ry); lineTo(cx - rx, cy + ry); close() }
-                }
-            }
-        }
-        // Crochet style: scalloped yarn-loop edge, layered dashed stitch rings
-        // inside, soft shadow. Circle uses the same path machinery (shape 0
-        // falls through to the square path in path(), so build its oval here).
-        val shadow = Color.Black.copy(alpha = 0.18f)
-        val dy = size.minDimension * 0.03f
-        val yarn = lerp(color, Color.Black, 0.22f)
-        fun outline(scale: Float, dy2: Float = 0f): Path =
-            if (shape == 0) Path().apply {
-                addOval(androidx.compose.ui.geometry.Rect(
-                    Offset(w / 2f - w / 2f * scale, h / 2f + dy2 - h / 2f * scale),
-                    androidx.compose.ui.geometry.Size(w * scale, h * scale),
-                ))
-            } else path(scale, dy2)
-        drawPath(outline(0.96f, dy), shadow)
-        // Yarn loops all around the edge.
-        val edge = outline(0.94f)
-        val measure = PathMeasure().apply { setPath(edge, false) }
-        val loopR = size.minDimension * 0.038f
-        val loops = (measure.length / (loopR * 1.55f)).toInt().coerceIn(14, 44)
-        for (i in 0 until loops) {
-            val pos = measure.getPosition(measure.length * i / loops)
-            drawCircle(yarn, loopR, pos)
-            drawCircle(Color.White.copy(alpha = 0.35f), loopR * 0.45f, pos + Offset(-loopR * 0.25f, -loopR * 0.25f))
-        }
-        // Felt-photo fill like Hupi and the animals: puffy gradient clipped
-        // to the form, fibre flecks and a soft highlight, crochet edge kept.
-        clipPath(outline(0.90f)) {
-            drawRect(
-                Brush.radialGradient(
-                    listOf(lerp(color, Color.White, 0.38f), color, lerp(color, Color.Black, 0.20f)),
-                    center = Offset(w * 0.32f, h * 0.28f), radius = size.minDimension * 0.95f,
-                ),
-            )
-            val fleck = Random(shape * 31 + color.hashCode())
-            repeat(110) {
-                drawCircle(
-                    if (fleck.nextBoolean()) Color.White.copy(alpha = 0.10f) else Color.Black.copy(alpha = 0.08f),
-                    size.minDimension * 0.010f,
-                    Offset(fleck.nextFloat() * w, fleck.nextFloat() * h),
-                )
-            }
-            drawOval(Color.White.copy(alpha = 0.26f), Offset(w * 0.18f, h * 0.10f), androidx.compose.ui.geometry.Size(w * 0.42f, h * 0.24f))
-        }
-        drawPath(outline(0.74f), Color.White.copy(alpha = 0.9f), style = stitch)
-        drawPath(outline(0.52f), Color.White.copy(alpha = 0.55f), style = stitch)
-        drawCircle(Color.White.copy(alpha = 0.8f), size.minDimension * 0.035f, Offset(w / 2f, h / 2f))
     }
 }

@@ -348,3 +348,16 @@ choices centred full play area, solved example floats at top. Shape/colour
 forms: puffy radial felt gradient, fibre flecks, highlight, soft shadow,
 subtle crochet edge. Game tiles: felt icon larger, directly on the patch,
 flat white circle removed.
+
+## Felt toy shapes + grapes/hat/frog + tile style (Muse, 2026-12-10)
+Claude added the 6 felt toy shapes (shape-circle/square/triangle/star/
+heart/diamond), icon-grapes and icon-top-hat in 2609144; frog was already
+in drawable. Wiring: FeltIcons maps frog/grapes/top-hat emoji to the felt
+images, so Colours purple/green/black show felt, not phone emoji. Shapes
+choices are the felt toy images, centred with no board; every choice in a
+round gets the same real-colour tint (greyscale felt under a translucent
+wash clipped to the toy alpha, tint varies per round) so fixed asset
+colours cannot give the answer away and texture/stitching stay visible.
+World tiles: Shapes = felt toy star + circle, Colors = felt rainbow +
+grapes, same felt-photo style as Free Draw; flat Compose drawings removed.
+Logic, prompts, voice and difficulty unchanged.

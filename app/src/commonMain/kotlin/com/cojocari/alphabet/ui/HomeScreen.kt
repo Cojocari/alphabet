@@ -83,6 +83,7 @@ import com.cojocari.alphabet.resources.icon_cow
 import com.cojocari.alphabet.resources.icon_find
 import com.cojocari.alphabet.resources.icon_gear
 import com.cojocari.alphabet.resources.icon_gift
+import com.cojocari.alphabet.resources.icon_grapes
 import com.cojocari.alphabet.resources.icon_lion
 import com.cojocari.alphabet.resources.icon_memory
 import com.cojocari.alphabet.resources.icon_paint
@@ -90,9 +91,12 @@ import com.cojocari.alphabet.resources.icon_palette
 import com.cojocari.alphabet.resources.icon_paw
 import com.cojocari.alphabet.resources.icon_pencil
 import com.cojocari.alphabet.resources.icon_read_picture
+import com.cojocari.alphabet.resources.icon_rainbow
 import com.cojocari.alphabet.resources.icon_speaker
 import com.cojocari.alphabet.resources.icon_spell
 import com.cojocari.alphabet.resources.icon_star
+import com.cojocari.alphabet.resources.shape_circle
+import com.cojocari.alphabet.resources.shape_star
 import com.cojocari.alphabet.resources.icon_subtract
 import com.cojocari.alphabet.resources.icon_trace_big
 import com.cojocari.alphabet.resources.icon_trace_small
@@ -832,8 +836,8 @@ private fun gameIcon(game: GameId): DrawableResource = when (game) {
     GameId.Add -> Res.drawable.icon_add
     GameId.Subtract -> Res.drawable.icon_subtract
     GameId.Compare -> Res.drawable.icon_compare
-    GameId.Colors -> Res.drawable.icon_palette
-    GameId.Shapes -> Res.drawable.icon_paint
+    GameId.Colors -> Res.drawable.icon_rainbow
+    GameId.Shapes -> Res.drawable.shape_star
     GameId.FreeDraw -> Res.drawable.icon_paint
     GameId.AnimalsFarm -> Res.drawable.icon_cow
     GameId.AnimalsWild -> Res.drawable.icon_lion
@@ -841,98 +845,21 @@ private fun gameIcon(game: GameId): DrawableResource = when (game) {
 }
 
 /**
- * Icon for a game tile. Shapes and Colors are drawn in Compose in real,
- * vivid colours (Adrian: the felt assets were hard to read) in the same
- * tile style as the others: just the shapes, no extra logo or glyph;
- * Colors shows two objects of clearly different colours. Every other
- * game keeps its felt icon.
+ * Icon for a game tile. Shapes and Colors use felt-photo images like the
+ * other games (Free Draw's felt brush): Shapes shows the felt toy star and
+ * circle, Colors the felt rainbow with grapes. Every other game keeps its
+ * unique felt icon, large and direct on the tile patch.
  */
 @Composable
 private fun GameTileIcon(game: GameId, modifier: Modifier = Modifier) {
     when (game) {
-        GameId.Shapes -> Canvas(modifier) {
-            val w = size.width
-            val h = size.height
-            val stitch = Stroke(
-                width = w * 0.035f,
-                pathEffect = PathEffect.dashPathEffect(floatArrayOf(w * 0.07f, w * 0.05f)),
-            )
-            // Red circle, top left.
-            drawCircle(Color(0xFFE53935), radius = w * 0.26f, center = Offset(w * 0.30f, h * 0.32f))
-            drawCircle(Color.White, radius = w * 0.20f, center = Offset(w * 0.30f, h * 0.32f), style = stitch)
-            // Blue triangle, top right.
-            val tri = Path().apply {
-                moveTo(w * 0.72f, h * 0.08f)
-                lineTo(w * 0.96f, h * 0.52f)
-                lineTo(w * 0.48f, h * 0.52f)
-                close()
-            }
-            drawPath(tri, Color(0xFF1E88E5))
-            val triStitch = Path().apply {
-                moveTo(w * 0.72f, h * 0.20f)
-                lineTo(w * 0.87f, h * 0.46f)
-                lineTo(w * 0.57f, h * 0.46f)
-                close()
-            }
-            drawPath(triStitch, Color.White, style = stitch)
-            // Yellow square, bottom centre.
-            drawRect(
-                Color(0xFFF9A825),
-                topLeft = Offset(w * 0.28f, h * 0.56f),
-                size = androidx.compose.ui.geometry.Size(w * 0.44f, h * 0.40f),
-            )
-            drawRect(
-                Color.White,
-                topLeft = Offset(w * 0.34f, h * 0.62f),
-                size = androidx.compose.ui.geometry.Size(w * 0.32f, h * 0.28f),
-                style = stitch,
-            )
+        GameId.Shapes -> Box(modifier) {
+            FeltIcon(Res.drawable.shape_circle, Modifier.fillMaxSize(0.72f).align(Alignment.BottomStart))
+            FeltIcon(Res.drawable.shape_star, Modifier.fillMaxSize(0.78f).align(Alignment.TopEnd))
         }
-        GameId.Colors -> Canvas(modifier) {
-            val w = size.width
-            val h = size.height
-            val stitch = Stroke(
-                width = w * 0.035f,
-                pathEffect = PathEffect.dashPathEffect(floatArrayOf(w * 0.07f, w * 0.05f)),
-            )
-            // Red apple, left: body, brown stalk, green leaf.
-            drawCircle(Color(0xFFE53935), radius = w * 0.27f, center = Offset(w * 0.30f, h * 0.58f))
-            drawCircle(Color.White, radius = w * 0.21f, center = Offset(w * 0.30f, h * 0.58f), style = stitch)
-            drawLine(
-                Color(0xFF6D4C41),
-                start = Offset(w * 0.30f, h * 0.34f),
-                end = Offset(w * 0.34f, h * 0.20f),
-                strokeWidth = w * 0.045f,
-            )
-            drawOval(
-                Color(0xFF2E9E4F),
-                topLeft = Offset(w * 0.34f, h * 0.14f),
-                size = androidx.compose.ui.geometry.Size(w * 0.22f, h * 0.13f),
-            )
-            // Blue balloon, right: oval, knot and string.
-            drawOval(
-                Color(0xFF1E88E5),
-                topLeft = Offset(w * 0.56f, h * 0.06f),
-                size = androidx.compose.ui.geometry.Size(w * 0.40f, h * 0.52f),
-            )
-            drawOval(
-                Color.White,
-                topLeft = Offset(w * 0.62f, h * 0.12f),
-                size = androidx.compose.ui.geometry.Size(w * 0.28f, h * 0.40f),
-                style = stitch,
-            )
-            val knot = Path().apply {
-                moveTo(w * 0.72f, h * 0.58f)
-                lineTo(w * 0.80f, h * 0.58f)
-                lineTo(w * 0.76f, h * 0.66f)
-                close()
-            }
-            drawPath(knot, Color(0xFF1565C0))
-            val string = Path().apply {
-                moveTo(w * 0.76f, h * 0.66f)
-                cubicTo(w * 0.66f, h * 0.76f, w * 0.86f, h * 0.84f, w * 0.76f, h * 0.96f)
-            }
-            drawPath(string, Color(0xFF4A3226), style = Stroke(width = w * 0.03f))
+        GameId.Colors -> Box(modifier) {
+            FeltIcon(Res.drawable.icon_rainbow, Modifier.fillMaxSize(0.82f).align(Alignment.TopStart))
+            FeltIcon(Res.drawable.icon_grapes, Modifier.fillMaxSize(0.62f).align(Alignment.BottomEnd))
         }
         else -> FeltIcon(gameIcon(game), modifier)
     }

@@ -36,6 +36,7 @@ import com.cojocari.alphabet.resources.icon_frog
 import com.cojocari.alphabet.resources.icon_gear
 import com.cojocari.alphabet.resources.icon_gift
 import com.cojocari.alphabet.resources.icon_giraffe
+import com.cojocari.alphabet.resources.icon_grapes
 import com.cojocari.alphabet.resources.icon_goat
 import com.cojocari.alphabet.resources.icon_hen
 import com.cojocari.alphabet.resources.icon_hippo
@@ -65,6 +66,7 @@ import com.cojocari.alphabet.resources.icon_sun
 import com.cojocari.alphabet.resources.icon_tiger
 import com.cojocari.alphabet.resources.icon_toy
 import com.cojocari.alphabet.resources.icon_train
+import com.cojocari.alphabet.resources.icon_top_hat
 import com.cojocari.alphabet.resources.icon_turtle
 import com.cojocari.alphabet.resources.icon_umbrella
 import com.cojocari.alphabet.resources.icon_violin
@@ -127,6 +129,9 @@ fun feltIconForEmoji(emoji: String): DrawableResource? = when (emoji.trim()) {
     "☁️", "☁" -> Res.drawable.icon_cloud
     "🧸" -> Res.drawable.icon_toy
     "🪀" -> Res.drawable.icon_yoyo
+    "🐸" -> Res.drawable.icon_frog
+    "🍇" -> Res.drawable.icon_grapes
+    "🎩" -> Res.drawable.icon_top_hat
     // UI buttons.
     "🔊" -> Res.drawable.icon_speaker
     "⬅️", "⬅", "➡️", "➡" -> Res.drawable.icon_back
