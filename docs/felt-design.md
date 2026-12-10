@@ -374,3 +374,87 @@ Logic, prompts, voice and difficulty unchanged.
   done/next stops solid chapter colour with white border and felt star,
   stop faces as felt pictures, grown Hupi (stage + scarf preserved) hopping
   gently beside next stop. Music box, taps, pacing unchanged; no skip.
+
+## One design everywhere: brief for Muse (2026-12-10, Adrian via Claude)
+Adrian wants **the same felt design on every screen, with every animation updated too**.
+The reference is what is on `develop` now (10c0d9d): the Colours and Shapes minigames and the
+story's questions. They share one question screen and the felt pieces below.
+
+### The building blocks (reuse them, don't redraw them per screen)
+Paths are under `app/src/commonMain/kotlin/com/cojocari/alphabet/`.
+- **Background:** `App.kt` already lays `LinenBackground` under every screen. A screen must not
+  paint its own sky, gradient or white page over it.
+- **Colours:** `FeltColors` (`ui/components/Felt.kt`), plus the vivid `ArtColors` for colour
+  learning. No new ad-hoc pastels or gradients.
+- **Cards, bubbles and panels:** cream felt (`FeltColors.Cream`) with `stitchedBorder`, or
+  `FeltCard` and `FeltSpeechBubble`. **No `background(Color.White)` cards.**
+- **Pictures:** always go through `FeltPicture(emoji, size)` or `FeltAnimalPicture(key, emoji, size)`
+  (`ui/components/FeltIcons.kt`). Never a big `Text(emoji)`. If an emoji has no felt image yet,
+  add the image to `composeResources/drawable/` and one line to `feltIconForEmoji`.
+- **Buttons:** `RoundButton` (felt icons), and `RepeatQuestionButton` for listen-again.
+- **Mascot and stars:** `FeltHupi`, `FeltStar`, `StarCounter`.
+- **Questions:** every question screen uses `PickLayout` (`ui/games/PickGame.kt`): the prompt on the
+  felt speech bubble, or `noBoard = true` for choices floating centred; big `ChoiceTile`s. For
+  colours and shapes use `ColorChoiceForm` and `ShapeChoiceForm` (`ui/games/Rounds.kt`).
+- **Listen again:** in minigames it's `ListenAgainRow` at the bottom centre. In the story, tapping
+  Hupi (with his felt speaker badge) repeats the instruction; no other speaker button.
+- **Touch:** `bouncyClick` (squish + felt poof) for everything tappable.
+
+### Screens still in the old look (to do, roughly in order)
+1. **Story leftovers:**
+   - `story/Hupi.kt`: Hupi in the story is still the code-drawn owl. He needs to become the felt
+     Hupi. He must still **grow** with one item per chapter: 0 a fluffy chick, then scarf (1),
+     backpack (2), glasses (3), book (4), purse (5), pencil (6) and graduation cap (7). He must also
+     keep his **moods** (Normal, Happy, Puzzled, Surprised, Sleepy) and his animations (breathing,
+     blinking, flapping when happy, hopping when tapped).
+     Suggestion: a felt Hupi base image plus 7 felt item overlays and a few mood faces or eyes,
+     animated in Compose. The same Hupi then serves the map, scenes, show, house and diploma.
+   - `Egg` (hatch scene, `story/Hupi.kt`): felt egg with felt cracks; keep the shake and 4 taps.
+   - `Magpie` and `TreasureChest` (`story/StoryArt.kt`): felt magpie with the same flapping, and a
+     felt chest with the same opening and glow.
+   - `DiplomaStep` and `ShowOffStep` (`story/ScenePlaySteps.kt`): the diploma has a yellow gradient
+     card; make it felt.
+   - `PlaceBackground` (`story/ScenePlaySteps.kt`) is no longer used; delete it.
+2. **Hupi's house** (`story/StoryHouseScreen.kt`): gradient page, gradient shelf and gradient learned
+   badges. Make it felt shelves on the linen.
+3. **World path map** (`story/PathMapScreen.kt`): sky gradient and gradient stops. Make it the same
+   as the adventure map (`StoryMapScreen.kt`): stitch path, solid patches, felt stop pictures.
+4. **Animals** (`ui/animals/AnimalsScreen.kt`): gradient banner, gradient big view, white cards.
+5. **Memory** (`ui/games/MemoryScreen.kt`): gradient card backs; make them felt card backs.
+6. **Balloons** (`ui/games/BalloonsScreen.kt`): felt balloons, a felt target badge and felt pops.
+7. **Spelling** (`ui/games/SpellScreen.kt`): white letter slots; big emoji word picture.
+8. **Letters** (`ui/letters/LettersScreen.kt`) and **Quiz** (`ui/quiz/QuizScreen.kt`): white cards.
+9. **Tracing** (`ui/draw/DrawScreen.kt`, `ui/draw/TracePad.kt`): white pad; make it cream felt.
+   Keep the stroke arrows, the guide dot and the checking exactly as they are.
+10. **Free draw** (`ui/games/FreeDrawScreen.kt`): the canvas can stay plain paper, but its frame and
+    tools should be felt.
+11. **Sticker scene** (`ui/StickerSceneScreen.kt`): sky, sea and space gradients; felt scenery.
+12. **Grown-ups' screens:** demo end (`ui/components/Demo.kt`), paywall (`ui/parent/PaywallScreen.kt`),
+    grown-ups' corner (`ui/parent/ParentScreen.kt`) and rest (`ui/RestOverlay.kt`). These should look
+    calmer but in the same felt. **The parental gate's logic and wording stay untouched.**
+
+### Animations, updated everywhere
+- **Celebration** (`ui/components/Celebration.kt`) still rains phone emoji (⭐ 🌟 🎉 ✨ 🎈 💖). Make it
+  felt confetti: felt stars, hearts and pompoms.
+- **Story animations:** Hupi's (above), the egg cracking, the magpie flying, the chest opening, the
+  show's dancing friends and the reward's growing-up sparkle.
+- **Map and game animations:** the map's pulsing next stop, the hint glow and 👆 on a story tile, the
+  wrong-tile wobble and fade, the right-tile bounce, the catch game's floating bubbles, and the
+  balloons rising and popping.
+- Keep them gentle: squish, bob, blink, wobble. No buzzers or red ✗. Keep every timing that the
+  pacing depends on (see "Pacing" in `CLAUDE.md`).
+
+### Images to fix
+- **Pale halos** around felt cut-outs: banana, orange, bee and mouse (other icons may have them too).
+  Cut them on clean transparency, with no white rim and no specks.
+- **Shapes:** the felt toy shapes carry a pale shadow, and the Shapes tint colours it, so each shape
+  sits on a solid patch. They need shapes with no shadow. The heart, star and square still have bits
+  of the neighbouring shapes at their edges.
+- **World tiles:** in the Shapes tile, the star's halo cuts a notch into the circle. In the Colors
+  tile, the wheel is cut off on the left, with a stray fragment beside it.
+
+### Rules (unchanged)
+- No changes to logic, Romanian or English strings, the voice, or timings.
+- Every screen must still fit a phone (402 dp wide) and the tablet (2560×1600).
+- Push in steps (one screen or one area per push). Claude builds each push, fixes compile errors,
+  installs it and sends screenshots to Adrian.
