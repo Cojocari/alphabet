@@ -60,3 +60,39 @@ Not yet migrated: story map/scenes, sticker album, parents' corner, paywall,
 rest screen, and the individual game screens beyond the shared PickGame chrome.
 Sound: recreate the liked music-box/felt feel as original sounds; do not ship
 AI-video audio.
+
+## Felt image assets (2026-12-10)
+The code-drawn felt (commit b71b810) didn't look like felt, so the design now uses real felt images
+made by Muse. **Target look:** Adrian's three approved mockups (game screen, story map, reward screen)
+plus the felt home scene.
+
+Assets are in `app/src/commonMain/composeResources/drawable/` (Compose Multiplatform resources, shared
+by Android and iOS). Use them via `painterResource(Res.drawable.<name>)`, importing
+`com.cojocari.alphabet.resources.Res` and the accessor, e.g. `com.cojocari.alphabet.resources.hupi`.
+Hyphens in file names become underscores:
+
+| File | Accessor | Size | Use |
+|---|---|---|---|
+| hupi.png | `hupi` | 855×900 | Hupi WITH ear tufts (final), transparent |
+| fox.png, bunny.png, hedgehog.png | `fox`, `bunny`, `hedgehog` | ~550–680 wide | friends, transparent |
+| scene-home.jpg | `scene_home` | 1120×2240 | home background (felt landscape, empty meadow in the middle) |
+| linen.jpg | `linen` | 1024×1024 | plain linen background for game screens |
+| speech-bubble.png | `speech_bubble` | 900×776 | blank bubble, live text on top |
+| patch-orange.png | `patch_orange` | 848×591 | wide button patch, live text on top |
+| patch-square.png | `patch_square` | 574×600 | answer/world patch; recolour with a `ColorFilter`/tint |
+| apple.png | `apple` | 450×500 | counting item |
+| star.png | `star` | 600×591 | star counter / reward |
+
+Rules for wiring them:
+- **Text stays live** over the patches and the bubble (Romanian + English, recorded voice matches the
+  exact strings): never bake words into images.
+- Keep the bob / blink / squish animations and Hupi's grown-up stage and scarf logic (the story banner
+  showed the grown Hupi before b71b810).
+- `scene-home.jpg` is portrait (1:2). The app also runs in landscape (Android has no orientation lock;
+  iPad allows landscape; the test tablet is 2560×1600 landscape), so plan the home layout for a wide
+  screen too (e.g. `ContentScale.Crop` aligned to the top, or linen with the scene's parts placed separately).
+- `linen.jpg` should be drawn once as a tiled/cropped background behind screens, not redrawn every frame.
+- About 6 MB of images in total (the APK stores them as-is in `assets/composeResources/`). If app size
+  matters later, convert to WebP.
+
+**Next:** Muse wires the UI (home scene, game chrome, story map, reward). Claude checks it compiles.

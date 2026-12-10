@@ -9,6 +9,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -17,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
@@ -25,7 +27,10 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.PointMode
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -54,25 +59,40 @@ object FeltColors {
     val ScarfRed = Color(0xFFC1272D)
 }
 
-/** Linen background with a subtle woven dot texture, drawn behind [content]. */
+/**
+ * Linen background with a subtle woven dot texture, drawn behind [content].
+ * The dots (thousands on a tablet) are computed once per size and drawn in one call, on their own
+ * layer: the app shows this behind every screen, so animations above must not redraw it every frame.
+ */
 @Composable
 fun LinenBackground(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Box(modifier.background(FeltColors.Linen)) {
-        Canvas(Modifier.matchParentSize()) {
-            val step = 26f
-            val dot = FeltColors.LinenDark.copy(alpha = 0.55f)
-            var y = step / 2f
-            var row = 0
-            while (y < size.height) {
-                var x = if (row % 2 == 0) step / 2f else step
-                while (x < size.width) {
-                    drawCircle(dot, radius = 2.2f, center = Offset(x, y))
-                    x += step
-                }
-                y += step
-                row++
-            }
-        }
+        Spacer(
+            Modifier
+                .matchParentSize()
+                .graphicsLayer {}
+                .drawWithCache {
+                    val step = 26f
+                    val (w, h) = size
+                    val dots = buildList {
+                        var y = step / 2f
+                        var row = 0
+                        while (y < h) {
+                            var x = if (row % 2 == 0) step / 2f else step
+                            while (x < w) {
+                                add(Offset(x, y))
+                                x += step
+                            }
+                            y += step
+                            row++
+                        }
+                    }
+                    val dot = FeltColors.LinenDark.copy(alpha = 0.55f)
+                    onDrawBehind {
+                        drawPoints(dots, PointMode.Points, dot, strokeWidth = 4.4f, cap = StrokeCap.Round)
+                    }
+                },
+        )
         content()
     }
 }

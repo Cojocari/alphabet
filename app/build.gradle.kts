@@ -36,6 +36,9 @@ kotlin {
             implementation(compose.foundation)
             implementation(compose.material3)
             implementation(compose.ui)
+            // Images shared by Android and iOS (src/commonMain/composeResources, the felt design), read
+            // through the generated Res.drawable.* accessors.
+            implementation(compose.components.resources)
             implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
         }
         androidMain.dependencies {
@@ -50,6 +53,13 @@ kotlin {
             implementation("org.jetbrains.kotlin:kotlin-reflect:2.2.21")
         }
     }
+}
+
+// Res.drawable.hupi etc., in the app's own package. On iOS the images are copied into the app by
+// embedAndSignAppleFrameworkForXcode (iosApp/project.yml), the same step that builds the framework.
+compose.resources {
+    packageOfResClass = "com.cojocari.alphabet.resources"
+    generateResClass = always
 }
 
 android {
