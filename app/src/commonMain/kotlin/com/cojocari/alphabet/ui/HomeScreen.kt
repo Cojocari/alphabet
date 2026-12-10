@@ -641,9 +641,8 @@ fun WorldScreen(world: World, onBack: () -> Unit, onGame: (GameId) -> Unit, onLo
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center,
                         ) {
-                            // Big cute icon filling the tile, on a soft cream
-                            // circle with a stitched ring, gently bobbing.
-                            val iconSize = (tileHeight.value * 0.54f).coerceIn(72f, 158f).dp
+                            // Big realistic felt icon filling the tile, gently bobbing.
+                            val iconSize = (tileHeight.value * 0.62f).coerceIn(84f, 190f).dp
                             val tileAnim = rememberInfiniteTransition(label = "gameTile")
                             val iconBob by tileAnim.animateFloat(
                                 initialValue = -4f, targetValue = 4f,
@@ -655,13 +654,10 @@ fun WorldScreen(world: World, onBack: () -> Unit, onGame: (GameId) -> Unit, onLo
                                 animationSpec = infiniteRepeatable(tween(1600 + i * 160), RepeatMode.Reverse),
                                 label = "iconTilt",
                             )
+                            // Realistic felt icon directly on the patch, no flat
+                            // circle behind it; gentle bob/tilt only.
                             Box(
-                                modifier = Modifier
-                                    .size(iconSize * 1.14f)
-                                    .shadow(5.dp, CircleShape)
-                                    .clip(CircleShape)
-                                    .background(Color.White.copy(alpha = 0.92f))
-                                    .border(3.dp, color.copy(alpha = 0.55f), CircleShape),
+                                modifier = Modifier.size(iconSize),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 GameTileIcon(

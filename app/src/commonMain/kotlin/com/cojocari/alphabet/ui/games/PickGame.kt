@@ -64,6 +64,8 @@ class PickRound(
     val right: (praise: String) -> String,
     val wrong: (picked: Int) -> String,
     val learned: Char? = null,
+    /** No prompt board/table: choices float centred on the background (Colours, Shapes). */
+    val noBoard: Boolean = false,
     val prompt: @Composable (solved: Boolean) -> Unit,
 )
 
@@ -135,7 +137,17 @@ fun PickGame(onHome: () -> Unit, newRound: (level: Int) -> PickRound) {
                 val wide = maxWidth > maxHeight * 1.2f
                 val boxWidth = maxWidth
                 key(roundNo) {
-                    if (wide) {
+                    if (round.noBoard) {
+                        // No table/board: choices centred in the middle of the
+                        // screen, floating on the background. The solved example
+                        // floats at the top, no bubble behind it.
+                        Box(Modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.Center) {
+                            Tiles(round, wrong, solved, columns = if (wide) 2 else round.choices.size, modifier = Modifier.fillMaxWidth().height((maxHeight * 0.58f).coerceIn(190.dp, 440.dp)), onPick = ::pick)
+                            if (solved) {
+                                Box(Modifier.align(Alignment.TopCenter)) { round.prompt(true) }
+                            }
+                        }
+                    } else if (wide) {
                         Row(Modifier.fillMaxSize().padding(16.dp)) {
                             PromptCard(Modifier.weight(1.2f).fillMaxHeight()) { round.prompt(solved) }
                             Tiles(round, wrong, solved, columns = 2, modifier = Modifier.weight(1f).fillMaxHeight(), onPick = ::pick)

@@ -339,3 +339,12 @@ Logic, prompts, voice and difficulty unchanged.
 - World-page game tiles: icons much bigger, filling the tile on a soft
   cream circle with coloured ring, gentle bob/tilt; unique icon per game
   and real colours kept, no emoji.
+
+## Colours/Shapes no table, realistic icons (Muse, 2026-12-10)
+Adrian: remove the table/board from Colours and Shapes, centre choices in
+the middle of the screen, shapes in the same felt style as Hupi/animals,
+minigame logos more realistic. PickRound.noBoard: no prompt bubble/board,
+choices centred full play area, solved example floats at top. Shape/colour
+forms: puffy radial felt gradient, fibre flecks, highlight, soft shadow,
+subtle crochet edge. Game tiles: felt icon larger, directly on the patch,
+flat white circle removed.

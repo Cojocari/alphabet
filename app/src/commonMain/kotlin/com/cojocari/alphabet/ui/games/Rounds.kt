@@ -21,7 +21,9 @@ import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
@@ -342,6 +344,7 @@ fun colorRound(language: Language, d: Difficulty, rnd: Random = Random.Default):
         answer = answer,
         right = { t.rightColor(it, t.colorNames[target]) },
         wrong = { t.wrongColor(t.colorNames[choices[it]]) },
+        noBoard = true,
     ) { solved -> Text(if (solved) ArtColors[target].example else " ", fontSize = 160.sp) }
 }
 
@@ -358,6 +361,7 @@ fun shapeRound(language: Language, d: Difficulty, rnd: Random = Random.Default):
         answer = answer,
         right = { "$it ${t.shapeIs[target]}" },
         wrong = { "${t.shapeIs[choices[it]]} ${t.tryAgainShort}" },
+        noBoard = true,
     ) { solved -> Text(if (solved) Shapes[target].example else " ", fontSize = 160.sp, fontWeight = FontWeight.Black, color = Ink) }
 }
 
@@ -374,8 +378,25 @@ private fun ColorChoiceForm(color: Color, example: String) {
         Canvas(Modifier.fillMaxSize()) {
             val r = size.minDimension / 2f
             val centre = Offset(size.width / 2f, size.height / 2f)
-            drawCircle(Color.Black.copy(alpha = 0.18f), r, centre + Offset(0f, r * 0.06f))
-            drawCircle(color, r, centre)
+            drawCircle(Color.Black.copy(alpha = 0.22f), r, centre + Offset(0f, r * 0.07f))
+            // Felt-photo fill like Hupi and the animals: puffy radial
+            // gradient, fibre flecks, soft highlight. Not flat vector.
+            drawCircle(
+                Brush.radialGradient(
+                    listOf(lerp(color, Color.White, 0.38f), color, lerp(color, Color.Black, 0.20f)),
+                    center = centre + Offset(-r * 0.35f, -r * 0.35f), radius = r * 1.7f,
+                ), r, centre,
+            )
+            val fleck = Random(color.hashCode())
+            repeat(90) {
+                val a = fleck.nextFloat() * 6.283f
+                val d = kotlin.math.sqrt(fleck.nextFloat()) * r * 0.92f
+                drawCircle(
+                    if (fleck.nextBoolean()) Color.White.copy(alpha = 0.10f) else Color.Black.copy(alpha = 0.08f),
+                    r * 0.018f, centre + Offset(kotlin.math.cos(a) * d, kotlin.math.sin(a) * d),
+                )
+            }
+            drawOval(Color.White.copy(alpha = 0.28f), centre + Offset(-r * 0.55f, -r * 0.72f), androidx.compose.ui.geometry.Size(r * 0.75f, r * 0.42f))
             // Stitched outline, same style as the felt tiles; dark stitch on white so it is seen.
             val stitch = if (color == Color.White) Color(0xFF9E9E9E) else Color.White
             drawCircle(
@@ -446,14 +467,32 @@ private fun ShapeChoiceForm(shape: Int, color: Color) {
         // Yarn loops all around the edge.
         val edge = outline(0.94f)
         val measure = PathMeasure().apply { setPath(edge, false) }
-        val loopR = size.minDimension * 0.05f
+        val loopR = size.minDimension * 0.038f
         val loops = (measure.length / (loopR * 1.55f)).toInt().coerceIn(14, 44)
         for (i in 0 until loops) {
             val pos = measure.getPosition(measure.length * i / loops)
             drawCircle(yarn, loopR, pos)
             drawCircle(Color.White.copy(alpha = 0.35f), loopR * 0.45f, pos + Offset(-loopR * 0.25f, -loopR * 0.25f))
         }
-        drawPath(outline(0.90f), color)
+        // Felt-photo fill like Hupi and the animals: puffy gradient clipped
+        // to the form, fibre flecks and a soft highlight, crochet edge kept.
+        clipPath(outline(0.90f)) {
+            drawRect(
+                Brush.radialGradient(
+                    listOf(lerp(color, Color.White, 0.38f), color, lerp(color, Color.Black, 0.20f)),
+                    center = Offset(w * 0.32f, h * 0.28f), radius = size.minDimension * 0.95f,
+                ),
+            )
+            val fleck = Random(shape * 31 + color.hashCode())
+            repeat(110) {
+                drawCircle(
+                    if (fleck.nextBoolean()) Color.White.copy(alpha = 0.10f) else Color.Black.copy(alpha = 0.08f),
+                    size.minDimension * 0.010f,
+                    Offset(fleck.nextFloat() * w, fleck.nextFloat() * h),
+                )
+            }
+            drawOval(Color.White.copy(alpha = 0.26f), Offset(w * 0.18f, h * 0.10f), androidx.compose.ui.geometry.Size(w * 0.42f, h * 0.24f))
+        }
         drawPath(outline(0.74f), Color.White.copy(alpha = 0.9f), style = stitch)
         drawPath(outline(0.52f), Color.White.copy(alpha = 0.55f), style = stitch)
         drawCircle(Color.White.copy(alpha = 0.8f), size.minDimension * 0.035f, Offset(w / 2f, h / 2f))
