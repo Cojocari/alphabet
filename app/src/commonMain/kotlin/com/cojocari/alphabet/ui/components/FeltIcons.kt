@@ -12,6 +12,10 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import com.cojocari.alphabet.resources.Res
 import com.cojocari.alphabet.resources.hupi
+import com.cojocari.alphabet.resources.fox
+import com.cojocari.alphabet.resources.hedgehog
+import com.cojocari.alphabet.resources.icon_cow
+import com.cojocari.alphabet.resources.shape_heart
 import com.cojocari.alphabet.resources.icon_apple
 import com.cojocari.alphabet.resources.icon_back
 import com.cojocari.alphabet.resources.icon_balloon
@@ -147,6 +151,28 @@ fun feltIconForEmoji(emoji: String): DrawableResource? = when (emoji.trim()) {
     "🎈" -> Res.drawable.icon_balloon
     "🐤", "🐥" -> Res.drawable.icon_chick
     "🦆" -> Res.drawable.icon_duck
+    // Felt pictures that already exist (Animals world, story friends, shapes), for words, stickers and stories.
+    "🐮" -> Res.drawable.icon_cow
+    "🐄" -> Res.drawable.icon_cow_full
+    "🐔" -> Res.drawable.icon_hen
+    "🐓" -> Res.drawable.icon_rooster
+    "🐑" -> Res.drawable.icon_sheep
+    "🐐" -> Res.drawable.icon_goat
+    "🐴", "🐎" -> Res.drawable.icon_horse
+    "🐍" -> Res.drawable.icon_snake
+    "🐯", "🐅" -> Res.drawable.icon_tiger
+    "🐵", "🐒" -> Res.drawable.icon_monkey
+    "🐭", "🐁" -> Res.drawable.icon_mouse
+    "🦜" -> Res.drawable.icon_parrot
+    "🐺" -> Res.drawable.icon_wolf
+    "🫏" -> Res.drawable.icon_donkey
+    "🦗" -> Res.drawable.icon_cricket
+    "🐦" -> Res.drawable.icon_bird
+    "🦉" -> Res.drawable.hupi
+    "🦊" -> Res.drawable.fox
+    "🦔" -> Res.drawable.hedgehog
+    "❤️", "❤", "♥" -> Res.drawable.shape_heart
+    "★" -> Res.drawable.icon_star
     // UI buttons.
     "🔊" -> Res.drawable.icon_speaker
     "⬅️", "⬅", "➡️", "➡" -> Res.drawable.icon_back
