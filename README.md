@@ -52,5 +52,7 @@ Release signing reads `keystore.properties` (git-ignored). Debug builds have a
   (SIL Open Font License, Google Fonts).
 
 ## Tech
-Kotlin, Jetpack Compose, Material 3, Google Play Billing. Speech uses the device's text-to-speech
-engine. Sound effects are synthesised in code. Works offline.
+Kotlin Multiplatform, Jetpack Compose, Material 3, Google Play Billing (Android) and StoreKit
+(iOS). Speech is pre-recorded sentence clips in Romanian and English (see `tools/voice/`),
+with the device text-to-speech engine as fallback. Animal sounds are real recordings with a
+synthesised fallback; other sound effects are synthesised in code. Works offline.

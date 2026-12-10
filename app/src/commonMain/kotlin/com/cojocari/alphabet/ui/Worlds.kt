@@ -143,10 +143,10 @@ fun GameContent(id: GameId, onBack: () -> Unit, onUnlock: () -> Unit) {
     val progress = com.cojocari.alphabet.data.LocalProgress.current
     val premium = progress.premium
     // Without the purchase, ⭐⭐⭐ Hard is locked in every game (free games and demos alike).
-    val hardLocked = !premium
-    val demo = !premium && !id.isFree
-    val chosen = progress.difficulty
-    val d = if (hardLocked && chosen == com.cojocari.alphabet.data.Difficulty.Hard) com.cojocari.alphabet.data.Difficulty.Medium else chosen
+    val rules = com.cojocari.alphabet.data.accessRules(premium, id.isFree, progress.difficulty)
+    val hardLocked = rules.hardLocked
+    val demo = rules.demo
+    val d = rules.level
     // Bumped by "play again" at the end of a demo, to start it over.
     var demoRun by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
     // Changing the level (or buying) restarts the game with freshly generated rounds.
