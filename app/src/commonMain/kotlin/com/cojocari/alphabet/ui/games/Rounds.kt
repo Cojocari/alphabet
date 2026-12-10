@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -266,42 +267,48 @@ fun compareRound(language: Language, d: Difficulty, rnd: Random = Random.Default
 }
 
 /**
- * "🍎🍎 + 🍎 = ?" with the numbers under each group. Subtraction shows the sum in numbers
- * first ("5 − 3 = ?") and, centred below it, all the things with the taken ones crossed out,
- * so the picture doesn't sit on the first number. With big numbers (Hard) the pictures are
+ * The sum in big numbers first ("2 + 3 = ?", "5 − 3 = ?") and the felt pictures centred below
+ * it: for adding, the two groups side by side with a small "+" between them; for taking away,
+ * all the things with the taken ones crossed out. With big numbers (Hard) the pictures are
  * left out and only digits are shown.
  */
 @Composable
 internal fun Sum(thing: String, a: Int, b: Int, sign: String, result: String, crossed: Boolean, showThings: Boolean) {
-    val emojiSize = if (a + b > 6) 34.sp else 46.sp
     ScaleToFit {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                if (!showThings || crossed) {
-                    Symbol("$a", numberColor(a))
-                    Symbol(sign)
-                    Symbol("$b", numberColor(b))
-                } else {
-                    Group(objects(thing, a), a, emojiSize)
-                    Symbol(sign)
-                    Group(objects(thing, b), b, emojiSize)
-                }
+                Symbol("$a", numberColor(a))
+                Symbol(sign)
+                Symbol("$b", numberColor(b))
                 Symbol("=")
                 Symbol(result, Color(0xFF43AA8B))
             }
-            if (showThings && crossed) TakeAwayGroup(thing, a, b, if (a > 5) 44.sp else 56.sp)
+            if (showThings) {
+                if (crossed) {
+                    TakeAwayGroup(thing, a, b, if (a > 5) 52.dp else 64.dp)
+                } else {
+                    val size = if (a + b > 6) 52.dp else 64.dp
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Group(thing, a, size)
+                        Text("+", fontSize = 40.sp, fontWeight = FontWeight.Black, color = Ink)
+                        Group(thing, b, size)
+                    }
+                }
+            }
         }
     }
 }
 
+/** [n] felt pictures (system emoji only where there is no felt one), three per line. */
 @Composable
-private fun Group(things: String, n: Int, size: TextUnit) {
+private fun Group(thing: String, n: Int, size: Dp) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(things, fontSize = size, textAlign = TextAlign.Center, lineHeight = size * 1.2f)
-        Text("$n", fontSize = 56.sp, fontWeight = FontWeight.Black, color = numberColor(n))
+        (0 until n).chunked(3).forEach { line ->
+            Row { line.forEach { _ -> Box(Modifier.size(size), contentAlignment = Alignment.Center) { FeltPicture(thing, size * 0.92f) } } }
+        }
     }
 }
 
@@ -310,17 +317,15 @@ private fun Group(things: String, n: Int, size: TextUnit) {
  * so "3 − 1" shows three apples with one taken away (not a separate row of ❌ marks).
  */
 @Composable
-private fun TakeAwayGroup(thing: String, a: Int, b: Int, size: TextUnit) {
+private fun TakeAwayGroup(thing: String, a: Int, b: Int, size: Dp) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         (0 until a).chunked(5).forEach { line ->
             Row {
                 line.forEach { i ->
                     val taken = i >= a - b
-                    Text(
-                        thing,
-                        fontSize = size,
-                        lineHeight = size * 1.2f,
-                        modifier = Modifier
+                    Box(
+                        Modifier
+                            .size(size)
                             .drawWithContent {
                                 drawContent()
                                 if (taken) {
@@ -334,7 +339,8 @@ private fun TakeAwayGroup(thing: String, a: Int, b: Int, size: TextUnit) {
                                 }
                             }
                             .alpha(if (taken) 0.35f else 1f),
-                    )
+                        contentAlignment = Alignment.Center,
+                    ) { FeltPicture(thing, size * 0.92f) }
                 }
             }
         }
