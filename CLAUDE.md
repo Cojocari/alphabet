@@ -119,7 +119,7 @@ message (`BuyProblem.Blocked`). That fix is not in build 14.1; it ships with the
 
 ## 2026-11-22, iOS port (merged into `develop` in v4.2)
 - iOS port (Kotlin Multiplatform, see `docs/ios.md`). GitHub Actions builds it, takes simulator screenshots
-  (`ci-screenshots` branch) and an unsigned Release `.ipa` for Sideloadly (`ci-ipa` branch). Launch arguments
+  (`ci-screenshots` branch) and an unsigned Release `.ipa` for Sideloadly (attached to each run under Artifacts; also on the `ci-ipa` branch while it is under 95 MB, GitHub's branch limit is 100 MB per file). Launch arguments
   `-route story:30 -step 5` open any screen in debug builds, like the adb helpers.
 - Romanian alphabet teaches only the 26 base letters (Ă, Â, Î, Ș, Ț removed from `RomanianAlphabet`; words keep
   them; `RomanianDiacriticNames` names them when spelling; old saved letters ignored via `belongsTo`).

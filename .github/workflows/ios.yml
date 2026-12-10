@@ -1,6 +1,7 @@
 # Builds the iOS app on a GitHub-hosted Mac (free for public repositories), runs it in the
 # iPhone simulator and takes screenshots of a few screens (pushed to the ci-screenshots branch),
-# then builds an unsigned .ipa for sideloading (pushed to the ci-ipa branch).
+# then builds an unsigned .ipa for sideloading (attached to the run as an artifact, and pushed to
+# the ci-ipa branch while it is under 95 MB: GitHub refuses files over 100 MB on a branch).
 # Signing and TestFlight uploads come once the Apple Developer account exists (docs/ios.md).
 name: iOS
 
@@ -112,9 +113,21 @@ jobs:
           cp -R "$app" ipa/Payload/
           (cd ipa && zip -qry ../CleverOwl.ipa Payload)
           ls -la CleverOwl.ipa
-          [ "$(stat -f%z CleverOwl.ipa)" -lt 95000000 ] || { echo "::error::IPA too big for a branch"; exit 1; }
+          # GitHub refuses files over 100 MB on a branch: a bigger .ipa is only attached to the run.
+          if [ "$(stat -f%z CleverOwl.ipa)" -lt 95000000 ]; then echo "small=true" >> "$GITHUB_OUTPUT"
+          else echo "::warning::The .ipa is over 95 MB, so it is not on the ci-ipa branch: download it from this run (Artifacts)."; fi
+        id: ipa
+
+      - name: Attach the .ipa to the run (download it under Artifacts)
+        uses: actions/upload-artifact@v4
+        with:
+          name: CleverOwl-ipa
+          path: CleverOwl.ipa
+          retention-days: 30
+          compression-level: 0
 
       - name: Publish the .ipa to the ci-ipa branch
+        if: steps.ipa.outputs.small == 'true'
         run: |
           mkdir -p out && cp CleverOwl.ipa out/
           cd out
