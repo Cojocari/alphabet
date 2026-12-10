@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.matchParentSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -421,8 +420,9 @@ fun HomeScreen(
             }
         } else if (phonePortrait) {
             // Phone held upright: hello + cloud centred on screen, Hupi
-            // overlaid at the bottom end (76 dp so he clears the centred
-            // hello; he stands in front of the cloud's edge, not the text).
+            // overlaid at the top end, beside the hello and in front of the sun.
+            // (At the bottom end he covered the end of the question: on a
+            // 360 dp phone the cloud is nearly as wide as the screen.)
             // The fox, bunny and hedgehog row is left out here: it cost the height the worlds need
             // (Hupi's friends still appear on the story banner and in the story).
             Box(
@@ -430,7 +430,7 @@ fun HomeScreen(
                 contentAlignment = Alignment.Center,
             ) {
                 greeting(Modifier.fillMaxWidth())
-                Box(Modifier.align(Alignment.BottomEnd)) { tapHupi(76.dp) }
+                Box(Modifier.align(Alignment.TopEnd).padding(end = 4.dp)) { tapHupi(62.dp) }
             }
         } else {
             // Portrait tablet: greeting centred at the top, Hupi and
@@ -463,11 +463,12 @@ fun HomeScreen(
             // As many columns as gives the biggest tiles in the space that is left (judged by a tile's
             // shorter side), so all seven worlds show at a natural size on phones and tablets alike.
             val gap = if (maxWidth < 480.dp) 12.dp else 16.dp
+            // A count whose tiles would fall under the 104 dp minimum loses (they would overflow the screen).
             val columns = (2..4).maxBy { c ->
                 val r = (World.entries.size + c - 1) / c
                 val w = (maxWidth - gap * (c - 1)) / c
                 val h = (maxHeight - gap * (r - 1)) / r
-                minOf(w, h.coerceAtMost(360.dp)).value
+                if (h < 104.dp) h.value - 1000f else minOf(w, h.coerceAtMost(360.dp)).value
             }
             val rows = World.entries.chunked(columns)
             val tileWidth = (maxWidth - gap * (columns - 1)) / columns
@@ -560,9 +561,10 @@ private fun WorldTile(
             )
             com.cojocari.alphabet.ui.components.FitText(
                 label,
-                // Side room so a long label ("Colors & Shapes" on a phone) shrinks before it touches the stitching.
+                // Side room so a long label ("Colors & Shapes" on a phone) wraps or shrinks before it touches the stitching.
                 modifier = Modifier.padding(horizontal = 6.dp),
                 fontSize = (height.value * 0.13f).coerceIn(18f, 40f).sp,
+                maxLines = 2,
                 fontWeight = FontWeight.Black,
                 color = Color.White,
                 style = TextStyle(shadow = Shadow(Color.Black.copy(alpha = 0.2f), Offset(2f, 3f), 4f)),
