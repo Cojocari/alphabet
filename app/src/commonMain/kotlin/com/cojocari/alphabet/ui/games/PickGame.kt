@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -136,13 +137,14 @@ fun PickGame(onHome: () -> Unit, newRound: (level: Int) -> PickRound) {
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                 val wide = maxWidth > maxHeight * 1.2f
                 val boxWidth = maxWidth
+                val boxHeight = maxHeight
                 key(roundNo) {
                     if (round.noBoard) {
                         // No table/board: choices centred in the middle of the
                         // screen, floating on the background. The solved example
                         // floats at the top, no bubble behind it.
                         Box(Modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.Center) {
-                            Tiles(round, wrong, solved, columns = if (wide) 2 else round.choices.size, modifier = Modifier.fillMaxWidth().height((maxHeight * 0.58f).coerceIn(190.dp, 440.dp)), onPick = ::pick)
+                            Tiles(round, wrong, solved, columns = noBoardColumns(round.choices.size, wide), modifier = Modifier.fillMaxWidth().height((boxHeight * 0.58f).coerceIn(190.dp, 440.dp)), onPick = ::pick)
                             if (solved) {
                                 Box(Modifier.align(Alignment.TopCenter)) { round.prompt(true) }
                             }
@@ -188,6 +190,9 @@ private fun Tiles(
                 horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                // A short last row gets empty room on both sides, so its tiles stay the size of the others.
+                val missing = columns - row.size
+                if (missing > 0) Spacer(Modifier.weight(missing / 2f))
                 row.forEach { i ->
                     val c = round.choices[i]
                     ChoiceTile(
@@ -203,6 +208,7 @@ private fun Tiles(
                         onPick = { onPick(i) },
                     )
                 }
+                if (missing > 0) Spacer(Modifier.weight(missing / 2f))
             }
         }
     }
@@ -217,3 +223,7 @@ private fun PromptCard(modifier: Modifier, content: @Composable () -> Unit) {
         }
     }
 }
+
+/** Columns for the board-less games: 3–4 in a row on tablets, 2 per row on phones (one row for 2). */
+private fun noBoardColumns(n: Int, wide: Boolean): Int =
+    if (wide) (if (n <= 4) n else (n + 1) / 2) else (if (n <= 2) n else 2)

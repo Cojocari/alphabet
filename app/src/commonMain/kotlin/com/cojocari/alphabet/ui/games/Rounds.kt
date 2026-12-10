@@ -2,6 +2,7 @@ package com.cojocari.alphabet.ui.games
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
@@ -414,7 +415,8 @@ private fun ColorChoiceForm(color: Color, example: String) {
  */
 @Composable
 private fun ShapeChoiceForm(shape: Int, color: Color) {
-    Canvas(Modifier.fillMaxSize().padding(10.dp)) {
+    // Square drawing area, so the square is a real square and no shape is stretched by a wide tile.
+    Canvas(Modifier.padding(10.dp).aspectRatio(1f)) {
         val w = size.width
         val h = size.height
         val stitch = Stroke(
