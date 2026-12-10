@@ -42,6 +42,8 @@ fun ChoiceTile(
     isAnswer: Boolean,
     modifier: Modifier = Modifier,
     fontSize: TextUnit = 96.sp,
+    plain: Boolean = false,
+    content: (@Composable () -> Unit)? = null,
     onPick: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -59,8 +61,7 @@ fun ChoiceTile(
             .graphicsLayer { translationX = shakeX.value }
             .scale(scale)
             .alpha(fade)
-            .shadow(10.dp, RoundedCornerShape(32.dp))
-            .clip(RoundedCornerShape(32.dp))
+            .then(if (plain) Modifier else Modifier.shadow(10.dp, RoundedCornerShape(32.dp)).clip(RoundedCornerShape(32.dp)))
             .bouncyClick {
                 if (!isAnswer) {
                     scope.launch {
@@ -74,6 +75,11 @@ fun ChoiceTile(
             },
         contentAlignment = Alignment.Center,
     ) {
+        if (plain && content != null) {
+            // Free form, no square patch: the choice draws itself (colours/shapes games).
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
+            return@Box
+        }
         // Real felt patch; the tile colour washes over it so each answer keeps its colour.
         FeltPatchImage(
             resource = com.cojocari.alphabet.resources.Res.drawable.patch_square,

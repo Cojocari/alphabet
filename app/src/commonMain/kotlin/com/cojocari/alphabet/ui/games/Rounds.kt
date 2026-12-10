@@ -1,6 +1,11 @@
 package com.cojocari.alphabet.ui.games
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Text
@@ -10,6 +15,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -328,7 +336,7 @@ fun colorRound(language: Language, d: Difficulty, rnd: Random = Random.Default):
     val (choices, answer) = options(target, pool, choices(d), rnd)
     return PickRound(
         ask = t.findColor(t.colorNames[target]),
-        choices = choices.map { Choice("", ArtColors[it].color) },
+        choices = choices.map { i -> Choice("", ArtColors[i].color, plain = true) { ColorChoiceForm(ArtColors[i].color, ArtColors[i].example) } },
         answer = answer,
         right = { t.rightColor(it, t.colorNames[target]) },
         wrong = { t.wrongColor(t.colorNames[choices[it]]) },
@@ -344,9 +352,94 @@ fun shapeRound(language: Language, d: Difficulty, rnd: Random = Random.Default):
     val tileColors = FunColors.shuffled(rnd)
     return PickRound(
         ask = t.shapeFind[target],
-        choices = choices.mapIndexed { i, s -> Choice(Shapes[s].glyph, tileColors[i % tileColors.size], 110.sp) },
+        choices = choices.mapIndexed { i, s -> Choice(Shapes[s].glyph, tileColors[i % tileColors.size], 110.sp, plain = true) { ShapeChoiceForm(s, tileColors[i % tileColors.size]) } },
         answer = answer,
         right = { "$it ${t.shapeIs[target]}" },
         wrong = { "${t.shapeIs[choices[it]]} ${t.tryAgainShort}" },
-    ) { solved -> Text(if (solved) Shapes[target].example else "👀", fontSize = 160.sp) }
+    ) { solved -> Text(if (solved) Shapes[target].example else "?", fontSize = 160.sp, fontWeight = FontWeight.Black, color = Ink) }
+}
+
+// ---------------------------------------------------------------- Colour/shape choice forms
+
+/**
+ * Colours game choice: a real, saturated colour form (no watercolour wash, no square, no eyes)
+ * with a felt animal or object of that colour in front, so the child chooses by colour.
+ */
+@Composable
+private fun ColorChoiceForm(color: Color, example: String) {
+    BoxWithConstraints(Modifier.fillMaxSize().padding(6.dp), contentAlignment = Alignment.Center) {
+        val pictureSize = (minOf(maxWidth, maxHeight) * 0.62f)
+        Canvas(Modifier.fillMaxSize()) {
+            val r = size.minDimension / 2f
+            val centre = Offset(size.width / 2f, size.height / 2f)
+            drawCircle(Color.Black.copy(alpha = 0.18f), r, centre + Offset(0f, r * 0.06f))
+            drawCircle(color, r, centre)
+            // Stitched outline, same style as the felt tiles; dark stitch on white so it is seen.
+            val stitch = if (color == Color.White) Color(0xFF9E9E9E) else Color.White
+            drawCircle(
+                stitch, r * 0.88f, centre,
+                style = Stroke(width = r * 0.045f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(r * 0.12f, r * 0.09f))),
+            )
+        }
+        FeltPicture(example, pictureSize)
+    }
+}
+
+/**
+ * Shapes game choice: just the form itself in a real colour with a stitched outline and soft
+ * shadow, not inside a square tile. The invisible tile around it stays the big tap target.
+ */
+@Composable
+private fun ShapeChoiceForm(shape: Int, color: Color) {
+    Canvas(Modifier.fillMaxSize().padding(10.dp)) {
+        val w = size.width
+        val h = size.height
+        val stitch = Stroke(
+            width = size.minDimension * 0.03f,
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(size.minDimension * 0.07f, size.minDimension * 0.05f)),
+        )
+        fun path(scale: Float, dy: Float = 0f): Path {
+            val cx = w / 2f
+            val cy = h / 2f + dy
+            val rx = w / 2f * scale
+            val ry = h / 2f * scale
+            return Path().apply {
+                when (shape) {
+                    2 -> { moveTo(cx, cy - ry); lineTo(cx + rx, cy + ry); lineTo(cx - rx, cy + ry); close() }
+                    3 -> {
+                        for (i in 0 until 10) {
+                            val rad = if (i % 2 == 0) 1f else 0.45f
+                            val a = -Math.PI / 2 + i * Math.PI / 5
+                            val x = cx + (kotlin.math.cos(a) * rx * rad).toFloat()
+                            val y = cy + (kotlin.math.sin(a) * ry * rad).toFloat()
+                            if (i == 0) moveTo(x, y) else lineTo(x, y)
+                        }
+                        close()
+                    }
+                    4 -> {
+                        moveTo(cx, cy + ry * 0.85f)
+                        cubicTo(cx - rx * 1.2f, cy - ry * 0.1f, cx - rx * 0.55f, cy - ry, cx, cy - ry * 0.35f)
+                        cubicTo(cx + rx * 0.55f, cy - ry, cx + rx * 1.2f, cy - ry * 0.1f, cx, cy + ry * 0.85f)
+                        close()
+                    }
+                    5 -> { moveTo(cx, cy - ry); lineTo(cx + rx, cy); lineTo(cx, cy + ry); lineTo(cx - rx, cy); close() }
+                    else -> { moveTo(cx - rx, cy - ry); lineTo(cx + rx, cy - ry); lineTo(cx + rx, cy + ry); lineTo(cx - rx, cy + ry); close() }
+                }
+            }
+        }
+        val shadow = Color.Black.copy(alpha = 0.18f)
+        val dy = size.minDimension * 0.03f
+        when (shape) {
+            0 -> {
+                drawCircle(shadow, size.minDimension / 2f, Offset(w / 2f, h / 2f + dy))
+                drawCircle(color, size.minDimension / 2f, Offset(w / 2f, h / 2f))
+                drawCircle(Color.White, size.minDimension * 0.44f, Offset(w / 2f, h / 2f), style = stitch)
+            }
+            else -> {
+                drawPath(path(1f, dy), shadow)
+                drawPath(path(1f), color)
+                drawPath(path(0.86f), Color.White, style = stitch)
+            }
+        }
+    }
 }

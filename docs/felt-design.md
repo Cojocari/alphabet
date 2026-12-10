@@ -316,3 +316,11 @@ or glyph, same tile style as the others. Colors game tile: two objects
 of clearly different real colours drawn in Compose (red apple with
 green leaf, blue balloon), same tile style. Other games keep felt
 icons; icon_shapes and icon_rainbow no longer used on tiles.
+
+## Colours/Shapes minigames (2026-12-10, Adrian)
+Choices are free forms, not square patches: Colours = saturated real-colour
+circle with stitched outline and a felt animal/object of that colour in front
+(no watercolour wash, no eyes); Shapes = the form itself (circle/square/
+triangle/star/heart/diamond) in a real colour with white dashed stitch and
+soft shadow, invisible tile keeps the tap target. Shape prompt eyes removed.
+Logic, prompts, voice and difficulty unchanged.

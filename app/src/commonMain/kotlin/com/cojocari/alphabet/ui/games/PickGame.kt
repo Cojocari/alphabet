@@ -44,8 +44,14 @@ import com.cojocari.alphabet.ui.components.waitUntilSaid
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** One answer button. */
-class Choice(val text: String, val color: Color, val fontSize: TextUnit = 88.sp)
+/** One answer button. [content] replaces the text; [plain] drops the square patch (free forms). */
+class Choice(
+    val text: String,
+    val color: Color,
+    val fontSize: TextUnit = 88.sp,
+    val plain: Boolean = false,
+    val content: (@Composable () -> Unit)? = null,
+)
 
 /**
  * One question: what to show ([prompt], told whether the answer has been found yet), what
@@ -178,6 +184,8 @@ private fun Tiles(
                         faded = i in wrong || (solved && i != round.answer),
                         isAnswer = i == round.answer,
                         fontSize = c.fontSize,
+                        plain = c.plain,
+                        content = c.content,
                         modifier = Modifier.weight(1f, fill = false),
                         onPick = { onPick(i) },
                     )
