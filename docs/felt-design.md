@@ -262,3 +262,19 @@ animals to felt animals, home/gear/gift/speaker/back buttons to felt versions, L
   of the patch photo stretched sideways.
 - No rounded font resource exists in the repo yet; typography uses weight,
   spacing and colour only. Adding Baloo 2 / Fredoka later would finish it.
+
+## Muse round after 22730b2: greeting design 3 (Adrian's mockup pick)
+- Home greeting has no speech bubble any more. The hello (first part of
+  t.greet, with the child's name) is live text: each letter a different
+  felt colour (coral, orange, sunshine, mint, sky, grape, rose cycle),
+  extra-bold, alternating slight tilt and offset, soft shadow, centred.
+  It shrinks for long names so it stays on one line. The question sits
+  below in warm brown bold on a soft white cloud patch drawn in Compose
+  (cream bumps over a stitched cream pill, sized by the text).
+- Portrait and tablet: greeting centred at the top, Hupi and friends
+  (fox, bunny, hedgehog) standing beneath; tapping Hupi still says the
+  mascot line. Short landscape phones (under 560 dp tall): smaller type,
+  greeting beside Hupi only, controls stay reachable.
+- Same words and voice; Romanian line wraps inside the cloud patch.
+  FeltSpeechBubble remains for game prompts. Opaque world tiles and
+  solid adventure banner from the previous round unchanged.

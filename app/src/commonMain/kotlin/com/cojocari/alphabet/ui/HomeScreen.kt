@@ -49,6 +49,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.cojocari.alphabet.audio.LocalSfx
 import com.cojocari.alphabet.audio.LocalSpeaker
 import com.cojocari.alphabet.data.LocalProgress
@@ -62,7 +64,6 @@ import com.cojocari.alphabet.ui.components.FeltHupi
 import com.cojocari.alphabet.ui.components.FeltIcon
 import com.cojocari.alphabet.ui.components.FeltPatchImage
 import com.cojocari.alphabet.ui.components.FeltSceneBackground
-import com.cojocari.alphabet.ui.components.FeltSpeechBubble
 import com.cojocari.alphabet.resources.Res
 import com.cojocari.alphabet.resources.patch_square
 import com.cojocari.alphabet.resources.icon_abacus
@@ -239,59 +240,103 @@ fun HomeScreen(
             Text(t.missingVoice, fontSize = 16.sp, color = Ink, modifier = Modifier.padding(top = 6.dp))
         }
 
-        // Hupi's greeting in the felt speech bubble (same words the voice says).
-        // In landscape the friends stand beside the bubble instead of the
-        // scene being cropped around a centred column.
-        val greeting: @Composable (Modifier) -> Unit = { bubbleModifier ->
-            // Designed greeting typography, same words the voice says
-            // (t.greet), split for presentation only: hello large, warm
-            // ink-brown and extra-bold; question smaller in sky blue below;
-            // generous line height and padding so the text sits inside the
-            // bubble with breathing room on every side. No stars crowding
-            // the text. Smaller on short landscape phones.
+        // Hupi's greeting, design 3 (Adrian's pick from mockups): no speech
+        // bubble. The hello is live text, each letter a different felt
+        // colour, extra-bold, tilted a touch with a soft shadow so it feels
+        // like stitched felt letters; the question sits below in warm brown
+        // on a soft white cloud patch. Same t.greet words and voice, split
+        // for presentation only. Smaller on short landscape phones; the
+        // hello shrinks for long names so it always fits on one line.
+        val greeting: @Composable (Modifier) -> Unit = { greetingModifier ->
             val words = t.greet(progress.childName)
             val split = words.indexOfFirst { it == '!' || it == '.' }
             val hello = if (split >= 0) words.substring(0, split + 1) else words
             val question = if (split >= 0) words.substring(split + 1).trim() else ""
-            val helloSize = when { shortScreen -> 22.sp; roomy -> 34.sp; else -> 27.sp }
-            val questionSize = when { shortScreen -> 16.sp; roomy -> 23.sp; else -> 19.sp }
-            FeltSpeechBubble(bubbleModifier.padding(top = 10.dp)) {
-                Column(
-                    modifier = Modifier.padding(
-                        horizontal = if (roomy && !shortScreen) 40.dp else 28.dp,
-                        vertical = if (shortScreen) 14.dp else 20.dp,
-                    ),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
+            val baseHello = when { shortScreen -> 30f; roomy -> 46f; else -> 38f }
+            val helloSize = (baseHello * (12f / hello.length.coerceAtLeast(12)))
+                .coerceAtLeast(if (shortScreen) 20f else 24f).sp
+            val questionSize = when { shortScreen -> 16.sp; roomy -> 22.sp; else -> 19.sp }
+            val letterColors = listOf(
+                FeltColors.Coral, FeltColors.Orange, FeltColors.Sunshine,
+                FeltColors.Mint, FeltColors.Sky, FeltColors.Grape, FeltColors.Rose,
+            )
+            Column(
+                modifier = greetingModifier.padding(top = if (shortScreen) 4.dp else 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Row(
+                    modifier = Modifier.semantics { contentDescription = hello },
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        hello,
-                        fontSize = helloSize,
-                        lineHeight = helloSize * 1.15f,
-                        letterSpacing = 0.5.sp,
-                        fontWeight = FontWeight.Black,
-                        color = FeltColors.Ink,
-                        textAlign = TextAlign.Center,
-                        maxLines = 2,
-                    )
-                    if (question.isNotEmpty()) {
-                        Spacer(Modifier.height(if (shortScreen) 4.dp else 6.dp))
-                        Text(
-                            question,
-                            fontSize = questionSize,
-                            lineHeight = questionSize * 1.3f,
-                            letterSpacing = 0.3.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = FeltColors.Sky,
-                            textAlign = TextAlign.Center,
-                            maxLines = 2,
-                        )
+                    var letterIndex = 0
+                    hello.forEach { ch ->
+                        if (ch == ' ') {
+                            Spacer(Modifier.width((helloSize.value * 0.34f).dp))
+                        } else {
+                            val i = letterIndex++
+                            Text(
+                                ch.toString(),
+                                fontSize = helloSize,
+                                lineHeight = helloSize * 1.1f,
+                                fontWeight = FontWeight.Black,
+                                color = letterColors[i % letterColors.size],
+                                style = TextStyle(
+                                    shadow = Shadow(
+                                        color = FeltColors.Ink.copy(alpha = 0.28f),
+                                        offset = Offset(0f, 3f),
+                                        blurRadius = 2f,
+                                    ),
+                                ),
+                                modifier = Modifier
+                                    .offset(y = if (i % 2 == 0) (-1.5).dp else 1.5.dp)
+                                    .rotate(if (i % 2 == 0) -2f else 2f),
+                            )
+                        }
+                    }
+                }
+                if (question.isNotEmpty()) {
+                    Spacer(Modifier.height(if (shortScreen) 6.dp else 10.dp))
+                    // Soft white cloud patch: cream bumps along the top of a
+                    // stitched cream pill, sized by the question text.
+                    Box(contentAlignment = Alignment.TopCenter) {
+                        Row(
+                            modifier = Modifier.offset(y = 2.dp),
+                            horizontalArrangement = Arrangement.spacedBy(18.dp),
+                        ) {
+                            Box(Modifier.size(30.dp).clip(CircleShape).background(FeltColors.Cream))
+                            Box(Modifier.size(40.dp).clip(CircleShape).background(FeltColors.Cream))
+                            Box(Modifier.size(30.dp).clip(CircleShape).background(FeltColors.Cream))
+                        }
+                        Box(
+                            modifier = Modifier
+                                .padding(top = 14.dp)
+                                .shadow(5.dp, RoundedCornerShape(percent = 50))
+                                .clip(RoundedCornerShape(percent = 50))
+                                .background(FeltColors.Cream.copy(alpha = 0.96f))
+                                .stitchedBorder(color = FeltColors.LinenDark, corner = 40.dp, inset = 5.dp)
+                                .padding(
+                                    horizontal = if (roomy && !shortScreen) 34.dp else 26.dp,
+                                    vertical = if (shortScreen) 8.dp else 11.dp,
+                                ),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                question,
+                                fontSize = questionSize,
+                                lineHeight = questionSize * 1.25f,
+                                letterSpacing = 0.3.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = FeltColors.Ink,
+                                textAlign = TextAlign.Center,
+                                maxLines = 2,
+                            )
+                        }
                     }
                 }
             }
         }
-        // Hupi stands right beside the bubble, tail pointing to him; tapping
-        // him says a friendly word (moved from the old top-bar mascot).
+        // Tapping Hupi says a friendly word (the old top-bar mascot line).
         val tapHupi: @Composable (Dp) -> Unit = { size ->
             FeltHupi(
                 Modifier
@@ -299,30 +344,31 @@ fun HomeScreen(
                     .bouncyClick { speaker.say(t.mascotLines.random()) },
             )
         }
-        if (wide) {
+        if (shortScreen) {
+            // Short landscape phone: greeting beside Hupi so the banner,
+            // tiles and controls stay reachable in about 400 dp of height.
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.Bottom,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 greeting(Modifier.weight(1f, fill = false).widthIn(max = 560.dp))
                 Spacer(Modifier.width(16.dp))
-                if (!shortScreen) FeltFox(Modifier.size(72.dp))
-                tapHupi(if (shortScreen) 84.dp else 112.dp)
-                if (!shortScreen) {
-                    FeltBunny(Modifier.size(76.dp))
-                    FeltHedgehog(Modifier.size(62.dp))
-                }
+                tapHupi(84.dp)
             }
         } else {
+            // Portrait and tablet: greeting centred at the top, Hupi and
+            // friends standing beneath it, as in Adrian's chosen mockup.
+            greeting(Modifier.fillMaxWidth())
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.Bottom,
             ) {
-                greeting(Modifier.weight(1f, fill = false).widthIn(max = 420.dp))
-                Spacer(Modifier.width(8.dp))
-                tapHupi(92.dp)
+                FeltFox(Modifier.size(if (roomy) 72.dp else 60.dp))
+                tapHupi(if (roomy) 112.dp else 100.dp)
+                FeltBunny(Modifier.size(if (roomy) 76.dp else 64.dp))
+                FeltHedgehog(Modifier.size(if (roomy) 62.dp else 52.dp))
             }
         }
 
