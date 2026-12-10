@@ -31,7 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -41,7 +40,12 @@ import com.cojocari.alphabet.audio.LocalSpeaker
 import com.cojocari.alphabet.data.ArtColors
 import com.cojocari.alphabet.data.Shapes
 import com.cojocari.alphabet.i18n.LocalLanguage
+import com.cojocari.alphabet.ui.components.FeltColors
+import com.cojocari.alphabet.ui.components.FeltPicture
+import com.cojocari.alphabet.ui.components.FeltStar
 import com.cojocari.alphabet.ui.components.TopBar
+import com.cojocari.alphabet.ui.components.stitchedBorder
+import com.cojocari.alphabet.ui.components.stitchedRing
 import com.cojocari.alphabet.ui.components.bouncyClick
 import com.cojocari.alphabet.ui.theme.Ink
 import kotlinx.coroutines.delay
@@ -67,10 +71,10 @@ fun StoryHouseScreen(onBack: () -> Unit) {
         mood = Mood.Normal
     }
 
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFFFFF1E6), Color(0xFFFFE5D9))))) {
+    Box(Modifier.fillMaxSize()) { // linen from App.kt
         Column(Modifier.fillMaxSize()) {
             TopBar(onBack = onBack) {
-                Text("🏡 ${s.houseTitle}", fontSize = 26.sp, fontWeight = FontWeight.Black, color = Ink)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.clip(RoundedCornerShape(28.dp)).background(FeltColors.Cream).stitchedBorder(corner = 28.dp, inset = 5.dp).padding(horizontal = 18.dp, vertical = 6.dp)) { FeltPicture("🏠", 34.dp); Text(s.houseTitle, fontSize = 26.sp, fontWeight = FontWeight.Black, color = Ink) }
             }
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 val wide = maxWidth > maxHeight
@@ -90,7 +94,7 @@ fun StoryHouseScreen(onBack: () -> Unit) {
                                             .size(if (i == story.scarf) 44.dp else 36.dp)
                                             .clip(CircleShape)
                                             .background(c)
-                                            .border(if (i == story.scarf) 4.dp else 0.dp, Color.White, CircleShape)
+                                            .border(if (i == story.scarf) 4.dp else 2.dp, FeltColors.Cream, CircleShape).stitchedRing()
                                             .bouncyClick { sfx.tap(); story.updateScarf(i) },
                                     )
                                 }
@@ -143,7 +147,7 @@ private fun TreasureShelf(title: String) {
             .fillMaxWidth()
             .shadow(4.dp, RoundedCornerShape(20.dp))
             .clip(RoundedCornerShape(20.dp))
-            .background(Brush.verticalGradient(listOf(Color(0xFFFFF3C4), Color(0xFFFFE29A))))
+            .background(Color(0xFFFFE9A8)).stitchedBorder(corner = 20.dp, inset = 6.dp)
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -156,7 +160,7 @@ private fun TreasureShelf(title: String) {
                 verticalArrangement = Arrangement.spacedBy(6.dp),
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(ChapterEmoji[chapter], fontSize = 22.sp, modifier = Modifier.padding(end = 2.dp))
+                FeltPicture(ChapterEmoji[chapter], 30.dp, Modifier.padding(end = 2.dp))
                 for (lesson in 0 until LessonsPerChapter) {
                     val scene = chapter * ScenesPerChapter + lesson
                     val treasure = treasureOf(scene) ?: continue
@@ -172,15 +176,13 @@ private fun TreasureShelf(title: String) {
                         Modifier
                             .size(40.dp)
                             .clip(RoundedCornerShape(12.dp))
-                            .background(if (owned) Color.White else Color.White.copy(alpha = 0.35f))
+                            .background(if (owned) FeltColors.Cream else FeltColors.Cream.copy(alpha = 0.4f)).stitchedBorder(corner = 12.dp, inset = 4.dp)
                             .bouncyClick { if (owned) { sfx.pop(); jump++ } },
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text(
-                            if (owned) treasure else "🎁",
-                            fontSize = 22.sp,
-                            modifier = Modifier.alpha(if (owned) 1f else 0.3f).offset(y = lift.dp),
-                        )
+                        Box(Modifier.alpha(if (owned) 1f else 0.35f).offset(y = lift.dp)) {
+                            FeltPicture(if (owned) treasure else "🎁", 30.dp)
+                        }
                     }
                 }
             }
@@ -200,7 +202,7 @@ private fun Shelf(title: String, items: List<Pair<Item, String>>) {
             .fillMaxWidth()
             .shadow(4.dp, RoundedCornerShape(20.dp))
             .clip(RoundedCornerShape(20.dp))
-            .background(Color(0xFFFFFBF5))
+            .background(FeltColors.Cream).stitchedBorder(corner = 20.dp, inset = 6.dp)
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -209,16 +211,16 @@ private fun Shelf(title: String, items: List<Pair<Item, String>>) {
             items.forEach { (item, label) ->
                 val status = story.status(item)
                 val bg = when (status) {
-                    Status.Learned -> Brush.linearGradient(listOf(Color(0xFFFFE066), Color(0xFFFFB703)))
-                    Status.Practising -> Brush.linearGradient(listOf(Color(0xFFE9ECEF), Color(0xFFDEE2E6)))
-                    Status.New -> Brush.linearGradient(listOf(Color.White, Color.White))
+                    Status.Learned -> FeltColors.Sunshine
+                    Status.Practising -> FeltColors.LinenDark
+                    Status.New -> FeltColors.Cream.copy(alpha = 0.55f)
                 }
                 Box(
                     Modifier
                         .size(52.dp)
                         .clip(RoundedCornerShape(14.dp))
                         .background(bg)
-                        .border(2.dp, if (status == Status.New) Color(0xFFDDDDDD) else Color.Transparent, RoundedCornerShape(14.dp))
+                        .stitchedBorder(corner = 14.dp, inset = 4.dp)
                         .bouncyClick { if (status != Status.New) speaker.say(item.meetLine(language)) },
                     contentAlignment = Alignment.Center,
                 ) {
@@ -232,8 +234,8 @@ private fun Shelf(title: String, items: List<Pair<Item, String>>) {
                             color = if (status == Status.New) Color(0xFFCCCCCC) else Ink,
                         )
                     }
-                    if (status == Status.Learned) Text("✨", fontSize = 12.sp, modifier = Modifier.align(Alignment.TopEnd))
-                    if (status == Status.Practising) Text("🕸️", fontSize = 11.sp, modifier = Modifier.align(Alignment.TopEnd))
+                    if (status == Status.Learned) FeltStar(Modifier.align(Alignment.TopEnd).size(16.dp))
+                    if (status == Status.Practising) Box(Modifier.align(Alignment.TopEnd).padding(3.dp).size(9.dp).clip(CircleShape).background(FeltColors.Ink.copy(alpha = 0.35f)))
                 }
             }
         }

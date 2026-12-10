@@ -471,3 +471,16 @@ solid glow + felt stars, no gradient), felt diploma (cream stitched card,
 felt stars, no gradient/🎓), show-off card cream stitched + felt star,
 reward sparkles/treasure felt. PlaceBackground deleted (unused).
 Next areas: house + world path, then games, then grown-ups/animations/images.
+
+### One design everywhere — Area 2 done (Muse, uncompiled)
+Hupi's house: linen (no gradient page), cream stitched title pill with felt
+house picture, scarf dots with cream border + stitched ring, treasure shelf
+solid sunshine felt card with stitched border, felt chapter/treasure/gift
+pictures on cream stitched patches; learned/practising/new shelves solid
+felt badges (sunshine/linen-dark/cream) with stitched borders, felt star
+for learned, dusty dot for practising. World path map: linen, solid
+stitched title patch with felt picture, marching stitch path + hopping
+grown Hupi via shared ChapterSection (same as adventure map), felt star +
+trophy at path end. No logic/strings/voice/timing changes.
+Next areas: games (animals/memory/balloons/spelling/letters/quiz/tracing),
+then free draw/sticker scene/grown-ups, animations, images.
