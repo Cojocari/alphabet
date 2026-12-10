@@ -247,22 +247,25 @@ fun HomeScreen(
         // on a soft white cloud patch. Same t.greet words and voice, split
         // for presentation only. Smaller on short landscape phones; the
         // hello shrinks for long names so it always fits on one line.
+        // Phone held upright: the hello goes on the left with Hupi beside it on the right, so the text
+        // stays off the scene's sun (top right) and the worlds below get enough height to fit.
+        val phonePortrait = !wide && !shortScreen && compact
         val greeting: @Composable (Modifier) -> Unit = { greetingModifier ->
             val words = t.greet(progress.childName)
             val split = words.indexOfFirst { it == '!' || it == '.' }
             val hello = if (split >= 0) words.substring(0, split + 1) else words
             val question = if (split >= 0) words.substring(split + 1).trim() else ""
-            val baseHello = when { shortScreen -> 30f; roomy -> 46f; else -> 38f }
+            val baseHello = when { shortScreen -> 30f; phonePortrait -> 34f; roomy -> 46f; else -> 38f }
             val helloSize = (baseHello * (12f / hello.length.coerceAtLeast(12)))
                 .coerceAtLeast(if (shortScreen) 20f else 24f).sp
-            val questionSize = when { shortScreen -> 16.sp; roomy -> 22.sp; else -> 19.sp }
+            val questionSize = when { shortScreen || phonePortrait -> 16.sp; roomy -> 22.sp; else -> 19.sp }
             val letterColors = listOf(
                 FeltColors.Coral, FeltColors.Orange, FeltColors.Sunshine,
                 FeltColors.Mint, FeltColors.Sky, FeltColors.Grape, FeltColors.Rose,
             )
             Column(
                 modifier = greetingModifier.padding(top = if (shortScreen) 4.dp else 8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
+                horizontalAlignment = if (phonePortrait) Alignment.Start else Alignment.CenterHorizontally,
             ) {
                 Row(
                     modifier = Modifier.semantics { contentDescription = hello },
@@ -316,7 +319,7 @@ fun HomeScreen(
                                 .background(FeltColors.Cream.copy(alpha = 0.96f))
                                 .stitchedBorder(color = FeltColors.LinenDark, corner = 40.dp, inset = 5.dp)
                                 .padding(
-                                    horizontal = if (roomy && !shortScreen) 34.dp else 26.dp,
+                                    horizontal = if (roomy && !shortScreen) 34.dp else if (phonePortrait) 20.dp else 26.dp,
                                     vertical = if (shortScreen) 8.dp else 11.dp,
                                 ),
                             contentAlignment = Alignment.Center,
@@ -373,8 +376,20 @@ fun HomeScreen(
                     FeltHedgehog(Modifier.size(if (roomy) 62.dp else 52.dp))
                 }
             }
+        } else if (phonePortrait) {
+            // Phone held upright: hello + question on the left, Hupi on the right in front of the sun.
+            // The fox, bunny and hedgehog row is left out here: it cost the height the worlds need
+            // (Hupi's friends still appear on the story banner and in the story).
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                greeting(Modifier.weight(1f))
+                Spacer(Modifier.width(8.dp))
+                tapHupi(96.dp)
+            }
         } else {
-            // Portrait: greeting centred at the top, Hupi and
+            // Portrait tablet: greeting centred at the top, Hupi and
             // friends standing beneath it, as in Adrian's chosen mockup.
             greeting(Modifier.fillMaxWidth())
             Row(
@@ -401,14 +416,16 @@ fun HomeScreen(
                 .fillMaxWidth()
                 .padding(top = 14.dp)
         ) {
-            val wide = maxWidth > maxHeight
-            val columns = when {
-                !wide -> 2
-                maxWidth > 900.dp -> 4
-                else -> 3
+            // As many columns as gives the biggest tiles in the space that is left (judged by a tile's
+            // shorter side), so all seven worlds show at a natural size on phones and tablets alike.
+            val gap = if (maxWidth < 480.dp) 12.dp else 16.dp
+            val columns = (2..4).maxBy { c ->
+                val r = (World.entries.size + c - 1) / c
+                val w = (maxWidth - gap * (c - 1)) / c
+                val h = (maxHeight - gap * (r - 1)) / r
+                minOf(w, h.coerceAtMost(360.dp)).value
             }
             val rows = World.entries.chunked(columns)
-            val gap = 16.dp
             val tileWidth = (maxWidth - gap * (columns - 1)) / columns
             // Tiles share the height that is left so every world shows without scrolling; scrolling is
             // only a last resort below 104 dp a tile (WorldTile shrinks its icon and label to match).
@@ -486,7 +503,7 @@ private fun WorldTile(
             modifier = Modifier.fillMaxSize(),
         )
         Column(
-            modifier = Modifier.fillMaxSize().padding(14.dp),
+            modifier = Modifier.fillMaxSize().padding(if (height < 130.dp) 8.dp else 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceEvenly,
         ) {
@@ -499,6 +516,8 @@ private fun WorldTile(
             )
             com.cojocari.alphabet.ui.components.FitText(
                 label,
+                // Side room so a long label ("Colors & Shapes" on a phone) shrinks before it touches the stitching.
+                modifier = Modifier.padding(horizontal = 6.dp),
                 fontSize = (height.value * 0.13f).coerceIn(18f, 40f).sp,
                 fontWeight = FontWeight.Black,
                 color = Color.White,
@@ -604,7 +623,7 @@ fun WorldScreen(world: World, onBack: () -> Unit, onGame: (GameId) -> Unit, onLo
 private fun StoryBanner(roomy: Boolean, onClick: () -> Unit) {
     val story = com.cojocari.alphabet.story.LocalStory.current
     val s = LocalLanguage.current.story
-    val height = if (roomy) 130.dp else 104.dp
+    val height = if (roomy) 130.dp else if (isCompactWidth()) 92.dp else 104.dp
     Box(
         modifier = Modifier
             .padding(top = 14.dp)
