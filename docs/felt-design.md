@@ -96,3 +96,23 @@ Rules for wiring them:
   matters later, convert to WebP.
 
 **Next:** Muse wires the UI (home scene, game chrome, story map, reward). Claude checks it compiles.
+
+## Asset wiring (2026-12-10, Muse, uncompiled — Adrian/Claude to build)
+- `Felt.kt`: `LinenBackground` is now the real linen photo (static image, own layer);
+  new `FeltSceneBackground`, `FeltPatchImage` (patch + colour wash), `FeltSpeechBubble`,
+  `FeltStar`; `FeltHupi/FeltFox/FeltBunny/FeltHedgehog` are the real felt images, bobbing
+  (image characters can't blink — bob only).
+- Home: felt scene full-bleed (Crop, top-anchored for landscape), greeting in the speech
+  bubble (live `t.greet(...)` text), story banner on the orange patch with felt friends;
+  felt Hupi there grows with story stage and a badge shows the chosen scarf colour
+  (photo scarf stays red). World tiles and world-page game tiles use the square patch
+  washed with the world colour. Path banner on the orange patch.
+- Game: prompt inside the speech bubble (`PickGame`), answer tiles are felt patches
+  washed with their colour (`ChoiceTile`), star counter uses the felt star.
+- Story map: linen background, stitched chapter headers, finished stops on the felt
+  star; the next-stop Hupi is still the drawn stage/scarf Hupi (personalisation kept).
+- Reward: new-sticker overlay shows the sticker on the big felt star with Hupi and
+  friends celebrating.
+- Not done: story scenes/house, sticker album/scene, parents, paywall, rest screen,
+  individual games beyond PickGame/ChoiceTile chrome, apple counting items (games use
+  emoji prompts), round felt buttons, embroidered font.

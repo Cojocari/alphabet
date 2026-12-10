@@ -204,7 +204,7 @@ fun StarCounter(stars: Int) {
             .stitchedBorder(color = FeltColors.LinenDark, corner = 28.dp, inset = 4.dp)
             .padding(horizontal = 14.dp, vertical = 4.dp),
     ) {
-        Text("⭐", fontSize = size)
+        FeltStar(Modifier.size(if (isCompactWidth()) 34.dp else 42.dp))
         Text(
             "$stars",
             fontSize = size,

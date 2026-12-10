@@ -57,6 +57,12 @@ import com.cojocari.alphabet.ui.components.FeltColors
 import com.cojocari.alphabet.ui.components.FeltFox
 import com.cojocari.alphabet.ui.components.FeltHedgehog
 import com.cojocari.alphabet.ui.components.FeltHupi
+import com.cojocari.alphabet.ui.components.FeltPatchImage
+import com.cojocari.alphabet.ui.components.FeltSceneBackground
+import com.cojocari.alphabet.ui.components.FeltSpeechBubble
+import com.cojocari.alphabet.resources.Res
+import com.cojocari.alphabet.resources.patch_orange
+import com.cojocari.alphabet.resources.patch_square
 import com.cojocari.alphabet.ui.components.TopBar
 import com.cojocari.alphabet.ui.components.stitchedBorder
 import com.cojocari.alphabet.ui.components.stitchedRing
@@ -83,6 +89,9 @@ fun HomeScreen(
     val giftWiggle by anim.animateFloat(-12f, 12f, infiniteRepeatable(tween(300), RepeatMode.Reverse), label = "gift")
     val owlBob by anim.animateFloat(-5f, 5f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "owl")
 
+    Box(Modifier.fillMaxSize()) {
+        // Felt landscape scene behind the whole home menu.
+        FeltSceneBackground()
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -200,6 +209,23 @@ fun HomeScreen(
             Text(t.missingVoice, fontSize = 16.sp, color = Ink, modifier = Modifier.padding(top = 6.dp))
         }
 
+        // Hupi's greeting in the felt speech bubble (same words the voice says).
+        FeltSpeechBubble(
+            Modifier
+                .padding(top = 8.dp)
+                .width(if (roomy) 520.dp else 320.dp)
+                .height(if (roomy) 92.dp else 72.dp),
+        ) {
+            Text(
+                t.greet(progress.childName),
+                fontSize = if (roomy) 26.sp else 20.sp,
+                fontWeight = FontWeight.Black,
+                color = FeltColors.Sky,
+                modifier = Modifier.padding(horizontal = 36.dp, vertical = 10.dp),
+                maxLines = 2,
+            )
+        }
+
         StoryBanner(roomy) {
             sfx.tap()
             speaker.say(language.story.title)
@@ -246,6 +272,7 @@ fun HomeScreen(
             }
         }
     }
+    }
 }
 
 /**
@@ -282,10 +309,14 @@ private fun WorldTile(
             .height(height)
             .shadow(12.dp, RoundedCornerShape(36.dp))
             .clip(RoundedCornerShape(36.dp))
-            .background(colors.first())
-            .stitchedBorder(corner = 36.dp)
             .bouncyClick(onClick),
     ) {
+        // Real felt patch, washed with the world's colour.
+        FeltPatchImage(
+            resource = Res.drawable.patch_square,
+            tint = colors.first().copy(alpha = 0.5f),
+            modifier = Modifier.fillMaxSize(),
+        )
         // Decorative bubbles.
         Canvas(Modifier.fillMaxSize()) {
             drawCircle(Color.White.copy(alpha = 0.16f), radius = size.minDimension * 0.42f, center = Offset(size.width * 0.92f, size.height * 0.08f))
@@ -375,15 +406,18 @@ fun WorldScreen(world: World, onBack: () -> Unit, onGame: (GameId) -> Unit, onLo
                             .height(tileHeight)
                             .shadow(8.dp, RoundedCornerShape(32.dp))
                             .clip(RoundedCornerShape(32.dp))
-                            .background(FeltColors.Cream)
                             .border(5.dp, color, RoundedCornerShape(32.dp))
-                            .stitchedBorder(color = color, corner = 32.dp, inset = 10.dp)
                             .bouncyClick {
                                 sfx.tap()
                                 speaker.say(game.label(t))
                                 onGame(game)
                             },
                     ) {
+                        FeltPatchImage(
+                            resource = Res.drawable.patch_square,
+                            tint = FeltColors.Cream.copy(alpha = 0.72f),
+                            modifier = Modifier.fillMaxSize(),
+                        )
                         Column(
                             Modifier.fillMaxSize().padding(10.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -418,20 +452,34 @@ private fun StoryBanner(roomy: Boolean, onClick: () -> Unit) {
     val story = com.cojocari.alphabet.story.LocalStory.current
     val s = LocalLanguage.current.story
     val height = if (roomy) 130.dp else 104.dp
-    Row(
+    Box(
         modifier = Modifier
             .padding(top = 14.dp)
             .fillMaxWidth()
             .height(height)
             .shadow(12.dp, RoundedCornerShape(36.dp))
             .clip(RoundedCornerShape(36.dp))
-            .background(FeltColors.Orange)
-            .stitchedBorder(corner = 36.dp)
-            .bouncyClick(onClick)
-            .padding(horizontal = 16.dp),
+            .bouncyClick(onClick),
+    ) {
+        // The wide orange felt patch, live text over it.
+        FeltPatchImage(resource = Res.drawable.patch_orange, modifier = Modifier.fillMaxSize())
+    Row(
+        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        FeltHupi(Modifier.size(height - 12.dp))
+        // Felt Hupi grows with the child's story stage; the badge shows the
+        // scarf colour they picked (the photo scarf itself stays red).
+        Box(contentAlignment = Alignment.BottomEnd) {
+            val grown = (height - 12.dp) * (0.72f + 0.04f * story.stage.coerceAtMost(7))
+            FeltHupi(Modifier.size(grown))
+            Box(
+                Modifier
+                    .size(22.dp)
+                    .clip(CircleShape)
+                    .background(com.cojocari.alphabet.story.ScarfColors[story.scarf])
+                    .border(3.dp, Color.White, CircleShape),
+            )
+        }
         if (roomy) {
             FeltFox(Modifier.size(54.dp).align(Alignment.Bottom))
             FeltBunny(Modifier.size(54.dp).align(Alignment.Bottom))
@@ -459,6 +507,7 @@ private fun StoryBanner(roomy: Boolean, onClick: () -> Unit) {
             contentAlignment = Alignment.Center,
         ) { Text("▶", fontSize = if (roomy) 34.sp else 26.sp, color = Color.White) }
     }
+    }
 }
 
 /** A world's own story path with Hupi, above the world's games: Hupi, the stars won so far and ▶. */
@@ -468,17 +517,22 @@ private fun PathBanner(world: World, path: List<Int>, onClick: () -> Unit) {
     val s = LocalLanguage.current.story
     val scenes = com.cojocari.alphabet.story.pathScenes(path)
     val stars = scenes.count { story.sceneDone(it) }
-    Row(
+    Box(
         modifier = Modifier
             .padding(start = 16.dp, end = 16.dp, top = 4.dp)
             .fillMaxWidth()
             .height(96.dp)
             .shadow(8.dp, RoundedCornerShape(32.dp))
             .clip(RoundedCornerShape(32.dp))
-            .background(world.colors.first())
-            .stitchedBorder(corner = 32.dp)
-            .bouncyClick(onClick)
-            .padding(horizontal = 14.dp),
+            .bouncyClick(onClick),
+    ) {
+        FeltPatchImage(
+            resource = Res.drawable.patch_orange,
+            tint = world.colors.first().copy(alpha = 0.45f),
+            modifier = Modifier.fillMaxSize(),
+        )
+    Row(
+        modifier = Modifier.fillMaxSize().padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         FeltHupi(Modifier.size(84.dp))
@@ -502,4 +556,5 @@ private fun PathBanner(world: World, path: List<Int>, onClick: () -> Unit) {
             contentAlignment = Alignment.Center,
         ) { Text("▶", fontSize = 28.sp, color = Color.White) }
     }
+}
 }

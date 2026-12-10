@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
@@ -37,6 +38,11 @@ import com.cojocari.alphabet.data.LocalProgress
 import com.cojocari.alphabet.data.StarsPerSticker
 import com.cojocari.alphabet.data.Stickers
 import com.cojocari.alphabet.i18n.LocalLanguage
+import com.cojocari.alphabet.ui.components.FeltBunny
+import com.cojocari.alphabet.ui.components.FeltFox
+import com.cojocari.alphabet.ui.components.FeltHedgehog
+import com.cojocari.alphabet.ui.components.FeltHupi
+import com.cojocari.alphabet.ui.components.FeltStar
 import com.cojocari.alphabet.ui.components.TopBar
 import com.cojocari.alphabet.ui.components.bouncyClick
 import kotlinx.coroutines.launch
@@ -144,18 +150,26 @@ fun NewStickerOverlay(sticker: String, onDone: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            // Reward moment from the felt mockup: big golden star, sticker on
+            // it, Hupi and friends celebrating underneath.
             Box(
-                Modifier
-                    .scale(grow.value)
-                    .shadow(16.dp, CircleShape)
-                    .clip(CircleShape)
-                    .background(Color.White)
-                    .padding(36.dp),
+                Modifier.scale(grow.value).size(300.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(sticker, fontSize = 140.sp)
+                FeltStar(Modifier.fillMaxSize())
+                Text(sticker, fontSize = 120.sp)
             }
-            Text("🎉 📒 🎉", fontSize = 48.sp, modifier = Modifier.padding(top = 20.dp))
+            Row(
+                modifier = Modifier.padding(top = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                FeltFox(Modifier.size(84.dp))
+                FeltHupi(Modifier.size(120.dp))
+                FeltBunny(Modifier.size(84.dp))
+                FeltHedgehog(Modifier.size(72.dp))
+            }
+            Text("🎉 📒 🎉", fontSize = 48.sp, modifier = Modifier.padding(top = 12.dp))
         }
         com.cojocari.alphabet.ui.components.Celebration(trigger = 1)
     }

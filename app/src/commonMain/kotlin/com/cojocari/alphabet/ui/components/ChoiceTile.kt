@@ -5,7 +5,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -26,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.cojocari.alphabet.resources.patch_square
 import kotlinx.coroutines.launch
 
 /**
@@ -60,8 +61,6 @@ fun ChoiceTile(
             .alpha(fade)
             .shadow(10.dp, RoundedCornerShape(32.dp))
             .clip(RoundedCornerShape(32.dp))
-            .background(color)
-            .stitchedBorder(corner = 32.dp)
             .bouncyClick {
                 if (!isAnswer) {
                     scope.launch {
@@ -75,6 +74,12 @@ fun ChoiceTile(
             },
         contentAlignment = Alignment.Center,
     ) {
+        // Real felt patch; the tile colour washes over it so each answer keeps its colour.
+        FeltPatchImage(
+            resource = com.cojocari.alphabet.resources.Res.drawable.patch_square,
+            tint = color.copy(alpha = 0.45f),
+            modifier = Modifier.fillMaxSize(),
+        )
         Text(text, fontSize = fontSize, fontWeight = FontWeight.Black, color = Color.White)
     }
 }

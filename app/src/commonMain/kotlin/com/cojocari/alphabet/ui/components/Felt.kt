@@ -3,42 +3,51 @@ package com.cojocari.alphabet.ui.components
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.PointMode
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.cojocari.alphabet.resources.Res
+import com.cojocari.alphabet.resources.bunny
+import com.cojocari.alphabet.resources.fox
+import com.cojocari.alphabet.resources.hedgehog
+import com.cojocari.alphabet.resources.hupi
+import com.cojocari.alphabet.resources.linen
+import com.cojocari.alphabet.resources.scene_home
+import com.cojocari.alphabet.resources.speech_bubble
+import com.cojocari.alphabet.resources.star
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
 
 /**
  * Felt & stitching design system (Adrian's chosen direction, 2026-12-10).
- * Everything is drawn in Compose: linen background, dashed stitch borders,
- * pillow-soft solid felt colours and a hand-sewn looking Hupi with button
- * eyes and a knitted red scarf. No image assets, so it stays light/offline.
+ * Real felt image assets (composeResources, see docs/felt-design.md) for the
+ * characters, linen/scene backgrounds, speech bubble and button patches,
+ * plus dashed stitch borders and pillow-soft felt colours drawn in Compose.
+ * Text always stays live over the images, never baked into them.
  *
  * Age 2-6 rules: strong contrast (saturated felt on light linen, dark
  * stitched outlines), huge touch targets, clear font for learning content.
@@ -60,41 +69,77 @@ object FeltColors {
 }
 
 /**
- * Linen background with a subtle woven dot texture, drawn behind [content].
- * The dots (thousands on a tablet) are computed once per size and drawn in one call, on their own
- * layer: the app shows this behind every screen, so animations above must not redraw it every frame.
+ * Real linen fabric photo behind [content], cropped to fill. Drawn once as a
+ * static image on its own layer, so animations above never redraw it.
  */
 @Composable
 fun LinenBackground(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Box(modifier.background(FeltColors.Linen)) {
-        Spacer(
-            Modifier
-                .matchParentSize()
-                .graphicsLayer {}
-                .drawWithCache {
-                    val step = 26f
-                    val (w, h) = size
-                    val dots = buildList {
-                        var y = step / 2f
-                        var row = 0
-                        while (y < h) {
-                            var x = if (row % 2 == 0) step / 2f else step
-                            while (x < w) {
-                                add(Offset(x, y))
-                                x += step
-                            }
-                            y += step
-                            row++
-                        }
-                    }
-                    val dot = FeltColors.LinenDark.copy(alpha = 0.55f)
-                    onDrawBehind {
-                        drawPoints(dots, PointMode.Points, dot, strokeWidth = 4.4f, cap = StrokeCap.Round)
-                    }
-                },
+        Image(
+            painter = painterResource(Res.drawable.linen),
+            contentDescription = null,
+            modifier = Modifier.matchParentSize().graphicsLayer {},
+            contentScale = ContentScale.Crop,
         )
         content()
     }
+}
+
+/**
+ * The felt landscape scene (hills, trees, sun) as a full-bleed home
+ * background. The asset is portrait, so on wide screens it crops, anchored
+ * to the top so the sky and hills stay and the meadow sits behind the tiles.
+ */
+@Composable
+fun FeltSceneBackground(modifier: Modifier = Modifier) {
+    Image(
+        painter = painterResource(Res.drawable.scene_home),
+        contentDescription = null,
+        modifier = modifier.fillMaxSize(),
+        contentScale = ContentScale.Crop,
+        alignment = Alignment.TopCenter,
+    )
+}
+
+/** A felt image asset filling its box (cropped); [tint] washes colour over it. */
+@Composable
+fun FeltPatchImage(resource: DrawableResource, tint: Color? = null, modifier: Modifier = Modifier) {
+    Box(modifier) {
+        Image(
+            painter = painterResource(resource),
+            contentDescription = null,
+            modifier = Modifier.matchParentSize(),
+            contentScale = ContentScale.Crop,
+        )
+        if (tint != null) {
+            Box(Modifier.matchParentSize().background(tint))
+        }
+    }
+}
+
+/** The blank felt speech bubble with live [content] (text) centred over it. */
+@Composable
+fun FeltSpeechBubble(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Box(modifier, contentAlignment = Alignment.Center) {
+        Image(
+            painter = painterResource(Res.drawable.speech_bubble),
+            contentDescription = null,
+            modifier = Modifier.matchParentSize(),
+            contentScale = ContentScale.FillBounds,
+        )
+        content()
+    }
+}
+
+/** The golden felt star (star counter / reward). */
+@Composable
+fun FeltStar(modifier: Modifier = Modifier) {
+    Image(
+        painter = painterResource(Res.drawable.star),
+        contentDescription = null,
+        modifier = modifier,
+        contentScale = ContentScale.Fit,
+    )
 }
 
 /**
@@ -174,191 +219,67 @@ fun FeltRoundButton(
     ) { content() }
 }
 
+/** Gentle idle bob shared by the felt characters. */
+@Composable
+private fun rememberBob(label: String, amount: Float = 3f, millis: Int = 1100): Float {
+    val anim = rememberInfiniteTransition(label = label)
+    val bob by anim.animateFloat(
+        initialValue = -amount,
+        targetValue = amount,
+        animationSpec = infiniteRepeatable(tween(millis), RepeatMode.Reverse),
+        label = "bob",
+    )
+    return bob
+}
+
 /**
- * Hupi as a hand-sewn felt owl: chubby beige body, cream face discs, big
- * black button eyes (with stitch dots), rosy cheeks and a knitted red scarf.
- * Gently bobs and blinks. Drawn with simple shapes only.
+ * Hupi the felt owl (real felt asset, ear tufts, button eyes, red scarf),
+ * gently bobbing. The grown-up stage/scarf version drawn in code still
+ * lives in story/Hupi.kt and is used on the story map.
  */
 @Composable
 fun FeltHupi(modifier: Modifier = Modifier) {
-    val anim = rememberInfiniteTransition(label = "feltHupi")
-    val bob by anim.animateFloat(
-        initialValue = -3f,
-        targetValue = 3f,
-        animationSpec = infiniteRepeatable(tween(1100), RepeatMode.Reverse),
-        label = "bob",
+    val bob = rememberBob("feltHupi")
+    Image(
+        painter = painterResource(Res.drawable.hupi),
+        contentDescription = null,
+        modifier = modifier.offset(y = bob.dp),
+        contentScale = ContentScale.Fit,
     )
-    val blink by anim.animateFloat(
-        initialValue = 1f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            keyframes {
-                durationMillis = 3200
-                1f at 0
-                1f at 2600
-                0.08f at 2750
-                1f at 2900
-                1f at 3200
-            },
-        ),
-        label = "blink",
-    )
-    Canvas(modifier.offset(y = bob.dp)) {
-        val w = size.width
-        val h = size.height
-        val body = Color(0xFFD9B98F)
-        val bodyDark = Color(0xFFC4A173)
-        val face = Color(0xFFF3E3C3)
-        // Feet.
-        drawOval(FeltColors.Orange, topLeft = Offset(w * 0.30f, h * 0.90f), size = Size(w * 0.16f, h * 0.08f))
-        drawOval(FeltColors.Orange, topLeft = Offset(w * 0.54f, h * 0.90f), size = Size(w * 0.16f, h * 0.08f))
-        // Wings.
-        drawOval(bodyDark, topLeft = Offset(w * 0.02f, h * 0.42f), size = Size(w * 0.24f, h * 0.42f))
-        drawOval(bodyDark, topLeft = Offset(w * 0.74f, h * 0.42f), size = Size(w * 0.24f, h * 0.42f))
-        // Body.
-        drawOval(body, topLeft = Offset(w * 0.14f, h * 0.10f), size = Size(w * 0.72f, h * 0.84f))
-        // Belly.
-        drawOval(face, topLeft = Offset(w * 0.32f, h * 0.56f), size = Size(w * 0.36f, h * 0.34f))
-        // Ear tufts.
-        drawCircle(body, radius = w * 0.09f, center = Offset(w * 0.26f, h * 0.13f))
-        drawCircle(body, radius = w * 0.09f, center = Offset(w * 0.74f, h * 0.13f))
-        // Face discs.
-        drawCircle(face, radius = w * 0.20f, center = Offset(w * 0.37f, h * 0.36f))
-        drawCircle(face, radius = w * 0.20f, center = Offset(w * 0.63f, h * 0.36f))
-        // Rosy cheeks.
-        drawCircle(Color(0xFFF2A0A0).copy(alpha = 0.85f), radius = w * 0.07f, center = Offset(w * 0.24f, h * 0.50f))
-        drawCircle(Color(0xFFF2A0A0).copy(alpha = 0.85f), radius = w * 0.07f, center = Offset(w * 0.76f, h * 0.50f))
-        // Button eyes (blink squashes them vertically).
-        listOf(0.37f, 0.63f).forEach { cx ->
-            val eyeH = h * 0.17f * blink
-            drawOval(
-                Color(0xFF26201C),
-                topLeft = Offset(w * cx - w * 0.085f, h * 0.36f - eyeH / 2f),
-                size = Size(w * 0.17f, eyeH),
-            )
-            if (blink > 0.4f) {
-                // Shiny highlight + button stitch holes.
-                drawCircle(Color.White, radius = w * 0.028f, center = Offset(w * cx + w * 0.03f, h * 0.325f))
-                drawCircle(Color(0xFF8A6D4F), radius = w * 0.014f, center = Offset(w * cx - w * 0.025f, h * 0.345f))
-                drawCircle(Color(0xFF8A6D4F), radius = w * 0.014f, center = Offset(w * cx + w * 0.025f, h * 0.375f))
-            }
-        }
-        // Beak.
-        val beak = Path().apply {
-            moveTo(w * 0.44f, h * 0.45f)
-            lineTo(w * 0.56f, h * 0.45f)
-            lineTo(w * 0.50f, h * 0.54f)
-            close()
-        }
-        drawPath(beak, FeltColors.Orange)
-        // Knitted scarf: band, hanging end and fringe.
-        drawRoundRect(
-            FeltColors.ScarfRed,
-            topLeft = Offset(w * 0.20f, h * 0.56f),
-            size = Size(w * 0.60f, h * 0.13f),
-            cornerRadius = CornerRadius(w * 0.07f, w * 0.07f),
-        )
-        drawRoundRect(
-            FeltColors.ScarfRed,
-            topLeft = Offset(w * 0.56f, h * 0.62f),
-            size = Size(w * 0.16f, h * 0.26f),
-            cornerRadius = CornerRadius(w * 0.05f, w * 0.05f),
-        )
-        // Knit chevrons on the band.
-        var x = w * 0.26f
-        while (x < w * 0.74f) {
-            drawLine(
-                Color(0xFF8E1B20),
-                start = Offset(x, h * 0.585f),
-                end = Offset(x + w * 0.035f, h * 0.635f),
-                strokeWidth = 3f,
-            )
-            drawLine(
-                Color(0xFF8E1B20),
-                start = Offset(x + w * 0.035f, h * 0.635f),
-                end = Offset(x + w * 0.07f, h * 0.585f),
-                strokeWidth = 3f,
-            )
-            x += w * 0.09f
-        }
-        // Fringe.
-        var fx = w * 0.575f
-        while (fx < w * 0.71f) {
-            drawLine(
-                FeltColors.ScarfRed,
-                start = Offset(fx, h * 0.87f),
-                end = Offset(fx, h * 0.93f),
-                strokeWidth = 4f,
-            )
-            fx += w * 0.035f
-        }
-    }
 }
 
-/** A small felt fox friend. */
+/** The felt fox friend, gently bobbing. */
 @Composable
 fun FeltFox(modifier: Modifier = Modifier) {
-    Canvas(modifier) {
-        val w = size.width
-        val h = size.height
-        val orange = Color(0xFFE07B39)
-        // Tail.
-        drawOval(orange, topLeft = Offset(w * 0.62f, h * 0.55f), size = Size(w * 0.36f, h * 0.40f))
-        drawOval(Color.White, topLeft = Offset(w * 0.80f, h * 0.78f), size = Size(w * 0.18f, h * 0.18f))
-        // Ears.
-        val earL = Path().apply { moveTo(w * 0.18f, h * 0.30f); lineTo(w * 0.26f, h * 0.04f); lineTo(w * 0.42f, h * 0.22f); close() }
-        val earR = Path().apply { moveTo(w * 0.58f, h * 0.22f); lineTo(w * 0.74f, h * 0.04f); lineTo(w * 0.82f, h * 0.30f); close() }
-        drawPath(earL, orange)
-        drawPath(earR, orange)
-        // Head and muzzle.
-        drawOval(orange, topLeft = Offset(w * 0.14f, h * 0.18f), size = Size(w * 0.72f, h * 0.66f))
-        drawOval(Color(0xFFFFF3E2), topLeft = Offset(w * 0.30f, h * 0.52f), size = Size(w * 0.40f, h * 0.30f))
-        drawCircle(Color(0xFF26201C), radius = w * 0.045f, center = Offset(w * 0.36f, h * 0.44f))
-        drawCircle(Color(0xFF26201C), radius = w * 0.045f, center = Offset(w * 0.64f, h * 0.44f))
-        drawOval(Color(0xFF26201C), topLeft = Offset(w * 0.45f, h * 0.58f), size = Size(w * 0.10f, h * 0.07f))
-        drawCircle(Color(0xFFF2A0A0).copy(alpha = 0.8f), radius = w * 0.06f, center = Offset(w * 0.26f, h * 0.58f))
-        drawCircle(Color(0xFFF2A0A0).copy(alpha = 0.8f), radius = w * 0.06f, center = Offset(w * 0.74f, h * 0.58f))
-    }
+    val bob = rememberBob("feltFox", amount = 2f, millis = 1300)
+    Image(
+        painter = painterResource(Res.drawable.fox),
+        contentDescription = null,
+        modifier = modifier.offset(y = bob.dp),
+        contentScale = ContentScale.Fit,
+    )
 }
 
-/** A small felt bunny friend. */
+/** The felt bunny friend, gently bobbing. */
 @Composable
 fun FeltBunny(modifier: Modifier = Modifier) {
-    Canvas(modifier) {
-        val w = size.width
-        val h = size.height
-        val fur = Color(0xFFB9CBD8)
-        // Ears.
-        drawOval(fur, topLeft = Offset(w * 0.24f, h * 0.02f), size = Size(w * 0.18f, h * 0.42f))
-        drawOval(fur, topLeft = Offset(w * 0.58f, h * 0.02f), size = Size(w * 0.18f, h * 0.42f))
-        drawOval(Color(0xFFF6C6D3), topLeft = Offset(w * 0.29f, h * 0.08f), size = Size(w * 0.08f, h * 0.30f))
-        drawOval(Color(0xFFF6C6D3), topLeft = Offset(w * 0.63f, h * 0.08f), size = Size(w * 0.08f, h * 0.30f))
-        // Head.
-        drawOval(fur, topLeft = Offset(w * 0.16f, h * 0.34f), size = Size(w * 0.68f, h * 0.58f))
-        drawCircle(Color(0xFF26201C), radius = w * 0.045f, center = Offset(w * 0.38f, h * 0.60f))
-        drawCircle(Color(0xFF26201C), radius = w * 0.045f, center = Offset(w * 0.62f, h * 0.60f))
-        drawOval(Color(0xFFD64570), topLeft = Offset(w * 0.46f, h * 0.68f), size = Size(w * 0.08f, h * 0.05f))
-        drawCircle(Color(0xFFF2A0A0).copy(alpha = 0.8f), radius = w * 0.06f, center = Offset(w * 0.28f, h * 0.72f))
-        drawCircle(Color(0xFFF2A0A0).copy(alpha = 0.8f), radius = w * 0.06f, center = Offset(w * 0.72f, h * 0.72f))
-    }
+    val bob = rememberBob("feltBunny", amount = 2.5f, millis = 1000)
+    Image(
+        painter = painterResource(Res.drawable.bunny),
+        contentDescription = null,
+        modifier = modifier.offset(y = bob.dp),
+        contentScale = ContentScale.Fit,
+    )
 }
 
-/** A small felt hedgehog friend. */
+/** The felt hedgehog friend, gently bobbing. */
 @Composable
 fun FeltHedgehog(modifier: Modifier = Modifier) {
-    Canvas(modifier) {
-        val w = size.width
-        val h = size.height
-        // Spiky back: overlapping circles.
-        val spike = Color(0xFF8A6D4F)
-        listOf(0.30f to 0.30f, 0.48f to 0.22f, 0.66f to 0.28f, 0.78f to 0.44f, 0.24f to 0.48f).forEach { (cx, cy) ->
-            drawCircle(spike, radius = w * 0.20f, center = Offset(w * cx, h * cy))
-        }
-        drawOval(spike, topLeft = Offset(w * 0.14f, h * 0.28f), size = Size(w * 0.72f, h * 0.58f))
-        // Face.
-        drawOval(Color(0xFFF3E3C3), topLeft = Offset(w * 0.08f, h * 0.44f), size = Size(w * 0.44f, h * 0.42f))
-        drawCircle(Color(0xFF26201C), radius = w * 0.045f, center = Offset(w * 0.34f, h * 0.60f))
-        drawCircle(Color(0xFF26201C), radius = w * 0.05f, center = Offset(w * 0.13f, h * 0.68f))
-        drawCircle(Color(0xFFF2A0A0).copy(alpha = 0.8f), radius = w * 0.06f, center = Offset(w * 0.30f, h * 0.74f))
-    }
+    val bob = rememberBob("feltHedgehog", amount = 2f, millis = 1500)
+    Image(
+        painter = painterResource(Res.drawable.hedgehog),
+        contentDescription = null,
+        modifier = modifier.offset(y = bob.dp),
+        contentScale = ContentScale.Fit,
+    )
 }

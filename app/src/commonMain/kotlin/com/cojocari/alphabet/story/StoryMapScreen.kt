@@ -52,7 +52,10 @@ import com.cojocari.alphabet.audio.LocalSfx
 import com.cojocari.alphabet.audio.LocalSpeaker
 import com.cojocari.alphabet.data.LocalProgress
 import com.cojocari.alphabet.i18n.LocalLanguage
+import com.cojocari.alphabet.ui.components.FeltStar
+import com.cojocari.alphabet.ui.components.LinenBackground
 import com.cojocari.alphabet.ui.components.RoundButton
+import com.cojocari.alphabet.ui.components.stitchedBorder
 import com.cojocari.alphabet.ui.components.TopBar
 import com.cojocari.alphabet.ui.components.bouncyClick
 import com.cojocari.alphabet.ui.theme.Ink
@@ -106,7 +109,8 @@ fun StoryMapScreen(
         }
     }
 
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFFE0F7FA), Color(0xFFFFF8E1))))) {
+    // The adventure map is sewn onto linen, like the felt mockup.
+    LinenBackground(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             TopBar(onBack = onBack) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -177,6 +181,7 @@ internal fun ChapterSection(
                 .shadow(6.dp, RoundedCornerShape(28.dp))
                 .clip(RoundedCornerShape(28.dp))
                 .background(Brush.horizontalGradient(listOf(color, color.copy(alpha = 0.7f))))
+                .stitchedBorder(corner = 28.dp, inset = 5.dp)
                 .padding(horizontal = 20.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -228,6 +233,8 @@ internal fun ChapterSection(
                         .bouncyClick { onTap(scene) },
                     contentAlignment = Alignment.Center,
                 ) {
+                    // Finished stops sit on the golden felt star.
+                    if (done) FeltStar(Modifier.fillMaxSize().padding(4.dp))
                     val face = when {
                         show -> "🎭"
                         else -> friendOf(scene)?.emoji ?: "⭐"

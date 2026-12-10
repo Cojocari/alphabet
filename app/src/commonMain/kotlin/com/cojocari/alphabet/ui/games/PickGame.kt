@@ -1,6 +1,5 @@
 package com.cojocari.alphabet.ui.games
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -11,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -25,8 +23,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -40,8 +36,7 @@ import com.cojocari.alphabet.ui.components.DemoEnd
 import com.cojocari.alphabet.ui.components.DemoRounds
 import com.cojocari.alphabet.ui.components.LocalGameAccess
 import com.cojocari.alphabet.ui.components.ChoiceTile
-import com.cojocari.alphabet.ui.components.FeltColors
-import com.cojocari.alphabet.ui.components.stitchedBorder
+import com.cojocari.alphabet.ui.components.FeltSpeechBubble
 import com.cojocari.alphabet.ui.components.RoundButton
 import com.cojocari.alphabet.ui.components.StarCounter
 import com.cojocari.alphabet.ui.components.TopBar
@@ -136,16 +131,12 @@ fun PickGame(onHome: () -> Unit, newRound: (level: Int) -> PickRound) {
                 key(roundNo) {
                     if (wide) {
                         Row(Modifier.fillMaxSize().padding(16.dp)) {
-                            Box(promptCard(Modifier.weight(1.2f).fillMaxHeight()), contentAlignment = Alignment.Center) {
-                                round.prompt(solved)
-                            }
+                            PromptCard(Modifier.weight(1.2f).fillMaxHeight()) { round.prompt(solved) }
                             Tiles(round, wrong, solved, columns = 2, modifier = Modifier.weight(1f).fillMaxHeight(), onPick = ::pick)
                         }
                     } else {
                         Column(Modifier.fillMaxSize().padding(16.dp)) {
-                            Box(promptCard(Modifier.weight(1f).fillMaxWidth()), contentAlignment = Alignment.Center) {
-                                round.prompt(solved)
-                            }
+                            PromptCard(Modifier.weight(1f).fillMaxWidth()) { round.prompt(solved) }
                             val tilesHeight = (boxWidth / round.choices.size.coerceAtLeast(2)).coerceIn(110.dp, 220.dp)
                             Tiles(round, wrong, solved, columns = round.choices.size, modifier = Modifier.fillMaxWidth().height(tilesHeight), onPick = ::pick)
                         }
@@ -196,14 +187,12 @@ private fun Tiles(
     }
 }
 
-/** The prompt sits on a cream felt card with a stitched border. */
-private fun promptCard(modifier: Modifier): Modifier {
-    val shape = RoundedCornerShape(36.dp)
-    return modifier
-        .padding(6.dp)
-        .shadow(6.dp, shape)
-        .clip(shape)
-        .background(FeltColors.Cream)
-        .stitchedBorder(color = FeltColors.LinenDark, corner = 36.dp)
-        .padding(16.dp)
+/** The prompt sits inside the blank felt speech bubble, like Hupi is asking. */
+@Composable
+private fun PromptCard(modifier: Modifier, content: @Composable () -> Unit) {
+    FeltSpeechBubble(modifier.padding(6.dp)) {
+        Box(Modifier.padding(horizontal = 40.dp, vertical = 28.dp), contentAlignment = Alignment.Center) {
+            content()
+        }
+    }
 }
