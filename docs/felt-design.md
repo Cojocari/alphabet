@@ -458,3 +458,16 @@ Paths are under `app/src/commonMain/kotlin/com/cojocari/alphabet/`.
 - Every screen must still fit a phone (402 dp wide) and the tablet (2560×1600).
 - Push in steps (one screen or one area per push). Claude builds each push, fixes compile errors,
   installs it and sends screenshots to Adrian.
+
+### One design everywhere — Area 1 done (Muse, uncompiled)
+Story felt Hupi: felt base image with felt accessory overlays per stage
+(0 chick smaller + belly patch + tuft, 1 scarf recoloured to chosen colour,
+2 backpack, 3 glasses, 4 book, 5 purse, 6 pencil, 7 graduation cap),
+5 moods (happy/sleepy eye overlays, surprised eyes+beak, puzzled brows + ?,
+sleepy 💤), breathing/blinking/flap/hop timings unchanged, tap repeats.
+Felt egg (speckled, stitched outline, stitched cracks), felt magpie
+(button eye, stitched belly/wing/tail), felt chest (stitched edges,
+solid glow + felt stars, no gradient), felt diploma (cream stitched card,
+felt stars, no gradient/🎓), show-off card cream stitched + felt star,
+reward sparkles/treasure felt. PlaceBackground deleted (unused).
+Next areas: house + world path, then games, then grown-ups/animations/images.

@@ -12,7 +12,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -54,7 +53,6 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -71,6 +69,9 @@ import com.cojocari.alphabet.data.LocalProgress
 import com.cojocari.alphabet.i18n.LocalLanguage
 import com.cojocari.alphabet.ui.components.Celebration
 import com.cojocari.alphabet.ui.components.ChoiceTile
+import com.cojocari.alphabet.ui.components.FeltColors
+import com.cojocari.alphabet.ui.components.FeltPicture
+import com.cojocari.alphabet.ui.components.FeltStar
 import com.cojocari.alphabet.ui.components.stitchedBorder
 import com.cojocari.alphabet.ui.components.GameAccess
 import com.cojocari.alphabet.ui.components.LocalGameAccess
@@ -90,7 +91,7 @@ import kotlin.random.Random
 
 /** Shared by the steps of a scene. */
 // The second half of the scene steps (catch, trace, show, magpie, reward,
-// diploma) plus the place backgrounds, split out of ScenePlayer.kt.
+// diploma), split out of ScenePlayer.kt.
 @Composable
 internal fun CatchStep(item: Item, ctx: SceneContext) {
     val speaker = LocalSpeaker.current
@@ -265,7 +266,8 @@ internal fun ShowOffStep(items: List<Item>, ctx: SceneContext, stage: Int) {
                         Modifier
                             .shadow(10.dp, RoundedCornerShape(36.dp))
                             .clip(RoundedCornerShape(36.dp))
-                            .background(Color.White)
+                            .background(FeltColors.Cream)
+                            .stitchedBorder(FeltColors.LinenDark, corner = 36.dp, inset = 7.dp)
                             .padding(20.dp),
                         contentAlignment = Alignment.Center,
                     ) { Box(Modifier.scale(0.75f)) { MeetCard(item, language) } }
@@ -274,7 +276,7 @@ internal fun ShowOffStep(items: List<Item>, ctx: SceneContext, stage: Int) {
         }
         val hupi = @Composable {
             Box(contentAlignment = Alignment.BottomCenter) {
-                Text("🎉", fontSize = 60.sp, modifier = Modifier.alpha(if (bow) 1f else 0f))
+                FeltStar(Modifier.size(64.dp).alpha(if (bow) 1f else 0f))
                 Hupi(stage, if (bow) Mood.Happy else Mood.Normal, Modifier.size(hupiSize), ScarfColors[story.scarf])
             }
         }
@@ -374,13 +376,14 @@ internal fun MagpieStep(item: Item, ctx: SceneContext) {
                     .scale(0.3f + 0.7f * leave.value)
                     .shadow(10.dp, RoundedCornerShape(36.dp))
                     .clip(RoundedCornerShape(36.dp))
-                    .background(Color.White),
+                    .background(FeltColors.Cream)
+                    .stitchedBorder(FeltColors.LinenDark, corner = 36.dp, inset = 7.dp),
                 contentAlignment = Alignment.Center,
             ) { Box(Modifier.scale(0.6f)) { MeetCard(item, language) } }
         }
         // How many taps are still needed: one feather each.
         Row(Modifier.align(Alignment.BottomCenter), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            repeat(needed) { i -> Text("🪶", fontSize = 36.sp, modifier = Modifier.alpha(if (i < hits) 1f else 0.25f)) }
+            repeat(needed) { i -> FeltStar(Modifier.size(36.dp).alpha(if (i < hits) 1f else 0.25f)) }
         }
     }
 }
@@ -466,8 +469,8 @@ internal fun RewardStep(step: Step.Reward, ctx: SceneContext) {
         if (stage != null) {
             Box(contentAlignment = Alignment.Center) {
                 Hupi(if (grown) stage else stage - 1, Mood.Happy, Modifier.size(280.dp), ScarfColors[story.scarf])
-                if (grown) Text("✨", fontSize = 70.sp, modifier = Modifier.align(Alignment.TopStart))
-                if (grown) Text("✨", fontSize = 56.sp, modifier = Modifier.align(Alignment.BottomEnd))
+                if (grown) FeltStar(Modifier.size(70.dp).align(Alignment.TopStart))
+                if (grown) FeltStar(Modifier.size(56.dp).align(Alignment.BottomEnd))
             }
             // The chapter's friends dance for Hupi.
             if (grown) {
@@ -486,9 +489,9 @@ internal fun RewardStep(step: Step.Reward, ctx: SceneContext) {
                 Box(Modifier.size(chest), contentAlignment = Alignment.Center) {
                     TreasureChest(lid.value, Modifier.fillMaxSize().rotate(shake.value).bouncyClick { tapChest() })
                     if (phase == 2) {
-                        Text(
+                        FeltPicture(
                             treasure,
-                            fontSize = (chest.value * 0.42f).sp,
+                            size = chest * 0.42f,
                             modifier = Modifier
                                 .offset(y = -chest * 0.32f * rise.value)
                                 .scale(0.2f + 0.9f * rise.value)
@@ -530,15 +533,21 @@ internal fun DiplomaStep(ctx: SceneContext) {
         Column(
             Modifier
                 .widthIn(max = 640.dp)
-                .shadow(14.dp, RoundedCornerShape(24.dp))
-                .clip(RoundedCornerShape(24.dp))
-                .background(Brush.verticalGradient(listOf(Color(0xFFFFF8E1), Color(0xFFFFECB3))))
-                .border(6.dp, Color(0xFFFFB703), RoundedCornerShape(24.dp))
+                .padding(horizontal = 16.dp)
+                .shadow(14.dp, RoundedCornerShape(32.dp))
+                .clip(RoundedCornerShape(32.dp))
+                .background(FeltColors.Cream)
+                .border(6.dp, FeltColors.Sunshine, RoundedCornerShape(32.dp))
+                .stitchedBorder(FeltColors.LinenDark, corner = 32.dp, inset = 10.dp)
                 .padding(28.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("🎓 ${s.diplomaTitle} 🎓", fontSize = 40.sp, fontWeight = FontWeight.Black, color = Color(0xFF8D5524))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                FeltStar(Modifier.size(44.dp))
+                Text(s.diplomaTitle, fontSize = 40.sp, fontWeight = FontWeight.Black, color = FeltColors.Ink, textAlign = TextAlign.Center)
+                FeltStar(Modifier.size(44.dp))
+            }
             Hupi(7, Mood.Happy, Modifier.size(200.dp), ScarfColors[story.scarf])
             Text(text, fontSize = 24.sp, color = Ink, textAlign = TextAlign.Center)
             Text(com.cojocari.alphabet.platform.todayIsoDate(), fontSize = 16.sp, color = Ink.copy(alpha = 0.6f))
@@ -547,37 +556,3 @@ internal fun DiplomaStep(ctx: SceneContext) {
     }
 }
 
-// ---------------------------------------------------------------- scenery
-
-private class Scenery(val sky: List<Color>, val ground: Color, val decor: List<String>)
-
-private val Sceneries = listOf(
-    Scenery(listOf(Color(0xFFBDE0FE), Color(0xFFE2F0CB)), Color(0xFF95D5B2), listOf("🌳", "🌲", "🍄", "🌼", "🌳")),
-    Scenery(listOf(Color(0xFFCAF0F8), Color(0xFFFFF3B0)), Color(0xFFB7E4C7), listOf("🏡", "🌾", "🚜", "🌻", "🌾")),
-    Scenery(listOf(Color(0xFFA9DEF9), Color(0xFFE4F9F5)), Color(0xFF8ED1FC), listOf("🌿", "🪨", "🐟", "🌿", "🌊")),
-    Scenery(listOf(Color(0xFFFFE5D9), Color(0xFFFFF1E6)), Color(0xFFDDB892), listOf("📚", "🕯️", "📖", "🪑", "📚")),
-    Scenery(listOf(Color(0xFFFFD6A5), Color(0xFFFDFFB6)), Color(0xFFE9C46A), listOf("🍎", "🧺", "🍐", "🍉", "🧺")),
-    Scenery(listOf(Color(0xFFCDB4DB), Color(0xFFF1FAEE)), Color(0xFFFFFFFF), listOf("🏔️", "❄️", "🌲", "⛄", "❄️")),
-    Scenery(listOf(Color(0xFFB9FBC0), Color(0xFFFBF8CC)), Color(0xFF90BE6D), listOf("🏫", "🎒", "✏️", "📏", "🎒")),
-)
-
-/** Soft sky, a rolling hill (or water, snow…) and a few faint props for each chapter's place. */
-@Composable
-fun PlaceBackground(chapter: Int) {
-    val sc = Sceneries[chapter.coerceIn(0, Sceneries.lastIndex)]
-    Box(Modifier.fillMaxSize()) {
-        Canvas(Modifier.fillMaxSize()) {
-            drawRect(Brush.verticalGradient(sc.sky))
-            drawOval(sc.ground.copy(alpha = 0.7f), topLeft = Offset(-size.width * 0.2f, size.height * 0.78f), size = Size(size.width * 1.4f, size.height * 0.5f))
-            drawCircle(Color.White.copy(alpha = 0.5f), radius = size.minDimension * 0.07f, center = Offset(size.width * 0.12f, size.height * 0.12f))
-            drawCircle(Color.White.copy(alpha = 0.4f), radius = size.minDimension * 0.05f, center = Offset(size.width * 0.2f, size.height * 0.1f))
-        }
-        val spots = listOf(0.05f to 0.82f, 0.25f to 0.9f, 0.5f to 0.86f, 0.75f to 0.9f, 0.93f to 0.8f)
-        BoxWithConstraints(Modifier.fillMaxSize()) {
-            sc.decor.forEachIndexed { i, d ->
-                val (x, y) = spots[i % spots.size]
-                Text(d, fontSize = 44.sp, modifier = Modifier.offset(x = maxWidth * x - 22.dp, y = maxHeight * y - 30.dp).alpha(0.55f))
-            }
-        }
-    }
-}
