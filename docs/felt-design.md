@@ -523,3 +523,13 @@ unchanged at 27sp, icon reserve increased for the second line.
 FeltIcons: cookie and car emoji mapped to icon_cookie / icon_car
 (images from hupi-felt-fix-icons.zip, added by Claude; fish and banana
 were already mapped). No logic/strings/voice/timing changes.
+
+### Counting pictures mapped (Muse, uncompiled)
+FeltIcons emoji map: ladybug and strawberry mapped to the new felt
+pictures (icon_ladybug / icon_strawberry, added by Claude from the
+archive); star, balloon, chick and duck emoji now also map to the
+existing felt resources (icon_star / icon_balloon / icon_chick /
+icon_duck — chick and duck were previously only in the animal-key
+map). Sums (addition, subtraction, Compare) now show felt counting
+pictures instead of system emoji. No logic/strings/voice/timing
+changes.

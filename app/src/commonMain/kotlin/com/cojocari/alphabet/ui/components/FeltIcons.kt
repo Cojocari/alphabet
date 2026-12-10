@@ -14,6 +14,7 @@ import com.cojocari.alphabet.resources.Res
 import com.cojocari.alphabet.resources.hupi
 import com.cojocari.alphabet.resources.icon_apple
 import com.cojocari.alphabet.resources.icon_back
+import com.cojocari.alphabet.resources.icon_balloon
 import com.cojocari.alphabet.resources.icon_banana
 import com.cojocari.alphabet.resources.icon_bear
 import com.cojocari.alphabet.resources.icon_bee
@@ -48,6 +49,7 @@ import com.cojocari.alphabet.resources.icon_ice_cream
 import com.cojocari.alphabet.resources.icon_jeans
 import com.cojocari.alphabet.resources.icon_key
 import com.cojocari.alphabet.resources.icon_koala
+import com.cojocari.alphabet.resources.icon_ladybug
 import com.cojocari.alphabet.resources.icon_lion_pic
 import com.cojocari.alphabet.resources.icon_monkey
 import com.cojocari.alphabet.resources.icon_moon
@@ -64,6 +66,8 @@ import com.cojocari.alphabet.resources.icon_sheep
 import com.cojocari.alphabet.resources.icon_ship
 import com.cojocari.alphabet.resources.icon_snake
 import com.cojocari.alphabet.resources.icon_speaker
+import com.cojocari.alphabet.resources.icon_star
+import com.cojocari.alphabet.resources.icon_strawberry
 import com.cojocari.alphabet.resources.icon_sun
 import com.cojocari.alphabet.resources.icon_tiger
 import com.cojocari.alphabet.resources.icon_toy
@@ -136,6 +140,13 @@ fun feltIconForEmoji(emoji: String): DrawableResource? = when (emoji.trim()) {
     "🐸" -> Res.drawable.icon_frog
     "🍇" -> Res.drawable.icon_grapes
     "🎩" -> Res.drawable.icon_top_hat
+    // Counting pictures in the sums (addition, subtraction, Compare).
+    "🐞" -> Res.drawable.icon_ladybug
+    "🍓" -> Res.drawable.icon_strawberry
+    "⭐", "🌟" -> Res.drawable.icon_star
+    "🎈" -> Res.drawable.icon_balloon
+    "🐤", "🐥" -> Res.drawable.icon_chick
+    "🦆" -> Res.drawable.icon_duck
     // UI buttons.
     "🔊" -> Res.drawable.icon_speaker
     "⬅️", "⬅", "➡️", "➡" -> Res.drawable.icon_back
