@@ -1,6 +1,12 @@
 package com.cojocari.alphabet.ui.games
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import com.cojocari.alphabet.ui.components.FeltColors
+import com.cojocari.alphabet.ui.components.stitchedBorder
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.aspectRatio
@@ -21,11 +27,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.ColorMatrix
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -245,48 +246,53 @@ fun compareRound(language: Language, d: Difficulty, rnd: Random = Random.Default
     val answer = if ((x > y) == askMore) 0 else 1
     return PickRound(
         ask = if (askMore) t.compareMore else t.compareFewer,
+        // Two big felt cards side by side, no board; the question is spoken.
         choices = listOf(
-            Choice(objects(thing, x), Pastels[0], 26.sp),
-            Choice(objects(thing, y), Pastels[2], 26.sp),
+            Choice(objects(thing, x), Pastels[0], plain = true) { CompareGroup(thing, x, maxOf(x, y)) },
+            Choice(objects(thing, y), Pastels[2], plain = true) { CompareGroup(thing, y, maxOf(x, y)) },
         ),
         answer = answer,
         right = { t.compareRight(it, askMore) },
         wrong = { t.compareWrong },
+        noBoard = true,
     ) { solved ->
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(if (askMore) "⬆️" else "⬇️", fontSize = 110.sp)
-            Text(if (solved) "$x  ·  $y" else "⚖️", fontSize = 64.sp, fontWeight = FontWeight.Black, color = Ink)
+        // Once found: the two counts with the sign between them, "3 < 5".
+        if (solved) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+            Symbol("$x", numberColor(x))
+            Symbol(if (x > y) ">" else "<")
+            Symbol("$y", numberColor(y))
         }
     }
 }
 
 /**
- * "🍎🍎 + 🍎 = ?" with the numbers under each group. Subtraction crosses out the taken
- * ones. With big numbers (Hard) the pictures are left out and only digits are shown.
+ * "🍎🍎 + 🍎 = ?" with the numbers under each group. Subtraction shows the sum in numbers
+ * first ("5 − 3 = ?") and, centred below it, all the things with the taken ones crossed out,
+ * so the picture doesn't sit on the first number. With big numbers (Hard) the pictures are
+ * left out and only digits are shown.
  */
 @Composable
 internal fun Sum(thing: String, a: Int, b: Int, sign: String, result: String, crossed: Boolean, showThings: Boolean) {
     val emojiSize = if (a + b > 6) 34.sp else 46.sp
     ScaleToFit {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            if (!showThings) {
-                Symbol("$a", numberColor(a))
-                Symbol(sign)
-                Symbol("$b", numberColor(b))
-            } else if (crossed) {
-                TakeAwayGroup(thing, a, b, emojiSize)
-                Symbol(sign)
-                Symbol("$b", numberColor(b))
-            } else {
-                Group(objects(thing, a), a, emojiSize)
-                Symbol(sign)
-                Group(objects(thing, b), b, emojiSize)
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                if (!showThings || crossed) {
+                    Symbol("$a", numberColor(a))
+                    Symbol(sign)
+                    Symbol("$b", numberColor(b))
+                } else {
+                    Group(objects(thing, a), a, emojiSize)
+                    Symbol(sign)
+                    Group(objects(thing, b), b, emojiSize)
+                }
+                Symbol("=")
+                Symbol(result, Color(0xFF43AA8B))
             }
-            Symbol("=")
-            Symbol(result, Color(0xFF43AA8B))
+            if (showThings && crossed) TakeAwayGroup(thing, a, b, if (a > 5) 44.sp else 56.sp)
         }
     }
 }
@@ -332,7 +338,45 @@ private fun TakeAwayGroup(thing: String, a: Int, b: Int, size: TextUnit) {
                 }
             }
         }
-        Text("$a", fontSize = 56.sp, fontWeight = FontWeight.Black, color = numberColor(a))
+    }
+}
+
+/**
+ * One side of Compare: a big cream felt card with the things in a neat grid, as large as
+ * the card allows, so a child can count them.
+ */
+@Composable
+private fun CompareGroup(thing: String, n: Int, most: Int) {
+    BoxWithConstraints(
+        Modifier
+            .fillMaxSize()
+            .padding(4.dp)
+            .shadow(6.dp, RoundedCornerShape(28.dp))
+            .clip(RoundedCornerShape(28.dp))
+            .background(FeltColors.Cream)
+            .stitchedBorder(FeltColors.Ink.copy(alpha = 0.3f), corner = 28.dp, inset = 7.dp)
+            .padding(14.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        // Both cards use the grid of the bigger group, so the things are the same size on
+        // both sides: no size hint, the child has to count.
+        val cols = when {
+            most <= 1 -> 1
+            most <= 4 -> 2
+            most <= 9 -> 3
+            else -> 4
+        }
+        val rows = (most + cols - 1) / cols
+        val cell = minOf(maxWidth / cols, maxHeight / rows)
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            (0 until n).chunked(cols).forEach { line ->
+                Row {
+                    line.forEach { _ ->
+                        Box(Modifier.size(cell), contentAlignment = Alignment.Center) { FeltPicture(thing, cell * 0.82f) }
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -368,12 +412,9 @@ fun shapeRound(language: Language, d: Difficulty, rnd: Random = Random.Default):
     val pool = Shapes.indices.toList().take(d.pick(4, 5, Shapes.size))
     val target = fresh("shape", pool, rnd)
     val (choices, answer) = options(target, pool, choices(d), rnd)
-    // One tint for every choice in the round, varying between rounds, so
-    // colour never gives the shape away: the child looks at the form.
-    val tint = FunColors[rnd.nextInt(FunColors.size)]
     return PickRound(
         ask = t.shapeFind[target],
-        choices = choices.map { s -> Choice(Shapes[s].glyph, tint, 110.sp, plain = true) { ShapeChoiceForm(s, tint) } },
+        choices = choices.map { s -> Choice(Shapes[s].glyph, FunColors[s % FunColors.size], 110.sp, plain = true) { ShapeChoiceForm(s) } },
         answer = answer,
         right = { "$it ${t.shapeIs[target]}" },
         wrong = { "${t.shapeIs[choices[it]]} ${t.tryAgainShort}" },
@@ -418,15 +459,12 @@ internal fun ColorChoiceForm(color: Color, example: String) {
 }
 
 /**
- * Shapes game choice: the felt toy shape itself, like Hupi and the animals,
- * not inside a square tile. Every choice in a round gets the same colour
- * tint (greyscale felt under a translucent real-colour wash clipped to the
- * toy's alpha), so the fixed asset colours cannot give the answer away and
- * the stitching and felt texture stay visible. The invisible tile around
- * it stays the big tap target; choices stay centred with no board.
+ * Shapes game choice: the felt toy shape itself in its own felt colour, like Hupi and the
+ * animals, not inside a square tile. The invisible tile around it stays the big tap target;
+ * choices stay centred with no board.
  */
 @Composable
-internal fun ShapeChoiceForm(shape: Int, tint: Color) {
+internal fun ShapeChoiceForm(shape: Int) {
     val image = when (shape) {
         0 -> Res.drawable.shape_circle
         1 -> Res.drawable.shape_square
@@ -437,18 +475,6 @@ internal fun ShapeChoiceForm(shape: Int, tint: Color) {
     }
     // Square area, so no toy is stretched by a wide tile.
     Box(Modifier.padding(10.dp).aspectRatio(1f), contentAlignment = Alignment.Center) {
-        Image(
-            painter = painterResource(image),
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize()
-                .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
-                .drawWithContent {
-                    drawContent()
-                    // Same tint wash for all choices; SrcAtop keeps it
-                    // inside the toy's own alpha, texture showing through.
-                    drawRect(tint.copy(alpha = 0.55f), blendMode = BlendMode.SrcAtop)
-                },
-            colorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }),
-        )
+        Image(painter = painterResource(image), contentDescription = null, modifier = Modifier.fillMaxSize())
     }
 }

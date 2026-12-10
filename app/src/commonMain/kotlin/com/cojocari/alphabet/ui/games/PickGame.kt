@@ -288,7 +288,8 @@ private fun Tiles(
 @Composable
 private fun PromptCard(modifier: Modifier, content: @Composable () -> Unit) {
     FeltSpeechBubble(modifier.padding(6.dp)) {
-        Box(Modifier.padding(horizontal = 40.dp, vertical = 28.dp), contentAlignment = Alignment.Center) {
+        // Fills its space, so the bubble and its tail stay together and the prompt is centred.
+        Box(Modifier.fillMaxSize().padding(horizontal = 40.dp, vertical = 28.dp), contentAlignment = Alignment.Center) {
             content()
         }
     }

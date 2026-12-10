@@ -175,11 +175,9 @@ fun questFor(item: Item, language: Language, level: Difficulty, count: Int, rnd:
         Kind.Shape -> {
             val i = item.int()
             val (shapes, answer) = options(i, Shapes.indices.toList(), count, rnd)
-            // One tint for every choice, as in the Shapes game: the child looks at the form, not the colour.
-            val tint = FunColors[rnd.nextInt(FunColors.size)]
             Quest(
                 ask = t.shapeFind[i],
-                choices = shapes.map { sh -> Choice(Shapes[sh].glyph, tint, 100.sp, plain = true) { ShapeChoiceForm(sh, tint) } },
+                choices = shapes.map { sh -> Choice(Shapes[sh].glyph, FunColors[sh % FunColors.size], 100.sp, plain = true) { ShapeChoiceForm(sh) } },
                 names = shapes.map { s.shapeNames[it] },
                 answer = answer,
                 right = { "$it ${t.shapeIs[i]}" },
@@ -307,7 +305,7 @@ fun MeetCard(item: Item, language: Language) {
             val sh = Shapes[item.int()]
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 // The same felt toy shape as the Shapes game.
-                Box(Modifier.size(190.dp)) { ShapeChoiceForm(item.int(), FunColors[item.int() % FunColors.size]) }
+                Box(Modifier.size(190.dp)) { ShapeChoiceForm(item.int()) }
                 FeltPicture(sh.example, size = 90.dp, fallbackSize = 76.sp)
                 Text(language.story.shapeShort[item.int()].replaceFirstChar { it.uppercase() }, fontSize = 40.sp, fontWeight = FontWeight.Bold, color = Ink)
             }

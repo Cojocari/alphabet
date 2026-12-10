@@ -5,6 +5,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
@@ -18,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
@@ -107,21 +109,32 @@ fun ChoiceTile(
             tint = color.copy(alpha = 0.45f),
             modifier = Modifier.fillMaxSize(),
         )
-        // Shrink longer answers so letters/words always fit inside the patch.
-        val fittedSize = fontSize * when {
+        // Shrink longer answers so letters/words always fit inside the patch, and never let the
+        // text grow past the patch's stitched edge on small tiles (four in a row on a phone).
+        val lengthFactor = when {
             text.length <= 1 -> 0.8f
             text.length == 2 -> 0.62f
             text.length == 3 -> 0.5f
             else -> 0.4f
         }
-        Text(
-            text,
-            fontSize = fittedSize,
-            fontWeight = FontWeight.Black,
-            color = Color.White,
-            maxLines = 1,
-            softWrap = false,
-        )
+        val tileFactor = when {
+            text.length <= 1 -> 0.5f
+            text.length == 2 -> 0.4f
+            text.length == 3 -> 0.3f
+            else -> 0.24f
+        }
+        BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            val tileCap = with(LocalDensity.current) { (minOf(maxWidth, maxHeight) * tileFactor).toSp() }
+            val fittedSize = (fontSize * lengthFactor).let { if (it.value > tileCap.value) tileCap else it }
+            Text(
+                text,
+                fontSize = fittedSize,
+                fontWeight = FontWeight.Black,
+                color = Color.White,
+                maxLines = 1,
+                softWrap = false,
+            )
+        }
         if (starPop > 0f) {
             FeltStar(
                 Modifier
