@@ -39,7 +39,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.text.TextStyle
@@ -53,7 +52,14 @@ import com.cojocari.alphabet.audio.LocalSpeaker
 import com.cojocari.alphabet.data.LocalProgress
 import com.cojocari.alphabet.i18n.Language
 import com.cojocari.alphabet.i18n.LocalLanguage
+import com.cojocari.alphabet.ui.components.FeltBunny
+import com.cojocari.alphabet.ui.components.FeltColors
+import com.cojocari.alphabet.ui.components.FeltFox
+import com.cojocari.alphabet.ui.components.FeltHedgehog
+import com.cojocari.alphabet.ui.components.FeltHupi
 import com.cojocari.alphabet.ui.components.TopBar
+import com.cojocari.alphabet.ui.components.stitchedBorder
+import com.cojocari.alphabet.ui.components.stitchedRing
 import com.cojocari.alphabet.ui.components.isCompactWidth
 import com.cojocari.alphabet.ui.components.bouncyClick
 import com.cojocari.alphabet.ui.theme.Ink
@@ -93,7 +99,8 @@ fun HomeScreen(
                 modifier = Modifier
                     .shadow(4.dp, RoundedCornerShape(32.dp))
                     .clip(RoundedCornerShape(32.dp))
-                    .background(Color.White)
+                    .background(FeltColors.Cream)
+                    .stitchedBorder(color = FeltColors.LinenDark, corner = 32.dp, inset = 4.dp)
                     .bouncyClick { sfx.tap(); onStickers() }
                     .padding(horizontal = if (compact) 12.dp else 18.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -116,7 +123,8 @@ fun HomeScreen(
                         .padding(start = 10.dp)
                         .shadow(4.dp, RoundedCornerShape(32.dp))
                         .clip(RoundedCornerShape(32.dp))
-                        .background(Color.White)
+                        .background(FeltColors.Cream)
+                        .stitchedBorder(color = FeltColors.LinenDark, corner = 32.dp, inset = 4.dp)
                         .bouncyClick { sfx.tap(); speaker.say(t.streak(progress.streak)) }
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -149,10 +157,9 @@ fun HomeScreen(
             Spacer(Modifier.weight(1f))
             // The owl mascot: tap it for a friendly word.
             if (roomy) {
-                Text(
-                    "🦉",
-                    fontSize = 52.sp,
-                    modifier = Modifier
+                FeltHupi(
+                    Modifier
+                        .size(62.dp)
                         .offset(y = owlBob.dp)
                         .bouncyClick { speaker.say(t.mascotLines.random()) },
                 )
@@ -165,8 +172,9 @@ fun HomeScreen(
                         .padding(start = gap)
                         .size(circle)
                         .clip(CircleShape)
-                        .background(if (isSelected) Color.White else Color.Transparent)
-                        .border(if (isSelected) 4.dp else 0.dp, Color(0xFF219EBC), CircleShape)
+                        .background(if (isSelected) FeltColors.Cream else Color.Transparent)
+                        .stitchedRing(color = if (isSelected) FeltColors.Sky else Color.Transparent)
+                        .border(if (isSelected) 4.dp else 0.dp, FeltColors.Sky, CircleShape)
                         .alpha(if (isSelected) 1f else 0.45f)
                         .bouncyClick { if (!isSelected) onLanguage(lang) },
                     contentAlignment = Alignment.Center,
@@ -179,7 +187,8 @@ fun HomeScreen(
                     .padding(start = gap)
                     .size(circle)
                     .clip(CircleShape)
-                    .background(Color.White)
+                    .background(FeltColors.Cream)
+                    .stitchedRing(color = FeltColors.LinenDark)
                     .bouncyClick(onParent),
                 contentAlignment = Alignment.Center,
             ) {
@@ -240,7 +249,7 @@ fun HomeScreen(
 }
 
 /**
- * A big colourful world button: a gradient card with soft bubbles, a large symbol
+ * A big colourful felt world pillow: a solid felt card with a stitched border, a large symbol
  * ("ABC", "123"…) and a mascot emoji that bobs up and down.
  */
 @Composable
@@ -273,7 +282,8 @@ private fun WorldTile(
             .height(height)
             .shadow(12.dp, RoundedCornerShape(36.dp))
             .clip(RoundedCornerShape(36.dp))
-            .background(Brush.linearGradient(colors))
+            .background(colors.first())
+            .stitchedBorder(corner = 36.dp)
             .bouncyClick(onClick),
     ) {
         // Decorative bubbles.
@@ -327,8 +337,10 @@ fun WorldScreen(world: World, onBack: () -> Unit, onGame: (GameId) -> Unit, onLo
         TopBar(onBack = onBack) {
             Row(
                 modifier = Modifier
+                    .shadow(4.dp, RoundedCornerShape(28.dp))
                     .clip(RoundedCornerShape(28.dp))
-                    .background(Brush.linearGradient(world.colors))
+                    .background(world.colors.first())
+                    .stitchedBorder(corner = 28.dp, inset = 4.dp)
                     .padding(horizontal = 22.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -363,8 +375,9 @@ fun WorldScreen(world: World, onBack: () -> Unit, onGame: (GameId) -> Unit, onLo
                             .height(tileHeight)
                             .shadow(8.dp, RoundedCornerShape(32.dp))
                             .clip(RoundedCornerShape(32.dp))
-                            .background(Color.White)
+                            .background(FeltColors.Cream)
                             .border(5.dp, color, RoundedCornerShape(32.dp))
+                            .stitchedBorder(color = color, corner = 32.dp, inset = 10.dp)
                             .bouncyClick {
                                 sfx.tap()
                                 speaker.say(game.label(t))
@@ -412,17 +425,18 @@ private fun StoryBanner(roomy: Boolean, onClick: () -> Unit) {
             .height(height)
             .shadow(12.dp, RoundedCornerShape(36.dp))
             .clip(RoundedCornerShape(36.dp))
-            .background(Brush.linearGradient(listOf(Color(0xFF7B2CBF), Color(0xFF4361EE), Color(0xFF4CC9F0))))
+            .background(FeltColors.Orange)
+            .stitchedBorder(corner = 36.dp)
             .bouncyClick(onClick)
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        com.cojocari.alphabet.story.Hupi(
-            story.stage,
-            com.cojocari.alphabet.story.Mood.Happy,
-            Modifier.size(height - 12.dp),
-            com.cojocari.alphabet.story.ScarfColors[story.scarf],
-        )
+        FeltHupi(Modifier.size(height - 12.dp))
+        if (roomy) {
+            FeltFox(Modifier.size(54.dp).align(Alignment.Bottom))
+            FeltBunny(Modifier.size(54.dp).align(Alignment.Bottom))
+            FeltHedgehog(Modifier.size(48.dp).align(Alignment.Bottom))
+        }
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
             com.cojocari.alphabet.ui.components.FitText(
                 s.title,
@@ -461,17 +475,13 @@ private fun PathBanner(world: World, path: List<Int>, onClick: () -> Unit) {
             .height(96.dp)
             .shadow(8.dp, RoundedCornerShape(32.dp))
             .clip(RoundedCornerShape(32.dp))
-            .background(Brush.linearGradient(listOf(Color(0xFF7B2CBF), Color(0xFF4361EE)) + world.colors.first()))
+            .background(world.colors.first())
+            .stitchedBorder(corner = 32.dp)
             .bouncyClick(onClick)
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        com.cojocari.alphabet.story.Hupi(
-            story.stage,
-            com.cojocari.alphabet.story.Mood.Happy,
-            Modifier.size(84.dp),
-            com.cojocari.alphabet.story.ScarfColors[story.scarf],
-        )
+        FeltHupi(Modifier.size(84.dp))
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
             com.cojocari.alphabet.ui.components.FitText(
                 s.pathBanner,

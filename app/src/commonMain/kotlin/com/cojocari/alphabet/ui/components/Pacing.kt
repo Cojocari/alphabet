@@ -14,7 +14,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -65,7 +64,7 @@ fun SkipButtonOverlay() {
         Box(Modifier.fillMaxSize()) {
             RoundButton(
                 emoji = "➡️",
-                color = Color(0xFF43AA8B),
+                color = FeltColors.Mint,
                 onClick = { PacingGate.requestSkip() },
                 modifier = Modifier
                     .align(Alignment.BottomEnd)

@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 
 /**
- * A big square answer button. [right] makes it grow, [faded] dims it (wrong guess or
+ * A big square felt pillow answer button with a stitched border. [right] makes it grow, [faded] dims it (wrong guess or
  * another tile won), and a wrong tap wobbles it before [onPick] is told.
  */
 @Composable
@@ -61,6 +61,7 @@ fun ChoiceTile(
             .shadow(10.dp, RoundedCornerShape(32.dp))
             .clip(RoundedCornerShape(32.dp))
             .background(color)
+            .stitchedBorder(corner = 32.dp)
             .bouncyClick {
                 if (!isAnswer) {
                     scope.launch {

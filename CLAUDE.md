@@ -177,3 +177,25 @@ The English brand is **Hupi the Owl** (store title "Hupi the Owl: ABC & 123 Kids
 mark "CLEVER OWL" (UK00003431898, Indeglas Limited) covers education and entertainment services in class 41.
 Romanian stays **Bufnița Isteață**. Don't bring "Clever Owl" back into the app, store texts or website. (The
 package `com.cojocari.alphabet` and the Trello board's name are unchanged.)
+
+## Felt & stitching design (2026-12-10, via Muse)
+Adrian chose a handmade **felt & stitching** look over glossier concepts: felt-cut
+characters with button eyes and a knitted red scarf, dashed stitch borders,
+embroidered-style titles, cream linen background, animal friends (fox, bunny,
+hedgehog). Cute, calm, human touch — not glossy AI. Full plan: `docs/felt-design.md`.
+Design system lives in `ui/components/Felt.kt` (palette, linen texture, stitched
+borders, drawn `FeltHupi`/friends with bob + blink), all drawn in Compose, no
+image assets. Applied to home, world pages, top bar, difficulty picker, star
+counter, answer tiles, prompt card and the skip button; story screens still use
+the older drawn art and can be migrated screen by screen.
+Design rules for ages 2–6: strong contrast (saturated felt on light linen, dark
+stitched outlines, avoid all-beige screens), huge well-spaced touch targets,
+game screens simple with one clear focus, clear rounded font for learning
+content (embroidery style only for titles/buttons), gentle animations (squish,
+bob, blink, wobble — no buzzers/red X), play-test button eyes with a real child.
+Work split: **Muse = design** (felt system, screens, animations, original felt
+sounds), **Claude = audio/voice, game logic, story, billing, releases** and
+checking Muse's changes compile. Coordination is through this repo (this file,
+`docs/felt-design.md`, commit messages); Adrian approves pushes and tests.
+Muse pushed this redesign **uncompiled** (it cannot build here) for Adrian to
+test on his PC — please fix any compile errors and note them here.

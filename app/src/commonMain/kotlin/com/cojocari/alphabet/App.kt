@@ -37,6 +37,7 @@ import com.cojocari.alphabet.ui.NewStickerOverlay
 import com.cojocari.alphabet.ui.StickersScreen
 import com.cojocari.alphabet.ui.World
 import com.cojocari.alphabet.ui.WorldScreen
+import com.cojocari.alphabet.ui.components.LinenBackground
 import com.cojocari.alphabet.ui.components.LocalGoHome
 import com.cojocari.alphabet.ui.components.SkipButtonOverlay
 import com.cojocari.alphabet.ui.parent.ParentGate
@@ -126,6 +127,8 @@ fun CleverOwlApp(
                 }
 
                 Box(Modifier.fillMaxSize().safeDrawingPadding()) {
+                    // Felt linen texture behind every screen.
+                    LinenBackground(Modifier.fillMaxSize()) {}
                     AnimatedContent(
                         targetState = route,
                         transitionSpec = { fadeIn() togetherWith fadeOut() },

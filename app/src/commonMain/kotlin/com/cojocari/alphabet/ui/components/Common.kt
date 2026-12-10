@@ -47,7 +47,7 @@ fun Modifier.bouncyClick(onClick: () -> Unit): Modifier {
         .clickable(interactionSource = source, indication = null, onClick = onClick)
 }
 
-/** A big round emoji button – no reading required. */
+/** A big round felt emoji button with a stitched ring – no reading required. */
 @Composable
 fun RoundButton(
     emoji: String,
@@ -62,7 +62,8 @@ fun RoundButton(
             .shadow(6.dp, CircleShape)
             .clip(CircleShape)
             .background(color)
-            .bouncyClick(onClick),
+            .bouncyClick(onClick)
+            .stitchedRing(),
         contentAlignment = Alignment.Center,
     ) {
         Text(emoji, fontSize = (size.value * 0.45f).sp)
@@ -93,8 +94,8 @@ fun TopBar(onBack: () -> Unit, trailing: @Composable () -> Unit = {}) {
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 12.dp)) {
-            RoundButton(emoji = "⬅️", color = Color(0xFFFFD6A5), onClick = onBack, size = button)
-            RoundButton(emoji = "🏠", color = Color(0xFF8ECAE6), onClick = goHome, size = button)
+            RoundButton(emoji = "⬅️", color = FeltColors.Sunshine, onClick = onBack, size = button)
+            RoundButton(emoji = "🏠", color = FeltColors.Sky, onClick = goHome, size = button)
         }
         if (LocalShowDifficulty.current) DifficultyPicker()
         trailing()
@@ -125,7 +126,8 @@ fun DifficultyPicker() {
         modifier = Modifier
             .shadow(4.dp, pill)
             .clip(pill)
-            .background(Color.White)
+            .background(FeltColors.Cream)
+            .stitchedBorder(color = FeltColors.LinenDark, corner = 36.dp, inset = 4.dp)
             .padding(6.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -192,7 +194,16 @@ private fun LevelBars(level: Int, color: Color) {
 @Composable
 fun StarCounter(stars: Int) {
     val size = if (isCompactWidth()) 28.sp else 34.sp
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    val pill = androidx.compose.foundation.shape.RoundedCornerShape(28.dp)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .shadow(4.dp, pill)
+            .clip(pill)
+            .background(FeltColors.Cream)
+            .stitchedBorder(color = FeltColors.LinenDark, corner = 28.dp, inset = 4.dp)
+            .padding(horizontal = 14.dp, vertical = 4.dp),
+    ) {
         Text("⭐", fontSize = size)
         Text(
             "$stars",
