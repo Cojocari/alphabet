@@ -60,3 +60,17 @@ The child's name is never recorded: a sentence with the name plays the recording
   another letter. The script marks lone capitals as letters (`say-as characters`), except "A"
   or "I" before a word other than "is" ("A treasure chest!", "I can…").
 - The clip name is the FNV-1a hash of the sentence, so changing one comma means a new clip.
+
+## Recording the Romanian voice yourself
+
+`recording/` holds every Romanian line as a recording list, for a person (or Muse) to record:
+`hupi-voce-ro.html` (printable script with instructions in Romanian), `hupi-voce-ro.csv` (spreadsheet) and
+`hupi-voice-ro-for-muse.json` (the same lines with the rules in English). Each line has a running number
+(R0001…) and the file name the app looks for (`<hash>.mp3` in `app/src/androidMain/assets/voice/ro/`).
+Recordings named by number are renamed to those file names, converted to MP3 and trimmed before they go in.
+After a text changes, regenerate the catalogue (above) and then the lists, from the repo root:
+
+```
+perl tools/voice/recording/script.pl tools/voice/catalog-ro.tsv tools/voice/slow.txt tools/voice/recording
+perl tools/voice/recording/muse.pl tools/voice/catalog-ro.tsv tools/voice/slow.txt tools/voice/recording/hupi-voice-ro-for-muse.json
+```
