@@ -117,3 +117,26 @@ Rules for wiring them:
 - Not done: story scenes/house, sticker album/scene, parents, paywall, rest screen,
   individual games beyond PickGame/ChoiceTile chrome, apple counting items (games use
   emoji prompts), round felt buttons, embroidered font.
+
+## Asset pack v3 (2026-12-10)
+In `develop`: the WebP images and the wide home scene (above, same files as v3's `webp/`), plus:
+- **Icons** (not wired yet; Muse replaces emoji with them): `drawable/icon-book`, `icon-pencil`, `icon-shapes`,
+  `icon-paw`, `icon-apple`, `icon-star`, `icon-music`, `icon-palette` (.webp, transparent) →
+  `Res.drawable.icon_book` etc.
+- **Felt sounds** (not wired yet; Muse wires playback): `composeResources/files/sounds/` → `music-box-loop.wav`
+  (15.2 s loop), `poof` (0.35 s), `pop` (0.18 s), `success` (1.6 s), `try-again` (1.0 s), `stitch-zip` (0.4 s),
+  `sparkle` (1.0 s); 16-bit mono 44.1 kHz WAV. Original synthesized sounds made by Muse to recreate the felt
+  video's feeling; the AI video soundtrack is **not** used.
+  - Why there and not `androidMain/res/raw` (where the animal recordings are): Android resource names can't
+    contain hyphens, `res/raw` is Android-only (iOS would need another copy step in
+    `iosApp/scripts/prepare-resources.sh`), and Compose resources reach both platforms unchanged.
+  - Playing them: `Res.getUri("files/sounds/pop.wav")` gives a path on both platforms. Android: the files are
+    stored uncompressed in the APK under `assets/composeResources/com.cojocari.alphabet.resources/files/sounds/`,
+    so `SoundPool.load(assets.openFd(...))` works (SoundPool for the short effects, MediaPlayer for the loop).
+    iOS: `AVAudioPlayer` with the URL (iOS plays WAV natively). That's a small platform interface like
+    `AnimalSoundPlayer`.
+  - Respect the existing sound settings and keep effects quieter than the voice; the voice must never be cut
+    off or drowned by the music box. Ask Adrian before turning the music loop on by default.
+- Total compose resources: 3.5 MB (the music loop is 1.3 MB of that; it could become a ~150 KB AAC/OGG later).
+
+**Next (Muse):** landscape home layout with `scene_home_wide`, felt icons replacing emoji, sound wiring.

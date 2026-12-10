@@ -204,3 +204,5 @@ test on his PC — please fix any compile errors and note them here.
 `app/src/commonMain/composeResources/drawable/`, read with `Res.drawable.*` (package `com.cojocari.alphabet.resources`,
 `compose.components.resources`). Table and wiring rules in `docs/felt-design.md`. b71b810 compiled as pushed; Claude
 made `LinenBackground` draw its dots once (`drawWithCache` + own layer) instead of every frame.
+Asset pack v3: 8 felt icons (`drawable/icon-*.webp`) and 7 original felt UI sounds (`composeResources/files/sounds/*.wav`,
+not in `res/raw`: shared with iOS, hyphenated names), both not wired yet (`docs/felt-design.md`).
