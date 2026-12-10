@@ -90,9 +90,7 @@ import com.cojocari.alphabet.resources.icon_paint
 import com.cojocari.alphabet.resources.icon_palette
 import com.cojocari.alphabet.resources.icon_paw
 import com.cojocari.alphabet.resources.icon_pencil
-import com.cojocari.alphabet.resources.icon_rainbow
 import com.cojocari.alphabet.resources.icon_read_picture
-import com.cojocari.alphabet.resources.icon_shapes
 import com.cojocari.alphabet.resources.icon_speaker
 import com.cojocari.alphabet.resources.icon_spell
 import com.cojocari.alphabet.resources.icon_star
@@ -266,13 +264,13 @@ fun HomeScreen(
             val helloSize = (baseHello * (12f / hello.length.coerceAtLeast(12)))
                 .coerceAtLeast(if (shortScreen) 20f else 24f).sp
             val questionSize = when { shortScreen || phonePortrait -> 16.sp; roomy -> 22.sp; else -> 19.sp }
-            // Softer felt palette (Adrian: bright primaries felt harsh):
-            // dusty coral, apricot, goldenrod (readable on cream, unlike
-            // pale sunshine), sage, dusty blue, lavender, rose.
+            // Real vivid colours (Adrian: dusty tones were hard to see):
+            // true red, orange, deep yellow (readable on cream), green,
+            // blue, purple, pink. Cream halo keeps them popping on linen.
             val letterColors = listOf(
-                Color(0xFFE2725B), Color(0xFFEE9B5F), Color(0xFFD9A441),
-                Color(0xFF7FB069), Color(0xFF6FA8C9), Color(0xFF9B8BD4),
-                Color(0xFFD97B9F),
+                Color(0xFFE53935), Color(0xFFFB8C00), Color(0xFFF9A825),
+                Color(0xFF2E9E4F), Color(0xFF1E88E5), Color(0xFF7B1FA2),
+                Color(0xFFD81B60),
             )
             Column(
                 modifier = greetingModifier.padding(top = if (shortScreen) 4.dp else 8.dp),
@@ -307,7 +305,7 @@ fun HomeScreen(
                                         shadow = Shadow(
                                             color = FeltColors.Cream,
                                             offset = Offset(0f, 0f),
-                                            blurRadius = 6f,
+                                            blurRadius = 9f,
                                         ),
                                     ),
                                 )
@@ -319,7 +317,7 @@ fun HomeScreen(
                                     color = letterColors[i % letterColors.size],
                                     style = TextStyle(
                                         shadow = Shadow(
-                                            color = FeltColors.Ink.copy(alpha = 0.18f),
+                                            color = FeltColors.Ink.copy(alpha = 0.30f),
                                             offset = Offset(0f, 2f),
                                             blurRadius = 2f,
                                         ),
@@ -545,7 +543,7 @@ private fun WorldTile(
         // opaque and saturated over the scene (trees no longer show through).
         FeltPatchImage(
             resource = Res.drawable.patch_square,
-            tint = colors.first().copy(alpha = 0.82f),
+            tint = colors.first().copy(alpha = 0.94f),
             modifier = Modifier.fillMaxSize(),
         )
         Column(
@@ -633,7 +631,7 @@ fun WorldScreen(world: World, onBack: () -> Unit, onGame: (GameId) -> Unit, onLo
                     ) {
                         FeltPatchImage(
                             resource = Res.drawable.patch_square,
-                            tint = FeltColors.Cream.copy(alpha = 0.72f),
+                            tint = FeltColors.Cream.copy(alpha = 0.92f),
                             modifier = Modifier.fillMaxSize(),
                         )
                         Column(
@@ -641,12 +639,12 @@ fun WorldScreen(world: World, onBack: () -> Unit, onGame: (GameId) -> Unit, onLo
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center,
                         ) {
-                            FeltIcon(gameIcon(game), Modifier.size((tileHeight.value * 0.36f).coerceIn(52f, 104f).dp))
+                            GameTileIcon(game, Modifier.size((tileHeight.value * 0.36f).coerceIn(52f, 104f).dp))
                             Text(
                                 game.label(t),
                                 fontSize = 26.sp,
                                 fontWeight = FontWeight.Black,
-                                color = color,
+                                color = FeltColors.Ink,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -808,10 +806,108 @@ private fun gameIcon(game: GameId): DrawableResource = when (game) {
     GameId.Add -> Res.drawable.icon_add
     GameId.Subtract -> Res.drawable.icon_subtract
     GameId.Compare -> Res.drawable.icon_compare
-    GameId.Colors -> Res.drawable.icon_rainbow
-    GameId.Shapes -> Res.drawable.icon_shapes
+    GameId.Colors -> Res.drawable.icon_palette
+    GameId.Shapes -> Res.drawable.icon_paint
     GameId.FreeDraw -> Res.drawable.icon_paint
     GameId.AnimalsFarm -> Res.drawable.icon_cow
     GameId.AnimalsWild -> Res.drawable.icon_lion
     GameId.AnimalsAll -> Res.drawable.icon_animals_all
+}
+
+/**
+ * Icon for a game tile. Shapes and Colors are drawn in Compose in real,
+ * vivid colours (Adrian: the felt assets were hard to read) in the same
+ * tile style as the others: just the shapes, no extra logo or glyph;
+ * Colors shows two objects of clearly different colours. Every other
+ * game keeps its felt icon.
+ */
+@Composable
+private fun GameTileIcon(game: GameId, modifier: Modifier = Modifier) {
+    when (game) {
+        GameId.Shapes -> Canvas(modifier) {
+            val w = size.width
+            val h = size.height
+            val stitch = Stroke(
+                width = w * 0.035f,
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(w * 0.07f, w * 0.05f)),
+            )
+            // Red circle, top left.
+            drawCircle(Color(0xFFE53935), radius = w * 0.26f, center = Offset(w * 0.30f, h * 0.32f))
+            drawCircle(Color.White, radius = w * 0.20f, center = Offset(w * 0.30f, h * 0.32f), style = stitch)
+            // Blue triangle, top right.
+            val tri = Path().apply {
+                moveTo(w * 0.72f, h * 0.08f)
+                lineTo(w * 0.96f, h * 0.52f)
+                lineTo(w * 0.48f, h * 0.52f)
+                close()
+            }
+            drawPath(tri, Color(0xFF1E88E5))
+            val triStitch = Path().apply {
+                moveTo(w * 0.72f, h * 0.20f)
+                lineTo(w * 0.87f, h * 0.46f)
+                lineTo(w * 0.57f, h * 0.46f)
+                close()
+            }
+            drawPath(triStitch, Color.White, style = stitch)
+            // Yellow square, bottom centre.
+            drawRect(
+                Color(0xFFF9A825),
+                topLeft = Offset(w * 0.28f, h * 0.56f),
+                size = androidx.compose.ui.geometry.Size(w * 0.44f, h * 0.40f),
+            )
+            drawRect(
+                Color.White,
+                topLeft = Offset(w * 0.34f, h * 0.62f),
+                size = androidx.compose.ui.geometry.Size(w * 0.32f, h * 0.28f),
+                style = stitch,
+            )
+        }
+        GameId.Colors -> Canvas(modifier) {
+            val w = size.width
+            val h = size.height
+            val stitch = Stroke(
+                width = w * 0.035f,
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(w * 0.07f, w * 0.05f)),
+            )
+            // Red apple, left: body, brown stalk, green leaf.
+            drawCircle(Color(0xFFE53935), radius = w * 0.27f, center = Offset(w * 0.30f, h * 0.58f))
+            drawCircle(Color.White, radius = w * 0.21f, center = Offset(w * 0.30f, h * 0.58f), style = stitch)
+            drawLine(
+                Color(0xFF6D4C41),
+                start = Offset(w * 0.30f, h * 0.34f),
+                end = Offset(w * 0.34f, h * 0.20f),
+                strokeWidth = w * 0.045f,
+            )
+            drawOval(
+                Color(0xFF2E9E4F),
+                topLeft = Offset(w * 0.34f, h * 0.14f),
+                size = androidx.compose.ui.geometry.Size(w * 0.22f, h * 0.13f),
+            )
+            // Blue balloon, right: oval, knot and string.
+            drawOval(
+                Color(0xFF1E88E5),
+                topLeft = Offset(w * 0.56f, h * 0.06f),
+                size = androidx.compose.ui.geometry.Size(w * 0.40f, h * 0.52f),
+            )
+            drawOval(
+                Color.White,
+                topLeft = Offset(w * 0.62f, h * 0.12f),
+                size = androidx.compose.ui.geometry.Size(w * 0.28f, h * 0.40f),
+                style = stitch,
+            )
+            val knot = Path().apply {
+                moveTo(w * 0.72f, h * 0.58f)
+                lineTo(w * 0.80f, h * 0.58f)
+                lineTo(w * 0.76f, h * 0.66f)
+                close()
+            }
+            drawPath(knot, Color(0xFF1565C0))
+            val string = Path().apply {
+                moveTo(w * 0.76f, h * 0.66f)
+                cubicTo(w * 0.66f, h * 0.76f, w * 0.86f, h * 0.84f, w * 0.76f, h * 0.96f)
+            }
+            drawPath(string, Color(0xFF4A3226), style = Stroke(width = w * 0.03f))
+        }
+        else -> FeltIcon(gameIcon(game), modifier)
+    }
 }

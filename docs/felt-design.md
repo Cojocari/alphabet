@@ -302,3 +302,17 @@ greeting box (portrait Hupi 76 dp so he clears the centred hello and
 stands in front of the cloud edge, not the text), so greeting height and
 worlds fit are unchanged. Colours, cloud shape, words, voice and type
 sizes from the colour/shape refinement unchanged.
+
+## Real colours, Shapes and Colors tiles (2026-12-10)
+Adrian: colours were hard to see. Greeting letters back to real vivid
+colours (red E53935, orange FB8C00, deep yellow F9A825, green 2E9E4F,
+blue 1E88E5, purple 7B1FA2, pink D81B60) with stronger cream halo and
+shadow; centred layout unchanged. World tile colour wash 0.82 to 0.94
+alpha and game tile cream wash 0.72 to 0.92, game tile labels now ink
+for contrast, so tiles read saturated and opaque over the scene.
+Shapes game tile: just the shapes drawn in Compose (red circle, blue
+triangle, yellow square, white dashed stitch outlines), no extra logo
+or glyph, same tile style as the others. Colors game tile: two objects
+of clearly different real colours drawn in Compose (red apple with
+green leaf, blue balloon), same tile style. Other games keep felt
+icons; icon_shapes and icon_rainbow no longer used on tiles.
