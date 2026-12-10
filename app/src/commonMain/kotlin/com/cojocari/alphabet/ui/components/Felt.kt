@@ -5,11 +5,13 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,6 +27,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -38,7 +41,6 @@ import com.cojocari.alphabet.resources.hupi
 import com.cojocari.alphabet.resources.linen
 import com.cojocari.alphabet.resources.scene_home
 import com.cojocari.alphabet.resources.scene_home_wide
-import com.cojocari.alphabet.resources.speech_bubble
 import com.cojocari.alphabet.resources.star
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
@@ -129,17 +131,46 @@ fun FeltPatchImage(resource: DrawableResource, tint: Color? = null, modifier: Mo
     }
 }
 
-/** The blank felt speech bubble with live [content] (text) centred over it. */
+/**
+ * A felt speech bubble drawn in Compose: cream rounded shape with a stitched
+ * border and a small tail, sized by its content. Drawn, not the photo asset,
+ * so it never stretches into a flat oval at wide aspect ratios. The tail
+ * points down-right, toward Hupi standing beside the bubble.
+ */
 @Composable
 fun FeltSpeechBubble(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    Box(modifier, contentAlignment = Alignment.Center) {
-        Image(
-            painter = painterResource(Res.drawable.speech_bubble),
-            contentDescription = null,
-            modifier = Modifier.matchParentSize(),
-            contentScale = ContentScale.FillBounds,
-        )
-        content()
+    Box(modifier.padding(end = 16.dp, bottom = 14.dp)) {
+        Box(
+            Modifier
+                .shadow(6.dp, RoundedCornerShape(36.dp))
+                .clip(RoundedCornerShape(36.dp))
+                .background(FeltColors.Cream)
+                .stitchedBorder(color = FeltColors.LinenDark, corner = 36.dp, inset = 6.dp),
+            contentAlignment = Alignment.Center,
+        ) { content() }
+        // Tail: cream triangle with a dashed stitch edge, tip toward Hupi.
+        Canvas(
+            Modifier
+                .align(Alignment.BottomEnd)
+                .offset(x = 14.dp, y = 13.dp)
+                .size(width = 44.dp, height = 30.dp),
+        ) {
+            val tail = Path().apply {
+                moveTo(0f, 0f)
+                lineTo(size.width * 0.55f, 0f)
+                lineTo(size.width, size.height)
+                close()
+            }
+            drawPath(tail, FeltColors.Cream)
+            drawPath(
+                tail,
+                FeltColors.LinenDark,
+                style = Stroke(
+                    width = 3.5f,
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f), 0f),
+                ),
+            )
+        }
     }
 }
 

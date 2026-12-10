@@ -242,3 +242,23 @@ animals to felt animals, home/gear/gift/speaker/back buttons to felt versions, L
 - Not done: story scenes and Hupi's house, grown-ups corner, paywall, games
   beyond PickGame chrome (tracing, balloons, memory, counting, spelling,
   quiz), felt bin icon.
+
+## Muse round after 106abcd: home greeting + tiles fix
+- Greeting: speech bubble is now drawn in Compose (FeltSpeechBubble in
+  Felt.kt: cream rounded shape, stitched border, tail pointing down-right
+  toward Hupi beside it), never the stretched photo. Bubble sizes to its
+  text. Typography designed: hello large, ink-brown, extra-bold, slight
+  letter spacing; question smaller sky-blue beneath; generous line height
+  and padding inside the bubble; stars removed from the text. Same t.greet
+  words and voice. Portrait: bubble + Hupi side by side. Landscape: bubble
+  (max 560dp) + friends; short landscape phones (under 560dp tall) get
+  smaller type and Hupi only, so controls stay reachable.
+- The small top-bar Hupi is removed; tapping the big Hupi beside the
+  greeting says the mascot line, as before.
+- World tiles: one felt icon big in the middle, label beneath; duplicate
+  emoji/glyph centre removed. Tiles opaque: solid world colour under the
+  patch texture with a strong colour wash, stitched border.
+- Adventure and path banners: solid felt colour + stitched border instead
+  of the patch photo stretched sideways.
+- No rounded font resource exists in the repo yet; typography uses weight,
+  spacing and colour only. Adding Baloo 2 / Fredoka later would finish it.
