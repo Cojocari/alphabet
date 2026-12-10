@@ -513,3 +513,13 @@ rainbow+grapes separated (no halo notch/cutoff), opaque tile background.
 Kept: HupiRepeat badge layout, Shapes own colours (no tint/greyscale),
 subtraction/Compare layouts, prompt bubble fill, tile text cap.
 No logic/strings/voice/timing changes.
+
+### Sea band, tile label, cookie/car (Muse, uncompiled)
+Sticker sea: plain white/cream band across the top replaced by a felt
+sky strip with stitched sun and clouds and a thin foam scallop at the
+waterline. Game tile labels shrink with tile width (19-27sp) and may
+wrap to two lines so "More or less" fits whole on a phone; tablet
+unchanged at 27sp, icon reserve increased for the second line.
+FeltIcons: cookie and car emoji mapped to icon_cookie / icon_car
+(images from hupi-felt-fix-icons.zip, added by Claude; fish and banana
+were already mapped). No logic/strings/voice/timing changes.

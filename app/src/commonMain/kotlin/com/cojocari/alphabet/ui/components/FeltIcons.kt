@@ -19,9 +19,11 @@ import com.cojocari.alphabet.resources.icon_bear
 import com.cojocari.alphabet.resources.icon_bee
 import com.cojocari.alphabet.resources.icon_bird
 import com.cojocari.alphabet.resources.icon_bunny_pic
+import com.cojocari.alphabet.resources.icon_car
 import com.cojocari.alphabet.resources.icon_cat
 import com.cojocari.alphabet.resources.icon_chick
 import com.cojocari.alphabet.resources.icon_cloud
+import com.cojocari.alphabet.resources.icon_cookie
 import com.cojocari.alphabet.resources.icon_cow_full
 import com.cojocari.alphabet.resources.icon_cricket
 import com.cojocari.alphabet.resources.icon_dog
@@ -114,6 +116,8 @@ fun feltIconForEmoji(emoji: String): DrawableResource? = when (emoji.trim()) {
     "💛" -> Res.drawable.icon_yellow
     "🦓" -> Res.drawable.icon_zebra
     "🍌" -> Res.drawable.icon_banana
+    "🍪" -> Res.drawable.icon_cookie
+    "🚗", "🚙" -> Res.drawable.icon_car
     "🐬" -> Res.drawable.icon_dolphin
     "🌸" -> Res.drawable.icon_flower
     "🦛" -> Res.drawable.icon_hippo

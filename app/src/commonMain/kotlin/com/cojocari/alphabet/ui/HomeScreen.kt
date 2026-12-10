@@ -670,7 +670,7 @@ fun WorldScreen(world: World, onBack: () -> Unit, onGame: (GameId) -> Unit, onLo
                             val iconSize = minOf(
                                 tileHeight * 0.56f,
                                 tileWidth - 48.dp,
-                                tileHeight - 62.dp,
+                                tileHeight - 78.dp,
                             ).coerceIn(64.dp, 176.dp)
                             val tileAnim = rememberInfiniteTransition(label = "gameTile")
                             val iconBob by tileAnim.animateFloat(
@@ -698,15 +698,19 @@ fun WorldScreen(world: World, onBack: () -> Unit, onGame: (GameId) -> Unit, onLo
                                 )
                             }
                             Spacer(Modifier.height(6.dp))
+                            // Label shrinks with tile width and may wrap to
+                            // two lines, so long names ("More or less")
+                            // fit whole on a phone; tablet keeps 27sp.
                             Text(
                                 game.label(t),
-                                fontSize = 27.sp,
+                                fontSize = (tileWidth.value * 0.125f).coerceIn(19f, 27f).sp,
+                                lineHeight = (tileWidth.value * 0.14f).coerceIn(21f, 30f).sp,
                                 fontWeight = FontWeight.Black,
                                 color = FeltColors.Ink,
                                 textAlign = TextAlign.Center,
-                                maxLines = 1,
+                                maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.padding(horizontal = 8.dp),
+                                modifier = Modifier.padding(horizontal = 6.dp),
                             )
                         }
                         if (demo) {

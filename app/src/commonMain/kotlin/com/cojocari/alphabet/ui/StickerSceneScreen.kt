@@ -306,9 +306,16 @@ private fun DrawScope.drawScene(scene: Int) {
                 drawPath(scallopBandPath(w, topY, u * 0.028f, h, phase), color)
                 drawPath(scallopStitchPath(w, topY, u * 0.028f, phase), FeltColors.StitchCream.copy(alpha = 0.65f), style = stitch)
             }
-            // Cream foam cap along the surface.
-            drawPath(scallopBandPath(w, h * 0.015f, u * 0.024f, h * 0.085f, u * 0.06f), FeltColors.Cream)
-            drawPath(scallopStitchPath(w, h * 0.085f, u * 0.012f, u * 0.06f), FeltColors.Sky.copy(alpha = 0.6f), style = stitch)
+            // Felt sky above the waterline (no plain white band): sky,
+            // stitched sun and clouds, then a thin foam scallop where
+            // sky meets sea.
+            drawRect(FeltColors.Sky, size = Size(w, h * 0.14f))
+            drawCircle(FeltColors.Sunshine, radius = u * 0.045f, center = Offset(w * 0.88f, h * 0.065f))
+            drawCircle(FeltColors.StitchCream, radius = u * 0.045f - 7f, center = Offset(w * 0.88f, h * 0.065f), style = stitch)
+            feltCloud(w * 0.18f, h * 0.07f, u * 0.11f)
+            feltCloud(w * 0.52f, h * 0.05f, u * 0.085f)
+            drawPath(scallopBandPath(w, h * 0.125f, u * 0.018f, h * 0.155f, u * 0.06f), FeltColors.Cream)
+            drawPath(scallopStitchPath(w, h * 0.15f, u * 0.010f, u * 0.06f), FeltColors.Sky.copy(alpha = 0.6f), style = stitch)
             feltSpeckles(seed = 21, count = 55, color = FeltColors.StitchCream.copy(alpha = 0.08f), yFrom = 0.10f, yTo = 0.86f)
 
             // Stitched bubbles rising through the water.
