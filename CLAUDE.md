@@ -200,7 +200,7 @@ checking Muse's changes compile. Coordination is through this repo (this file,
 Muse pushed this redesign **uncompiled** (it cannot build here) for Adrian to
 test on his PC — please fix any compile errors and note them here.
 **Felt image assets (2026-12-10):** the code-drawn felt didn't look like felt, so Muse made real felt images
-(Hupi with ear tufts, fox, bunny, hedgehog, home scene, linen, speech bubble, patches, apple, star) in
+(Hupi with ear tufts, fox, bunny, hedgehog, home scene tall + wide, linen, speech bubble, patches, apple, star; WebP) in
 `app/src/commonMain/composeResources/drawable/`, read with `Res.drawable.*` (package `com.cojocari.alphabet.resources`,
 `compose.components.resources`). Table and wiring rules in `docs/felt-design.md`. b71b810 compiled as pushed; Claude
 made `LinenBackground` draw its dots once (`drawWithCache` + own layer) instead of every frame.

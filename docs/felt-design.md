@@ -73,27 +73,28 @@ Hyphens in file names become underscores:
 
 | File | Accessor | Size | Use |
 |---|---|---|---|
-| hupi.png | `hupi` | 855×900 | Hupi WITH ear tufts (final), transparent |
-| fox.png, bunny.png, hedgehog.png | `fox`, `bunny`, `hedgehog` | ~550–680 wide | friends, transparent |
-| scene-home.jpg | `scene_home` | 1120×2240 | home background (felt landscape, empty meadow in the middle) |
-| linen.jpg | `linen` | 1024×1024 | plain linen background for game screens |
-| speech-bubble.png | `speech_bubble` | 900×776 | blank bubble, live text on top |
-| patch-orange.png | `patch_orange` | 848×591 | wide button patch, live text on top |
-| patch-square.png | `patch_square` | 574×600 | answer/world patch; recolour with a `ColorFilter`/tint |
-| apple.png | `apple` | 450×500 | counting item |
-| star.png | `star` | 600×591 | star counter / reward |
+| hupi.webp | `hupi` | 855×900 | Hupi WITH ear tufts (final), transparent |
+| fox.webp, bunny.webp, hedgehog.webp | `fox`, `bunny`, `hedgehog` | ~550–680 wide | friends, transparent |
+| scene-home.webp | `scene_home` | 1120×2240 | home background when the screen is taller than wide (felt landscape, empty meadow in the middle) |
+| scene-home-wide.webp | `scene_home_wide` | 1920×1280 | home background when the screen is wider than tall |
+| linen.webp | `linen` | 1024×1024 | plain linen background for game screens |
+| speech-bubble.webp | `speech_bubble` | 900×776 | blank bubble, live text on top |
+| patch-orange.webp | `patch_orange` | 848×591 | wide button patch, live text on top |
+| patch-square.webp | `patch_square` | 574×600 | answer/world patch; recolour with a `ColorFilter`/tint |
+| apple.webp | `apple` | 450×500 | counting item |
+| star.webp | `star` | 600×591 | star counter / reward |
 
 Rules for wiring them:
 - **Text stays live** over the patches and the bubble (Romanian + English, recorded voice matches the
   exact strings): never bake words into images.
 - Keep the bob / blink / squish animations and Hupi's grown-up stage and scarf logic (the story banner
   showed the grown Hupi before b71b810).
-- `scene-home.jpg` is portrait (1:2). The app also runs in landscape (Android has no orientation lock;
-  iPad allows landscape; the test tablet is 2560×1600 landscape), so plan the home layout for a wide
-  screen too (e.g. `ContentScale.Crop` aligned to the top, or linen with the scene's parts placed separately).
-- `linen.jpg` should be drawn once as a tiled/cropped background behind screens, not redrawn every frame.
-- About 6 MB of images in total (the APK stores them as-is in `assets/composeResources/`). If app size
-  matters later, convert to WebP.
+- Home: `scene_home` (portrait, 1:2) when the screen is taller than wide, `scene_home_wide` (3:2) when it is
+  wider than tall (landscape tablets, iPad), so neither is badly cropped.
+- `linen` should be drawn once as a tiled/cropped background behind screens, not redrawn every frame.
+- All images are WebP (1.6 MB in total, was 6.3 MB as PNG/JPG). Keep new ones WebP too.
+- After renaming or deleting images, run `./gradlew clean` (or delete `app/build/generated/assets`): the copy
+  step adds new files to the APK but doesn't remove old ones, so stale images would ship in a local build.
 
 **Next:** Muse wires the UI (home scene, game chrome, story map, reward). Claude checks it compiles.
 
