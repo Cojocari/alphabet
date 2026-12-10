@@ -46,7 +46,7 @@ import com.cojocari.alphabet.ui.components.Celebration
 import com.cojocari.alphabet.ui.components.DemoEnd
 import com.cojocari.alphabet.ui.components.DemoRounds
 import com.cojocari.alphabet.ui.components.LocalGameAccess
-import com.cojocari.alphabet.ui.components.RoundButton
+import com.cojocari.alphabet.ui.components.RepeatQuestionButton
 import com.cojocari.alphabet.ui.components.StarCounter
 import com.cojocari.alphabet.ui.components.TopBar
 import com.cojocari.alphabet.ui.components.bouncyClick
@@ -102,7 +102,7 @@ fun SpellScreen(onHome: () -> Unit) {
             TopBar(onBack = onHome) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     StarCounter(level)
-                    RoundButton("🔊", Color(0xFFFFB703), onClick = { speaker.say(t.spellAsk(word.text)) }, size = 64.dp)
+                    RepeatQuestionButton(onClick = { speaker.say(t.spellAsk(word.text)) }, size = 64.dp)
                 }
             }
             Text(word.emoji, fontSize = 130.sp, modifier = Modifier.weight(1f, fill = false).padding(8.dp))

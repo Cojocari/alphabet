@@ -47,7 +47,7 @@ import com.cojocari.alphabet.ui.components.Celebration
 import com.cojocari.alphabet.ui.components.DemoEnd
 import com.cojocari.alphabet.ui.components.DemoRounds
 import com.cojocari.alphabet.ui.components.LocalGameAccess
-import com.cojocari.alphabet.ui.components.RoundButton
+import com.cojocari.alphabet.ui.components.RepeatQuestionButton
 import com.cojocari.alphabet.ui.components.TopBar
 import com.cojocari.alphabet.ui.components.bouncyClick
 import com.cojocari.alphabet.ui.components.waitUntilSaid
@@ -147,7 +147,7 @@ fun QuizScreen(onHome: () -> Unit) {
                 modifier = Modifier.padding(vertical = 12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                RoundButton("🔊", Color(0xFFFFB703), onClick = { ask() }, size = 110.dp)
+                RepeatQuestionButton(onClick = { ask() }, size = 110.dp)
                 Text(
                     text = if (solved) "${round.target.emoji} ${round.target.word}" else t.findLetterLabel,
                     fontSize = 30.sp,

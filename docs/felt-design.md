@@ -324,3 +324,18 @@ circle with stitched outline and a felt animal/object of that colour in front
 triangle/star/heart/diamond) in a real colour with white dashed stitch and
 soft shadow, invisible tile keeps the tap target. Shape prompt eyes removed.
 Logic, prompts, voice and difficulty unchanged.
+
+
+## Round: colours/shapes polish + repeat button + cuter game tiles (Muse)
+- Colours minigame: palette (aquarele) prompt icon removed; prompt area
+  empty until solved, choices centred in the play area.
+- Shapes minigame: question-mark prompt icon removed; shapes centred and
+  crochet style (scalloped yarn-loop edge, layered dashed stitch rings,
+  soft shadow, real colours, free forms not in squares).
+- Minigame repeat button: speaker/volume replaced by felt round button
+  with a big question mark inside a circular arrow (RepeatQuestionButton
+  in Common.kt), used in PickGame, Balloons, Spell and Quiz; same tap
+  behaviour. Speaker kept outside minigames (letter cards, animals, story).
+- World-page game tiles: icons much bigger, filling the tile on a soft
+  cream circle with coloured ring, gentle bob/tilt; unique icon per game
+  and real colours kept, no emoji.

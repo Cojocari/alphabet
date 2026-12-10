@@ -17,6 +17,8 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.PathMeasure
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.Color
@@ -340,7 +342,7 @@ fun colorRound(language: Language, d: Difficulty, rnd: Random = Random.Default):
         answer = answer,
         right = { t.rightColor(it, t.colorNames[target]) },
         wrong = { t.wrongColor(t.colorNames[choices[it]]) },
-    ) { solved -> Text(if (solved) ArtColors[target].example else "🎨", fontSize = 160.sp) }
+    ) { solved -> Text(if (solved) ArtColors[target].example else " ", fontSize = 160.sp) }
 }
 
 fun shapeRound(language: Language, d: Difficulty, rnd: Random = Random.Default): PickRound {
@@ -356,13 +358,13 @@ fun shapeRound(language: Language, d: Difficulty, rnd: Random = Random.Default):
         answer = answer,
         right = { "$it ${t.shapeIs[target]}" },
         wrong = { "${t.shapeIs[choices[it]]} ${t.tryAgainShort}" },
-    ) { solved -> Text(if (solved) Shapes[target].example else "?", fontSize = 160.sp, fontWeight = FontWeight.Black, color = Ink) }
+    ) { solved -> Text(if (solved) Shapes[target].example else " ", fontSize = 160.sp, fontWeight = FontWeight.Black, color = Ink) }
 }
 
 // ---------------------------------------------------------------- Colour/shape choice forms
 
 /**
- * Colours game choice: a real, saturated colour form (no watercolour wash, no square, no eyes)
+ * Colours game choice: a real, saturated colour form (no palette icon, no square, no eyes)
  * with a felt animal or object of that colour in front, so the child chooses by colour.
  */
 @Composable
@@ -386,7 +388,7 @@ private fun ColorChoiceForm(color: Color, example: String) {
 }
 
 /**
- * Shapes game choice: just the form itself in a real colour with a stitched outline and soft
+ * Shapes game choice: just the crochet form itself in a real colour, scalloped yarn-loop edge,
  * shadow, not inside a square tile. The invisible tile around it stays the big tap target.
  */
 @Composable
@@ -427,19 +429,33 @@ private fun ShapeChoiceForm(shape: Int, color: Color) {
                 }
             }
         }
+        // Crochet style: scalloped yarn-loop edge, layered dashed stitch rings
+        // inside, soft shadow. Circle uses the same path machinery (shape 0
+        // falls through to the square path in path(), so build its oval here).
         val shadow = Color.Black.copy(alpha = 0.18f)
         val dy = size.minDimension * 0.03f
-        when (shape) {
-            0 -> {
-                drawCircle(shadow, size.minDimension / 2f, Offset(w / 2f, h / 2f + dy))
-                drawCircle(color, size.minDimension / 2f, Offset(w / 2f, h / 2f))
-                drawCircle(Color.White, size.minDimension * 0.44f, Offset(w / 2f, h / 2f), style = stitch)
-            }
-            else -> {
-                drawPath(path(1f, dy), shadow)
-                drawPath(path(1f), color)
-                drawPath(path(0.86f), Color.White, style = stitch)
-            }
+        val yarn = lerp(color, Color.Black, 0.22f)
+        fun outline(scale: Float, dy2: Float = 0f): Path =
+            if (shape == 0) Path().apply {
+                addOval(androidx.compose.ui.geometry.Rect(
+                    Offset(w / 2f - w / 2f * scale, h / 2f + dy2 - h / 2f * scale),
+                    androidx.compose.ui.geometry.Size(w * scale, h * scale),
+                ))
+            } else path(scale, dy2)
+        drawPath(outline(0.96f, dy), shadow)
+        // Yarn loops all around the edge.
+        val edge = outline(0.94f)
+        val measure = PathMeasure().apply { setPath(edge, false) }
+        val loopR = size.minDimension * 0.05f
+        val loops = (measure.length / (loopR * 1.55f)).toInt().coerceIn(14, 44)
+        for (i in 0 until loops) {
+            val pos = measure.getPosition(measure.length * i / loops)
+            drawCircle(yarn, loopR, pos)
+            drawCircle(Color.White.copy(alpha = 0.35f), loopR * 0.45f, pos + Offset(-loopR * 0.25f, -loopR * 0.25f))
         }
+        drawPath(outline(0.90f), color)
+        drawPath(outline(0.74f), Color.White.copy(alpha = 0.9f), style = stitch)
+        drawPath(outline(0.52f), Color.White.copy(alpha = 0.55f), style = stitch)
+        drawCircle(Color.White.copy(alpha = 0.8f), size.minDimension * 0.035f, Offset(w / 2f, h / 2f))
     }
 }

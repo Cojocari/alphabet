@@ -37,7 +37,7 @@ import com.cojocari.alphabet.ui.components.DemoRounds
 import com.cojocari.alphabet.ui.components.LocalGameAccess
 import com.cojocari.alphabet.ui.components.ChoiceTile
 import com.cojocari.alphabet.ui.components.FeltSpeechBubble
-import com.cojocari.alphabet.ui.components.RoundButton
+import com.cojocari.alphabet.ui.components.RepeatQuestionButton
 import com.cojocari.alphabet.ui.components.StarCounter
 import com.cojocari.alphabet.ui.components.TopBar
 import com.cojocari.alphabet.ui.components.waitUntilSaid
@@ -128,7 +128,7 @@ fun PickGame(onHome: () -> Unit, newRound: (level: Int) -> PickRound) {
             TopBar(onBack = onHome) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     StarCounter(level)
-                    RoundButton("🔊", Color(0xFFFFB703), onClick = { speaker.say(round.ask) }, size = 64.dp)
+                    RepeatQuestionButton(onClick = { speaker.say(round.ask) }, size = 64.dp)
                 }
             }
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
@@ -167,6 +167,7 @@ private fun Tiles(
     val rows = round.choices.indices.chunked(columns)
     Column(
         modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically),
     ) {
         rows.forEach { row ->

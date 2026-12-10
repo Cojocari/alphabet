@@ -3,6 +3,7 @@ package com.cojocari.alphabet.ui.components
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -27,7 +28,15 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -83,6 +92,47 @@ fun RoundButton(
         } else {
             Text(emoji, fontSize = (size.value * 0.45f).sp)
         }
+    }
+}
+
+/**
+ * Repeat-the-question button for minigames: a felt round button with a big
+ * question mark inside a circular arrow, so it clearly means "ask me again"
+ * rather than a volume control. Same tap behaviour as the old speaker button.
+ */
+@Composable
+fun RepeatQuestionButton(onClick: () -> Unit, modifier: Modifier = Modifier, size: Dp = 64.dp) {
+    Box(
+        modifier = modifier
+            .size(size)
+            .shadow(6.dp, CircleShape)
+            .clip(CircleShape)
+            .background(Color(0xFFFFB703))
+            .semantics { contentDescription = "Repeat the question" }
+            .bouncyClick(onClick)
+            .stitchedRing(),
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.size(size * 0.82f)) {
+            val r = this.size.minDimension * 0.36f
+            val c = Offset(this.size.width / 2f, this.size.height / 2f)
+            val ink = Color(0xFF4A3226)
+            // Circular arrow around the question mark, gap at top right.
+            drawArc(
+                color = ink, startAngle = -35f, sweepAngle = 305f, useCenter = false,
+                topLeft = Offset(c.x - r, c.y - r), size = Size(r * 2f, r * 2f),
+                style = Stroke(width = this.size.minDimension * 0.075f, cap = StrokeCap.Round),
+            )
+            val tip = Offset(c.x + r * 0.82f, c.y - r * 0.58f)
+            val head = this.size.minDimension * 0.13f
+            drawPath(Path().apply {
+                moveTo(tip.x, tip.y)
+                lineTo(tip.x - head, tip.y - head * 0.25f)
+                lineTo(tip.x - head * 0.2f, tip.y + head)
+                close()
+            }, ink)
+        }
+        Text("?", fontSize = (size.value * 0.42f).sp, fontWeight = FontWeight.Black, color = Color(0xFF4A3226))
     }
 }
 

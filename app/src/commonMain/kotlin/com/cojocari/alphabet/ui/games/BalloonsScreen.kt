@@ -43,7 +43,7 @@ import com.cojocari.alphabet.ui.components.Celebration
 import com.cojocari.alphabet.ui.components.DemoEnd
 import com.cojocari.alphabet.ui.components.DemoRounds
 import com.cojocari.alphabet.ui.components.LocalGameAccess
-import com.cojocari.alphabet.ui.components.RoundButton
+import com.cojocari.alphabet.ui.components.RepeatQuestionButton
 import com.cojocari.alphabet.ui.components.TopBar
 import com.cojocari.alphabet.ui.components.bouncyClick
 import com.cojocari.alphabet.ui.components.waitUntilSaid
@@ -170,7 +170,7 @@ fun BalloonsScreen(onHome: () -> Unit, items: List<BalloonItem>) {
                     Row {
                         repeat(Goal) { i -> Text(if (i < popped) "🎈" else "◯", fontSize = 26.sp, color = Color(0xFFBBBBBB)) }
                     }
-                    RoundButton("🔊", Color(0xFFFFB703), onClick = { speaker.say(target.ask) }, size = 64.dp)
+                    RepeatQuestionButton(onClick = { speaker.say(target.ask) }, size = 64.dp)
                 }
             }
 

@@ -637,14 +637,42 @@ fun WorldScreen(world: World, onBack: () -> Unit, onGame: (GameId) -> Unit, onLo
                             modifier = Modifier.fillMaxSize(),
                         )
                         Column(
-                            Modifier.fillMaxSize().padding(10.dp),
+                            Modifier.fillMaxSize().padding(8.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center,
                         ) {
-                            GameTileIcon(game, Modifier.size((tileHeight.value * 0.36f).coerceIn(52f, 104f).dp))
+                            // Big cute icon filling the tile, on a soft cream
+                            // circle with a stitched ring, gently bobbing.
+                            val iconSize = (tileHeight.value * 0.54f).coerceIn(72f, 158f).dp
+                            val tileAnim = rememberInfiniteTransition(label = "gameTile")
+                            val iconBob by tileAnim.animateFloat(
+                                initialValue = -4f, targetValue = 4f,
+                                animationSpec = infiniteRepeatable(tween(1200 + i * 140), RepeatMode.Reverse),
+                                label = "iconBob",
+                            )
+                            val iconTilt by tileAnim.animateFloat(
+                                initialValue = -3f, targetValue = 3f,
+                                animationSpec = infiniteRepeatable(tween(1600 + i * 160), RepeatMode.Reverse),
+                                label = "iconTilt",
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(iconSize * 1.14f)
+                                    .shadow(5.dp, CircleShape)
+                                    .clip(CircleShape)
+                                    .background(Color.White.copy(alpha = 0.92f))
+                                    .border(3.dp, color.copy(alpha = 0.55f), CircleShape),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                GameTileIcon(
+                                    game,
+                                    Modifier.offset(y = iconBob.dp).rotate(iconTilt).size(iconSize),
+                                )
+                            }
+                            Spacer(Modifier.height(6.dp))
                             Text(
                                 game.label(t),
-                                fontSize = 26.sp,
+                                fontSize = 27.sp,
                                 fontWeight = FontWeight.Black,
                                 color = FeltColors.Ink,
                                 maxLines = 1,
