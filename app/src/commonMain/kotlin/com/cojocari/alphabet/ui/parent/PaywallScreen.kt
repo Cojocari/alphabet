@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -26,7 +27,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -41,6 +41,12 @@ import com.cojocari.alphabet.i18n.Strings
 import com.cojocari.alphabet.data.LocalProgress
 import com.cojocari.alphabet.i18n.LocalLanguage
 import com.cojocari.alphabet.ui.components.Celebration
+import com.cojocari.alphabet.ui.components.FeltColors
+import com.cojocari.alphabet.ui.components.FeltHupi
+import com.cojocari.alphabet.ui.components.FeltPicture
+import com.cojocari.alphabet.ui.components.FeltStar
+import com.cojocari.alphabet.ui.components.LinenBackground
+import com.cojocari.alphabet.ui.components.stitchedBorder
 import com.cojocari.alphabet.ui.components.TopBar
 import com.cojocari.alphabet.ui.components.bouncyClick
 import com.cojocari.alphabet.ui.theme.Ink
@@ -68,6 +74,7 @@ fun PaywallScreen(onBack: () -> Unit) {
         wasPremium = progress.premium
     }
 
+    LinenBackground(Modifier.fillMaxSize()) {
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             TopBar(onBack = onBack)
@@ -83,20 +90,26 @@ fun PaywallScreen(onBack: () -> Unit) {
                         .widthIn(max = 620.dp)
                         .shadow(12.dp, RoundedCornerShape(36.dp))
                         .clip(RoundedCornerShape(36.dp))
-                        .background(Color.White),
+                        .background(FeltColors.Cream)
+                        .stitchedBorder(FeltColors.LinenDark, corner = 36.dp, inset = 6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     // Header
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(Brush.linearGradient(listOf(Color(0xFFFF6B6B), Color(0xFFFFA94D), Color(0xFF9775FA))))
-                            .padding(28.dp),
+                            .background(FeltColors.Coral)
+                            .stitchedBorder(FeltColors.StitchCream, corner = 36.dp, inset = 7.dp)
+                            .padding(24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Text("🦉 🎁 🌟", fontSize = 56.sp)
-                        Text(
-                            if (progress.premium) "✅" else t.unlockTitle,
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            FeltStar(Modifier.size(44.dp))
+                            FeltHupi(Modifier.size(96.dp))
+                            FeltPicture("🎁", 52.dp)
+                        }
+                        if (progress.premium) FeltStar(Modifier.size(48.dp)) else Text(
+                            t.unlockTitle,
                             fontSize = 32.sp,
                             lineHeight = 38.sp, // "Deblochează toate jocurile" wraps on phones; the lines overlapped
                             fontWeight = FontWeight.Black,
@@ -111,7 +124,7 @@ fun PaywallScreen(onBack: () -> Unit) {
                     ) {
                         if (progress.premium) {
                             Text(t.unlocked, fontSize = 20.sp, color = Ink, textAlign = TextAlign.Center)
-                            BigButton(t.backHome, listOf(Color(0xFF4DABF7), Color(0xFF3BC9DB)), onBack)
+                            BigButton(t.backHome, FeltColors.Sky, onClick = onBack)
                         } else {
                             t.paywallFeatures.forEach { line ->
                                 Text(line, fontSize = 19.sp, color = Ink)
@@ -120,12 +133,13 @@ fun PaywallScreen(onBack: () -> Unit) {
                                 t.paywallOnce,
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF43AA8B),
+                                color = FeltColors.Mint,
                                 modifier = Modifier.padding(top = 6.dp),
                             )
                             BigButton(
-                                "🔓  " + t.unlockButton(billing.price),
-                                listOf(Color(0xFF43AA8B), Color(0xFF2A9D8F)),
+                                t.unlockButton(billing.price),
+                                FeltColors.Mint,
+                                icon = "🔑",
                             ) {
                                 message = null
                                 if (!billing.buy()) message = t.buyProblemText(billing.problem)
@@ -154,6 +168,7 @@ fun PaywallScreen(onBack: () -> Unit) {
         }
         Celebration(trigger = celebrate)
     }
+    }
 }
 
 /** The message under the Unlock button when the purchase sheet couldn't open. */
@@ -161,17 +176,21 @@ internal fun Strings.buyProblemText(problem: BuyProblem?): String =
     if (problem == BuyProblem.Blocked) purchasesBlocked else unlockUnavailable
 
 @Composable
-private fun BigButton(text: String, colors: List<Color>, onClick: () -> Unit) {
+private fun BigButton(text: String, color: Color, icon: String? = null, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .shadow(6.dp, RoundedCornerShape(30.dp))
             .clip(RoundedCornerShape(30.dp))
-            .background(Brush.horizontalGradient(colors))
+            .background(color)
+            .stitchedBorder(FeltColors.StitchCream, corner = 30.dp, inset = 5.dp)
             .bouncyClick(onClick)
-            .padding(vertical = 18.dp),
+            .padding(horizontal = 16.dp, vertical = 16.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, fontSize = 22.sp, fontWeight = FontWeight.Black, color = Color.White)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (icon != null) FeltPicture(icon, 32.dp)
+            Text(text, fontSize = 22.sp, fontWeight = FontWeight.Black, color = Color.White, textAlign = TextAlign.Center)
+        }
     }
 }

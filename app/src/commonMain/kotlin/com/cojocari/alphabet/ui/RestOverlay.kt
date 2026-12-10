@@ -21,9 +21,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -58,7 +58,7 @@ fun RestOverlay(onMoreTime: () -> Unit) {
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color(0xFF1B1F4B), Color(0xFF4B3F8F))))
+            .background(Color(0xFF23204D))
             // Block every tap on the game underneath.
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
         contentAlignment = Alignment.Center,
@@ -66,6 +66,11 @@ fun RestOverlay(onMoreTime: () -> Unit) {
         // Fit short screens (a phone held sideways is about 400 dp tall): Hupi shrinks with the height and
         // the gaps tighten, so the grown-ups' "more time" button at the bottom always shows; scrolling is the
         // last resort.
+        // Quiet felt stars in the corners of the solid night felt.
+        FeltStar(Modifier.align(Alignment.TopStart).padding(28.dp).size(30.dp).alpha(0.8f))
+        FeltStar(Modifier.align(Alignment.TopEnd).padding(40.dp).size(22.dp).alpha(0.6f))
+        FeltStar(Modifier.align(Alignment.BottomStart).padding(44.dp).size(20.dp).alpha(0.5f))
+        FeltStar(Modifier.align(Alignment.BottomEnd).padding(30.dp).size(28.dp).alpha(0.7f))
         val short = maxHeight < 560.dp
         val hupiSize = (maxHeight - 330.dp).coerceIn(96.dp, 220.dp)
         Column(

@@ -13,7 +13,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -26,7 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -77,38 +80,45 @@ fun DemoEnd(onBack: () -> Unit) {
         speaker.say(t.demoEnd)
     }
 
-    Box(
+    LinenBackground(Modifier.fillMaxSize()) {
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color(0xFFFFF1C1), Color(0xFFFFD6E0))))
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
         contentAlignment = Alignment.Center,
     ) {
+        // Short landscape phones get a smaller Hupi so every button stays on screen.
+        val short = maxHeight < 560.dp
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(18.dp),
-            modifier = Modifier.padding(24.dp).widthIn(max = 640.dp),
+            verticalArrangement = Arrangement.spacedBy(if (short) 10.dp else 18.dp),
+            modifier = Modifier.verticalScroll(rememberScrollState()).padding(24.dp).widthIn(max = 640.dp),
         ) {
-            Text("🎉 🦉 🎉", fontSize = 90.sp, modifier = Modifier.scale(bounce))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                FeltStar(Modifier.size(if (short) 40.dp else 56.dp))
+                FeltHupi(Modifier.size(if (short) 104.dp else 160.dp).scale(bounce))
+                FeltStar(Modifier.size(if (short) 40.dp else 56.dp))
+            }
             Text(
                 t.demoEndTitle,
                 fontSize = 40.sp,
                 fontWeight = FontWeight.Black,
-                color = Color(0xFF3D2C2E),
+                color = FeltColors.Ink,
                 textAlign = TextAlign.Center,
             )
-            Text(t.demoEndBody, fontSize = 20.sp, color = Color(0xFF3D2C2E), textAlign = TextAlign.Center)
+            Text(t.demoEndBody, fontSize = 20.sp, color = FeltColors.Ink, textAlign = TextAlign.Center)
             // The big one: for grown-ups, goes through the parental gate to the purchase.
             Row(
                 modifier = Modifier
                     .padding(top = 8.dp)
                     .clip(RoundedCornerShape(40.dp))
-                    .background(Brush.horizontalGradient(listOf(Color(0xFF43AA8B), Color(0xFF2A9D8F))))
+                    .background(FeltColors.Mint)
+                    .stitchedBorder(FeltColors.StitchCream, corner = 40.dp, inset = 5.dp)
                     .bouncyClick { access.unlock() }
                     .padding(horizontal = 32.dp, vertical = 18.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("🔓", fontSize = 34.sp)
+                FeltPicture("🔑", 40.dp)
                 Text(
                     t.unlockTitle,
                     fontSize = 24.sp,
@@ -118,10 +128,11 @@ fun DemoEnd(onBack: () -> Unit) {
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                RoundButton("⬅️", Color(0xFFFFD6A5), onClick = onBack, size = 84.dp)
-                RoundButton("🔁", Color(0xFF8ECAE6), onClick = { access.replay() }, size = 84.dp)
+                RoundButton("⬅️", FeltColors.Sunshine, onClick = onBack, size = 84.dp)
+                RoundButton("🔁", FeltColors.Sky, onClick = { access.replay() }, size = 84.dp)
             }
         }
+    }
     }
 }
 
@@ -132,6 +143,7 @@ fun DemoBadge(color: Color, modifier: Modifier = Modifier) {
         modifier = modifier
             .clip(RoundedCornerShape(14.dp))
             .background(color)
+            .stitchedBorder(FeltColors.StitchCream, corner = 14.dp, inset = 3.dp)
             .padding(horizontal = 12.dp, vertical = 6.dp),
     ) {
         Text("DEMO", fontSize = 16.sp, fontWeight = FontWeight.Black, color = Color.White)

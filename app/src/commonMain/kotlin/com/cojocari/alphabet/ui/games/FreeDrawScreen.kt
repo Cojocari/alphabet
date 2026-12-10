@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -60,7 +59,12 @@ import com.cojocari.alphabet.data.Stickers
 import com.cojocari.alphabet.i18n.LocalLanguage
 import com.cojocari.alphabet.platform.canSaveDrawings
 import com.cojocari.alphabet.platform.saveDrawingImage
+import com.cojocari.alphabet.ui.components.FeltColors
+import com.cojocari.alphabet.ui.components.FeltPicture
+import com.cojocari.alphabet.ui.components.LinenBackground
 import com.cojocari.alphabet.ui.components.RoundButton
+import com.cojocari.alphabet.ui.components.stitchedBorder
+import com.cojocari.alphabet.ui.components.stitchedRing
 import com.cojocari.alphabet.ui.components.TopBar
 import com.cojocari.alphabet.ui.components.bouncyClick
 
@@ -105,13 +109,14 @@ fun FreeDrawScreen(onBack: () -> Unit) {
 
     LaunchedEffect(Unit) { speaker.say(t.freeDrawStart) }
 
+    LinenBackground(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
         TopBar(onBack = onBack) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                RoundButton("↩️", Color(0xFFFFF1C1), onClick = { if (marks.isNotEmpty()) marks.removeAt(marks.lastIndex) }, size = 64.dp)
-                RoundButton("🗑️", Color(0xFFFFD6E0), onClick = { marks.clear(); sfx.pop() }, size = 64.dp)
+                RoundButton("↩️", FeltColors.Sunshine, onClick = { if (marks.isNotEmpty()) marks.removeAt(marks.lastIndex) }, size = 64.dp)
+                RoundButton("🗑️", FeltColors.Rose, onClick = { marks.clear(); sfx.pop() }, size = 64.dp)
                 if (canSaveDrawings) {
-                    RoundButton("💾", Color(0xFFD7F2E3), onClick = {
+                    RoundButton("💾", FeltColors.Mint, onClick = {
                         if (saveDrawing(marks, size, density, textMeasurer)) {
                             sfx.success()
                             speaker.say(t.drawingSaved)
@@ -121,15 +126,24 @@ fun FreeDrawScreen(onBack: () -> Unit) {
             }
         }
 
-        // Paper
+        // Paper in a stitched felt frame (the saved picture is still rendered on white).
         Box(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
-                .shadow(10.dp, RoundedCornerShape(28.dp))
-                .clip(RoundedCornerShape(28.dp))
-                .background(Color.White)
+                .shadow(10.dp, RoundedCornerShape(32.dp))
+                .clip(RoundedCornerShape(32.dp))
+                .background(FeltColors.Mint)
+                .stitchedBorder(FeltColors.StitchCream, corner = 32.dp, inset = 6.dp)
+                .padding(12.dp),
+        ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .clip(RoundedCornerShape(22.dp))
+                .background(FeltColors.Cream)
+                .stitchedBorder(FeltColors.LinenDark, corner = 22.dp, inset = 5.dp)
                 .onSizeChanged { size = it }
                 .pointerInput(color, big, stamp) {
                     awaitEachGesture {
@@ -156,13 +170,19 @@ fun FreeDrawScreen(onBack: () -> Unit) {
                 marks.forEach { drawMark(it, textMeasurer) }
             }
         }
+        }
 
         // Crayons, rainbow, brush size
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .shadow(4.dp, RoundedCornerShape(36.dp))
+                .clip(RoundedCornerShape(36.dp))
+                .background(FeltColors.Cream)
+                .stitchedBorder(FeltColors.LinenDark, corner = 36.dp, inset = 4.dp)
                 .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 10.dp),
+                .padding(horizontal = 14.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -172,23 +192,29 @@ fun FreeDrawScreen(onBack: () -> Unit) {
                     modifier = Modifier
                         .size(if (selected) 52.dp else 44.dp)
                         .clip(CircleShape)
-                        .background(if (c == Rainbow) Color.White else c)
-                        .border(if (selected) 4.dp else 1.dp, if (selected) Color(0xFF3D2C2E) else Color(0x22000000), CircleShape)
+                        .background(if (c == Rainbow) FeltColors.Cream else c)
+                        .border(if (selected) 4.dp else 1.dp, if (selected) FeltColors.Ink else Color(0x22000000), CircleShape)
+                        .stitchedRing()
                         .bouncyClick { color = c; stamp = null; sfx.tap() },
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (c == Rainbow) Text("🌈", fontSize = 24.sp)
+                    if (c == Rainbow) FeltPicture("🌈", 30.dp)
                 }
             }
             Box(Modifier.size(12.dp))
-            RoundButton(if (big) "🖌️" else "✏️", if (big) Color(0xFFFFD6A5) else Color(0xFFE0E0E0), onClick = { big = !big; stamp = null }, size = 52.dp)
+            RoundButton(if (big) "🖌️" else "✏️", if (big) FeltColors.Orange else FeltColors.LinenDark, onClick = { big = !big; stamp = null }, size = 52.dp)
         }
         // Stamps
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
+                .shadow(4.dp, RoundedCornerShape(28.dp))
+                .clip(RoundedCornerShape(28.dp))
+                .background(FeltColors.Cream)
+                .stitchedBorder(FeltColors.LinenDark, corner = 28.dp, inset = 4.dp)
                 .horizontalScroll(rememberScrollState())
-                .padding(start = 16.dp, end = 16.dp, bottom = 14.dp),
+                .padding(horizontal = 12.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             stamps.forEach { e ->
@@ -196,16 +222,17 @@ fun FreeDrawScreen(onBack: () -> Unit) {
                 Box(
                     modifier = Modifier
                         .size(52.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(if (selected) Color(0xFFFFF1C1) else Color.White)
-                        .border(if (selected) 3.dp else 0.dp, Color(0xFFF77F00), RoundedCornerShape(14.dp))
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(if (selected) FeltColors.Sunshine else FeltColors.Linen)
+                        .stitchedBorder(if (selected) FeltColors.StitchCream else FeltColors.LinenDark, corner = 16.dp, inset = 4.dp)
                         .bouncyClick { stamp = e; sfx.tap() },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(e, fontSize = 30.sp)
+                    FeltPicture(e, 40.dp, fallbackSize = 30.sp)
                 }
             }
         }
+    }
     }
 }
 

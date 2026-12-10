@@ -35,8 +35,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -54,6 +56,7 @@ import com.cojocari.alphabet.ui.components.FeltStar
 import com.cojocari.alphabet.ui.components.LinenBackground
 import com.cojocari.alphabet.ui.components.TopBar
 import com.cojocari.alphabet.ui.components.stitchedBorder
+import com.cojocari.alphabet.ui.components.stitchedRing
 import com.cojocari.alphabet.ui.components.bouncyClick
 import kotlin.math.roundToInt
 import kotlin.random.Random
@@ -92,8 +95,9 @@ fun StickerSceneScreen(onBack: () -> Unit) {
                         modifier = Modifier
                             .size(60.dp)
                             .clip(CircleShape)
-                            .background(if (i == scene) Color.White else Color(0x22000000))
+                            .background(if (i == scene) FeltColors.Cream else FeltColors.LinenDark.copy(alpha = 0.55f))
                             .border(if (i == scene) 4.dp else 0.dp, FeltColors.Sky, CircleShape)
+                            .stitchedRing(if (i == scene) FeltColors.LinenDark else FeltColors.StitchCream)
                             .bouncyClick { scene = i; sfx.tap() },
                         contentAlignment = Alignment.Center,
                     ) { FeltPicture(icon, 42.dp, fallbackSize = 30.sp) }
@@ -122,7 +126,8 @@ fun StickerSceneScreen(onBack: () -> Unit) {
                     .padding(14.dp)
                     .size(70.dp)
                     .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.8f)),
+                    .background(FeltColors.Cream.copy(alpha = 0.92f))
+                    .stitchedRing(FeltColors.LinenDark),
                 contentAlignment = Alignment.Center,
             ) { Text("🗑️", fontSize = 34.sp) }
 
@@ -198,38 +203,63 @@ fun StickerSceneScreen(onBack: () -> Unit) {
     }
 }
 
+/** Solid felt scenery: flat felt colours, stitched dashed edges, no gradients. */
 private fun DrawScope.drawScene(scene: Int) {
     val w = size.width
     val h = size.height
+    val stitch = Stroke(width = 3.5f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f, 10f), 0f))
     when (scene) {
-        0 -> { // Meadow: sky, sun, clouds, hills.
-            drawRect(Brush.verticalGradient(listOf(Color(0xFF8FD3FF), Color(0xFFDDF3FF))))
-            drawCircle(Color(0xFFFFD60A), radius = h * 0.09f, center = Offset(w * 0.85f, h * 0.16f))
+        0 -> { // Meadow: felt sky, stitched sun and clouds, stitched hills.
+            drawRect(Color(0xFFA8D8EA))
+            drawCircle(FeltColors.Sunshine, radius = h * 0.09f, center = Offset(w * 0.85f, h * 0.16f))
+            drawCircle(FeltColors.StitchCream, radius = h * 0.09f - 8f, center = Offset(w * 0.85f, h * 0.16f), style = stitch)
             listOf(0.2f to 0.15f, 0.55f to 0.1f).forEach { (cx, cy) ->
-                drawCircle(Color.White, h * 0.05f, Offset(w * cx, h * cy))
-                drawCircle(Color.White, h * 0.065f, Offset(w * cx + h * 0.06f, h * cy - h * 0.02f))
-                drawCircle(Color.White, h * 0.05f, Offset(w * cx + h * 0.12f, h * cy))
+                drawCircle(FeltColors.Cream, h * 0.05f, Offset(w * cx, h * cy))
+                drawCircle(FeltColors.Cream, h * 0.065f, Offset(w * cx + h * 0.06f, h * cy - h * 0.02f))
+                drawCircle(FeltColors.Cream, h * 0.05f, Offset(w * cx + h * 0.12f, h * cy))
             }
             drawOval(Color(0xFF7BD389), Offset(-w * 0.2f, h * 0.55f), Size(w * 0.9f, h * 0.8f))
-            drawOval(Color(0xFF5CC072), Offset(w * 0.35f, h * 0.6f), Size(w * 1.0f, h * 0.8f))
+            drawOval(FeltColors.StitchCream, Offset(-w * 0.2f + 10f, h * 0.55f + 10f), Size(w * 0.9f - 20f, h * 0.8f - 20f), style = stitch)
+            drawOval(FeltColors.Mint, Offset(w * 0.35f, h * 0.6f), Size(w * 1.0f, h * 0.8f))
+            drawOval(FeltColors.StitchCream, Offset(w * 0.35f + 10f, h * 0.6f + 10f), Size(w * 1.0f - 20f, h * 0.8f - 20f), style = stitch)
         }
-        1 -> { // Sea: water, waves, sand.
-            drawRect(Brush.verticalGradient(listOf(Color(0xFF4FC3F7), Color(0xFF0D47A1))))
+        1 -> { // Sea: solid felt water, stitched waves, sandy bottom.
+            drawRect(FeltColors.Sky)
             repeat(5) { i ->
                 val y = h * (0.12f + i * 0.14f)
-                drawOval(Color.White.copy(alpha = 0.12f), Offset(w * (i % 2) * 0.3f, y), Size(w * 0.7f, h * 0.05f))
+                val wave = Path().apply {
+                    moveTo(w * (i % 2) * 0.2f, y)
+                    var x = w * (i % 2) * 0.2f
+                    while (x < w * 0.95f) {
+                        quadraticBezierTo(x + w * 0.05f, y - h * 0.025f, x + w * 0.1f, y)
+                        x += w * 0.1f
+                    }
+                }
+                drawPath(wave, FeltColors.StitchCream.copy(alpha = 0.75f), style = stitch)
             }
             drawOval(Color(0xFFF3D9A4), Offset(-w * 0.1f, h * 0.85f), Size(w * 1.2f, h * 0.4f))
+            drawOval(FeltColors.LinenDark, Offset(-w * 0.1f + 10f, h * 0.85f + 10f), Size(w * 1.2f - 20f, h * 0.4f - 20f), style = stitch)
         }
-        else -> { // Space: night sky, stars, a planet.
-            drawRect(Brush.verticalGradient(listOf(Color(0xFF0B1033), Color(0xFF2E1A5E))))
+        else -> { // Space: solid night felt, stitched stars, a ringed planet, crescent moon.
+            val night = Color(0xFF2B2340)
+            drawRect(night)
             val rnd = Random(7)
-            repeat(70) {
-                drawCircle(Color.White.copy(alpha = rnd.nextFloat() * 0.7f + 0.3f), rnd.nextFloat() * 3f + 1f, Offset(rnd.nextFloat() * w, rnd.nextFloat() * h))
+            repeat(46) {
+                val cx = rnd.nextFloat() * w
+                val cy = rnd.nextFloat() * h
+                val r = rnd.nextFloat() * 7f + 4f
+                val star = Path().apply {
+                    moveTo(cx, cy - r); lineTo(cx + r * 0.3f, cy - r * 0.3f); lineTo(cx + r, cy)
+                    lineTo(cx + r * 0.3f, cy + r * 0.3f); lineTo(cx, cy + r); lineTo(cx - r * 0.3f, cy + r * 0.3f)
+                    lineTo(cx - r, cy); lineTo(cx - r * 0.3f, cy - r * 0.3f); close()
+                }
+                drawPath(star, if (it % 3 == 0) FeltColors.Sunshine else FeltColors.StitchCream)
             }
-            drawCircle(Color(0xFFFFB86B), radius = h * 0.12f, center = Offset(w * 0.8f, h * 0.25f))
-            drawOval(Color(0xFFFFE0B2).copy(alpha = 0.7f), Offset(w * 0.8f - h * 0.2f, h * 0.23f), Size(h * 0.4f, h * 0.05f))
-            drawCircle(Color(0xFFB0BEC5), radius = h * 0.08f, center = Offset(w * 0.15f, h * 0.8f))
+            drawCircle(FeltColors.Rose, radius = h * 0.12f, center = Offset(w * 0.8f, h * 0.25f))
+            drawCircle(FeltColors.StitchCream, radius = h * 0.12f - 8f, center = Offset(w * 0.8f, h * 0.25f), style = stitch)
+            drawOval(FeltColors.Sunshine, Offset(w * 0.8f - h * 0.2f, h * 0.23f), Size(h * 0.4f, h * 0.05f), style = stitch)
+            drawCircle(FeltColors.Cream, radius = h * 0.08f, center = Offset(w * 0.15f, h * 0.8f))
+            drawCircle(night, radius = h * 0.07f, center = Offset(w * 0.15f + h * 0.045f, h * 0.8f - h * 0.03f))
         }
     }
 }

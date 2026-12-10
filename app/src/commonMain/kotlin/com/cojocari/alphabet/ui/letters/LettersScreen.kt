@@ -11,6 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -40,10 +41,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cojocari.alphabet.audio.LocalSpeaker
 import androidx.compose.ui.unit.TextUnit
+import com.cojocari.alphabet.ui.components.FeltColors
 import com.cojocari.alphabet.ui.components.FeltPicture
 import com.cojocari.alphabet.ui.components.RoundButton
 import com.cojocari.alphabet.ui.components.TopBar
 import com.cojocari.alphabet.ui.components.bouncyClick
+import com.cojocari.alphabet.ui.components.stitchedBorder
+import com.cojocari.alphabet.ui.components.stitchedRing
 
 /**
  * Letter flash cards. One huge card per letter; tap it to hear the letter and its word,
@@ -67,7 +71,7 @@ fun LettersScreen(onHome: () -> Unit, items: List<CardItem>) {
 
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
         TopBar(onBack = onHome) {
-            RoundButton("🔊", Color(0xFFFFB703), onClick = { speaker.say(letter.spoken) }, size = 64.dp)
+            RoundButton("🔊", FeltColors.Sunshine, onClick = { speaker.say(letter.spoken) }, size = 64.dp)
         }
 
         AnimatedContent(
@@ -102,8 +106,8 @@ fun LettersScreen(onHome: () -> Unit, items: List<CardItem>) {
                 .padding(horizontal = 24.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            RoundButton("⬅️", Color(0xFF8ECAE6), onClick = { go(-1) }, size = 84.dp)
-            RoundButton("➡️", Color(0xFF8ECAE6), onClick = { go(1) }, size = 84.dp)
+            RoundButton("⬅️", FeltColors.Sky, onClick = { go(-1) }, size = 84.dp)
+            RoundButton("➡️", FeltColors.Sky, onClick = { go(1) }, size = 84.dp)
         }
 
         LazyRow(
@@ -116,16 +120,18 @@ fun LettersScreen(onHome: () -> Unit, items: List<CardItem>) {
                 Box(
                     modifier = Modifier
                         .size(52.dp)
+                        .shadow(4.dp, CircleShape)
                         .clip(CircleShape)
-                        .background(if (i == index) l.color else Color.White)
-                        .bouncyClick { index = i },
+                        .background(if (i == index) l.color else FeltColors.Cream)
+                        .bouncyClick { index = i }
+                        .stitchedRing(color = if (i == index) FeltColors.StitchCream else l.color),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         l.chip,
                         fontSize = 26.sp,
                         fontWeight = FontWeight.Black,
-                        color = if (i == index) Color.White else l.color,
+                        color = if (i == index) FeltColors.Cream else l.color,
                     )
                 }
             }
@@ -135,37 +141,51 @@ fun LettersScreen(onHome: () -> Unit, items: List<CardItem>) {
 
 @Composable
 private fun LetterCard(letter: CardItem, onTap: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .shadow(12.dp, RoundedCornerShape(40.dp))
-            .clip(RoundedCornerShape(40.dp))
-            .background(Color.White)
-            .bouncyClick(onTap)
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.SpaceEvenly,
-    ) {
-        Text(
-            text = letter.big,
-            fontSize = 130.sp,
-            fontWeight = FontWeight.Black,
-            color = letter.color,
-            lineHeight = 130.sp,
-        )
-        // Felt picture where one exists (letter cards); counting rows keep
-        // their repeated emoji, which have no single felt icon.
-        FeltPicture(
-            letter.picture,
-            size = (letter.pictureSize.value * 1.15f).dp,
-            fallbackSize = letter.pictureSize,
-        )
-        Text(
-            text = letter.caption,
-            fontSize = 44.sp,
-            fontWeight = FontWeight.Bold,
-            color = letter.color,
-        )
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // Read here: inside the Column below, maxWidth/maxHeight aren't reachable
+        // (scope rules). The card's contents scale with the room there is, so a
+        // short landscape phone still shows letter, picture and caption, and a
+        // tablet gets a bigger card instead of the same phone-sized contents.
+        val scale = (minOf(maxWidth, maxHeight).value / 360f).coerceIn(0.45f, 1.35f)
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .shadow(12.dp, RoundedCornerShape(40.dp))
+                .clip(RoundedCornerShape(40.dp))
+                .background(FeltColors.Cream)
+                .bouncyClick(onTap)
+                .stitchedBorder(color = letter.color, corner = 40.dp, inset = 9.dp)
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceEvenly,
+        ) {
+            Text(
+                text = letter.big,
+                fontSize = (130f * scale).sp,
+                fontWeight = FontWeight.Black,
+                color = letter.color,
+                lineHeight = (130f * scale).sp,
+            )
+            // Felt picture where one exists (letter cards); counting rows keep
+            // their repeated emoji, which have no single felt icon.
+            FeltPicture(
+                letter.picture,
+                size = (letter.pictureSize.value * 1.15f * scale).dp,
+                fallbackSize = letter.pictureSize * scale,
+            )
+            // Caption on a linen felt label stitched in the letter's colour.
+            Text(
+                text = letter.caption,
+                fontSize = (44f * scale).sp,
+                fontWeight = FontWeight.Bold,
+                color = FeltColors.Ink,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(28.dp))
+                    .background(FeltColors.LinenDark)
+                    .stitchedBorder(color = letter.color, corner = 28.dp, inset = 5.dp)
+                    .padding(horizontal = 26.dp, vertical = 10.dp),
+            )
+        }
     }
 }
 

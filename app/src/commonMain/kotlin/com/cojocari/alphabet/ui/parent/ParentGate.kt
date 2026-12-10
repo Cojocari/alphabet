@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,13 +20,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cojocari.alphabet.i18n.LocalLanguage
+import com.cojocari.alphabet.ui.components.FeltColors
+import com.cojocari.alphabet.ui.components.FeltPicture
 import com.cojocari.alphabet.ui.components.bouncyClick
+import com.cojocari.alphabet.ui.components.stitchedBorder
 import com.cojocari.alphabet.ui.theme.Ink
 import kotlin.random.Random
 
@@ -54,15 +60,18 @@ fun ParentGate(onPass: () -> Unit, onCancel: () -> Unit) {
             modifier = Modifier
                 .padding(24.dp)
                 .widthIn(max = 520.dp)
-                .clip(RoundedCornerShape(28.dp))
-                .background(Color.White)
+                .shadow(10.dp, RoundedCornerShape(32.dp))
+                .clip(RoundedCornerShape(32.dp))
+                .background(FeltColors.Cream)
+                .stitchedBorder(FeltColors.LinenDark, corner = 32.dp, inset = 6.dp)
                 // Swallow taps on the card so they don't close the gate.
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
+                .verticalScroll(rememberScrollState())
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            Text("🔐", fontSize = 44.sp)
+            FeltPicture("🔑", 56.dp)
             Text(
                 t.gateQuestion(a, b),
                 fontSize = 24.sp,
@@ -75,8 +84,9 @@ fun ParentGate(onPass: () -> Unit, onCancel: () -> Unit) {
                     Box(
                         modifier = Modifier
                             .size(64.dp)
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(Color(0xFF219EBC))
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(FeltColors.Sky)
+                            .stitchedBorder(FeltColors.StitchCream, corner = 18.dp, inset = 4.dp)
                             .bouncyClick { if (n == a + b) onPass() else onCancel() },
                         contentAlignment = Alignment.Center,
                     ) {

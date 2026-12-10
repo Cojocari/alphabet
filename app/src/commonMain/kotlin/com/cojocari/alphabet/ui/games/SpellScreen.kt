@@ -3,7 +3,6 @@ package com.cojocari.alphabet.ui.games
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.keyframes
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -43,13 +42,15 @@ import com.cojocari.alphabet.data.FunColors
 import com.cojocari.alphabet.data.LocalProgress
 import com.cojocari.alphabet.i18n.LocalLanguage
 import com.cojocari.alphabet.ui.components.Celebration
+import com.cojocari.alphabet.ui.components.FeltColors
+import com.cojocari.alphabet.ui.components.FeltPicture
 import com.cojocari.alphabet.ui.components.DemoEnd
 import com.cojocari.alphabet.ui.components.DemoRounds
 import com.cojocari.alphabet.ui.components.LocalGameAccess
-import com.cojocari.alphabet.ui.components.RepeatQuestionButton
 import com.cojocari.alphabet.ui.components.StarCounter
 import com.cojocari.alphabet.ui.components.TopBar
 import com.cojocari.alphabet.ui.components.bouncyClick
+import com.cojocari.alphabet.ui.components.stitchedBorder
 import com.cojocari.alphabet.ui.components.waitUntilSaid
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -97,30 +98,48 @@ fun SpellScreen(onHome: () -> Unit) {
         speaker.say(t.spellAsk(word.text))
     }
 
-    Box(Modifier.fillMaxSize()) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // Read here: inside the Column below, maxHeight isn't reachable (scope rules).
+        // Short landscape phones get a smaller picture and slots so the letter
+        // tiles and the listen-again button stay on screen.
+        val short = maxHeight < 560.dp
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
             TopBar(onBack = onHome) { StarCounter(level) }
-            Text(word.emoji, fontSize = 130.sp, modifier = Modifier.weight(1f, fill = false).padding(8.dp))
+            Box(
+                Modifier.weight(1f, fill = false).padding(8.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                FeltPicture(word.emoji, size = if (short) 84.dp else 150.dp)
+            }
 
             key(word) {
                 BoxWithConstraints(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-                    val slot = min(110.dp, (maxWidth - 10.dp * letters.length) / letters.length)
+                    val slot = min(if (short) 68.dp else 110.dp, (maxWidth - 10.dp * letters.length) / letters.length)
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         letters.forEachIndexed { i, c ->
                             val filled = i < placed.size
+                            val slotColor = FunColors[i % FunColors.size]
                             Box(
                                 modifier = Modifier
                                     .size(slot)
+                                    .shadow(5.dp, RoundedCornerShape(18.dp))
                                     .clip(RoundedCornerShape(18.dp))
-                                    .background(if (filled) FunColors[i % FunColors.size] else Color.White)
-                                    .border(3.dp, FunColors[i % FunColors.size], RoundedCornerShape(18.dp)),
+                                    // Empty slot: cream felt stitched in its colour.
+                                    // Filled: solid felt with cream stitching.
+                                    .background(if (filled) slotColor else FeltColors.Cream)
+                                    .stitchedBorder(
+                                        color = if (filled) FeltColors.StitchCream else slotColor,
+                                        corner = 18.dp,
+                                        inset = 5.dp,
+                                    ),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Text(
                                     if (filled) "$c" else "",
                                     fontSize = (slot.value * 0.55f).sp,
                                     fontWeight = FontWeight.Black,
-                                    color = Color.White,
+                                    // Ink on the yellow slot, cream on the rest.
+                                    color = if (slotColor == Color(0xFFFFB703)) FeltColors.Ink else FeltColors.Cream,
                                 )
                             }
                         }
@@ -129,7 +148,13 @@ fun SpellScreen(onHome: () -> Unit) {
 
                 BoxWithConstraints(Modifier.fillMaxWidth().padding(16.dp).weight(1f), contentAlignment = Alignment.Center) {
                     val perRow = if (tiles.size > 6) (tiles.size + 1) / 2 else tiles.size
-                    val size = min(120.dp, (maxWidth - 12.dp * perRow) / perRow)
+                    val rows = (tiles.size + perRow - 1) / perRow
+                    // Fit the tiles to the height left as well as the width, so
+                    // landscape phones shrink them instead of pushing them off.
+                    val size = min(
+                        min(120.dp, (maxWidth - 12.dp * perRow) / perRow),
+                        (maxHeight - 12.dp * (rows - 1)) / rows,
+                    ).coerceAtLeast(48.dp)
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         tiles.chunked(perRow).forEach { row ->
                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -179,6 +204,12 @@ fun SpellScreen(onHome: () -> Unit) {
 private fun LetterButton(tile: Tile, size: Float, onTap: () -> Boolean) {
     val scope = rememberCoroutineScope()
     val shake = remember { Animatable(0f) }
+    // Each tile its own felt colour; the colour is by tile id, so it never
+    // hints at the right letter.
+    val tileColor = listOf(
+        FeltColors.Coral, FeltColors.Orange, FeltColors.Mint,
+        FeltColors.Sky, FeltColors.Grape, FeltColors.Rose,
+    )[tile.id % 6]
     Box(
         modifier = Modifier
             .size(size.dp)
@@ -186,7 +217,7 @@ private fun LetterButton(tile: Tile, size: Float, onTap: () -> Boolean) {
             .alpha(if (tile.used) 0.2f else 1f)
             .shadow(6.dp, RoundedCornerShape(20.dp))
             .clip(RoundedCornerShape(20.dp))
-            .background(Color(0xFF219EBC))
+            .background(tileColor)
             .bouncyClick {
                 if (!onTap()) scope.launch {
                     shake.animateTo(0f, keyframes {
@@ -194,9 +225,10 @@ private fun LetterButton(tile: Tile, size: Float, onTap: () -> Boolean) {
                         -24f at 60; 24f at 140; -16f at 220; 10f at 300
                     })
                 }
-            },
+            }
+            .stitchedBorder(corner = 20.dp, inset = 6.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text("${tile.char}", fontSize = (size * 0.5f).sp, fontWeight = FontWeight.Black, color = Color.White)
+        Text("${tile.char}", fontSize = (size * 0.5f).sp, fontWeight = FontWeight.Black, color = FeltColors.Cream)
     }
 }

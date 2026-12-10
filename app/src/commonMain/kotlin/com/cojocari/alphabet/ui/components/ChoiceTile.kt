@@ -8,6 +8,8 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -55,10 +57,19 @@ fun ChoiceTile(
     )
     val fade by animateFloatAsState(if (faded) 0.25f else 1f, label = "fade")
 
+    // Felt star that pops onto the corner as the right tile grows, riding the
+    // same spring as the tile itself, so no new timing is introduced.
+    val starPop = ((scale - 1f) / 0.15f).coerceIn(0f, 1f)
+
     Box(
         modifier = modifier
             .aspectRatio(1f, matchHeightConstraintsFirst = true)
-            .graphicsLayer { translationX = shakeX.value }
+            // Wrong tap: a gentle felt wobble (sideways plus a little tilt), same
+            // keyframes and 450 ms as before. Right answer: the springy grow below.
+            .graphicsLayer {
+                translationX = shakeX.value
+                rotationZ = shakeX.value * -0.12f
+            }
             .scale(scale)
             .alpha(fade)
             .then(if (plain) Modifier else Modifier.shadow(10.dp, RoundedCornerShape(32.dp)).clip(RoundedCornerShape(32.dp)))
@@ -78,6 +89,16 @@ fun ChoiceTile(
         if (plain && content != null) {
             // Free form, no square patch: the choice draws itself (colours/shapes games).
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
+            if (starPop > 0f) {
+                FeltStar(
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(2.dp)
+                        .size(38.dp)
+                        .alpha(starPop)
+                        .scale(0.6f + 0.4f * starPop),
+                )
+            }
             return@Box
         }
         // Real felt patch; the tile colour washes over it so each answer keeps its colour.
@@ -101,5 +122,15 @@ fun ChoiceTile(
             maxLines = 1,
             softWrap = false,
         )
+        if (starPop > 0f) {
+            FeltStar(
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(4.dp)
+                    .size(38.dp)
+                    .alpha(starPop)
+                    .scale(0.6f + 0.4f * starPop),
+            )
+        }
     }
 }

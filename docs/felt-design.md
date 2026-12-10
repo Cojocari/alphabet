@@ -484,3 +484,18 @@ grown Hupi via shared ChapterSection (same as adventure map), felt star +
 trophy at path end. No logic/strings/voice/timing changes.
 Next areas: games (animals/memory/balloons/spelling/letters/quiz/tracing),
 then free draw/sticker scene/grown-ups, animations, images.
+
+### One design everywhere — Areas 3+4+5 done (Muse, uncompiled, test at final)
+Area 3 games: Animals/Memory/Balloons/Spelling/Letters/Quiz/Tracing felt
+(solid felt, stitched cream cards, FeltPicture/FeltStar, balloon stitching,
+quiz shared ChoiceTile + bottom ListenAgainRow; tracing arrows/checking
+exact, only pad/frame colours). Area 4: FreeDraw felt frame/trays (saved
+image unchanged), sticker scene solid felt scenery (no gradients),
+parental gate/paywall/grown-ups cream stitched cards + felt pictures
+(gate logic/wording, price/restore/ScreenTime/code entry exact), demo end
+and rest felt. Area 5 animations: Celebration felt confetti (stars/heart/
+balloon/pompoms, 2200ms exact), felt hint glow + star badge (500ms pulse
+exact), ChoiceTile felt wobble tilt + star pop on existing spring.
+No logic/strings/voice/timing changes. Remaining: image fixes (halos,
+shape shadows/edges, tile notches), felt lock/undo/bin/save/brush icons,
+free-draw placed stamps still emoji in saved image.

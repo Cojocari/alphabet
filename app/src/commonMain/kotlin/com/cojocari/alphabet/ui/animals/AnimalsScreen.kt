@@ -10,7 +10,6 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -47,7 +46,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -69,10 +67,14 @@ import com.cojocari.alphabet.data.Habitat
 import com.cojocari.alphabet.i18n.LocalLanguage
 import com.cojocari.alphabet.ui.components.LocalGameAccess
 import com.cojocari.alphabet.ui.components.FeltAnimalPicture
+import com.cojocari.alphabet.ui.components.FeltColors
+import com.cojocari.alphabet.ui.components.FeltSpeechBubble
 import com.cojocari.alphabet.ui.components.FeltPicture
 import com.cojocari.alphabet.ui.components.RoundButton
 import com.cojocari.alphabet.ui.components.TopBar
 import com.cojocari.alphabet.ui.components.bouncyClick
+import com.cojocari.alphabet.ui.components.stitchedBorder
+import com.cojocari.alphabet.ui.components.stitchedRing
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.PI
@@ -156,8 +158,10 @@ private fun AnimalGrid(
         TopBar(onBack = onBack) {
             Row(
                 modifier = Modifier
+                    .shadow(6.dp, RoundedCornerShape(28.dp))
                     .clip(RoundedCornerShape(28.dp))
-                    .background(Brush.linearGradient(listOf(Color(0xFFFAB005), Color(0xFF82C91E))))
+                    .background(FeltColors.Mint)
+                    .stitchedBorder(corner = 28.dp, inset = 5.dp)
                     .padding(horizontal = 22.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -166,7 +170,7 @@ private fun AnimalGrid(
                     title,
                     fontSize = 26.sp,
                     fontWeight = FontWeight.Black,
-                    color = Color.White,
+                    color = FeltColors.Cream,
                     modifier = Modifier.padding(start = 10.dp),
                 )
             }
@@ -185,9 +189,9 @@ private fun AnimalGrid(
                         .aspectRatio(1f)
                         .shadow(8.dp, RoundedCornerShape(28.dp))
                         .clip(RoundedCornerShape(28.dp))
-                        .background(Color.White)
-                        .border(5.dp, a.color, RoundedCornerShape(28.dp))
-                        .bouncyClick { onOpen(i) },
+                        .background(FeltColors.Cream)
+                        .bouncyClick { onOpen(i) }
+                        .stitchedBorder(color = a.color, corner = 28.dp),
                 ) {
                     Column(
                         modifier = Modifier
@@ -208,7 +212,19 @@ private fun AnimalGrid(
                         )
                     }
                     if (isLocked) {
-                        Text("🔒", fontSize = 26.sp, modifier = Modifier.align(Alignment.TopEnd).padding(10.dp))
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(8.dp)
+                                .size(38.dp)
+                                .shadow(4.dp, CircleShape)
+                                .clip(CircleShape)
+                                .background(FeltColors.Sunshine)
+                                .stitchedRing(),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text("🔒", fontSize = 18.sp)
+                        }
                     }
                 }
             }
@@ -264,7 +280,7 @@ private fun AnimalDetail(
 
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
         TopBar(onBack = onClose) {
-            RoundButton("🔊", Color(0xFFFFB703), onClick = { speaker.say(t.animalSays(animal)) }, size = 64.dp)
+            RoundButton("🔊", FeltColors.Sunshine, onClick = { speaker.say(t.animalSays(animal)) }, size = 64.dp)
         }
 
         AnimatedContent(
@@ -296,31 +312,32 @@ private fun AnimalDetail(
                     .fillMaxSize()
                     .shadow(12.dp, RoundedCornerShape(40.dp))
                     .clip(RoundedCornerShape(40.dp))
-                    .background(Brush.verticalGradient(listOf(a.color.copy(alpha = 0.22f), Color.White)))
-                    .bouncyClick { scope.launch { sound() } },
+                    .background(FeltColors.Cream)
+                    .bouncyClick { scope.launch { sound() } }
+                    .stitchedBorder(color = a.color, corner = 40.dp, inset = 9.dp),
             ) {
-                val emojiSize = with(LocalDensity.current) { (minOf(maxWidth, maxHeight) * 0.42f).toSp() }
                 // Read here: inside the Column below, maxWidth/maxHeight aren't reachable (scope rules).
-                val pictureSize = minOf(maxWidth, maxHeight) * 0.46f
+                val short = maxHeight < 340.dp
+                val emojiSize = with(LocalDensity.current) { (minOf(maxWidth, maxHeight) * 0.42f).toSp() }
+                val pictureSize = minOf(maxWidth, maxHeight) * if (short) 0.38f else 0.46f
                 Column(
                     modifier = Modifier.fillMaxSize().padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.SpaceEvenly,
                 ) {
-                    // Speech bubble with the sound: "Moo!"
-                    Text(
-                        t.animalSound(a),
-                        fontSize = 40.sp,
-                        fontWeight = FontWeight.Black,
-                        color = a.color,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .graphicsLayer { scaleX = pop; scaleY = pop }
-                            .clip(RoundedCornerShape(30.dp))
-                            .background(Color.White)
-                            .border(4.dp, a.color, RoundedCornerShape(30.dp))
-                            .padding(horizontal = 26.dp, vertical = 8.dp),
-                    )
+                    // Felt speech bubble with the sound: "Moo!"
+                    FeltSpeechBubble(
+                        modifier = Modifier.graphicsLayer { scaleX = pop; scaleY = pop },
+                    ) {
+                        Text(
+                            t.animalSound(a),
+                            fontSize = if (short) 28.sp else 40.sp,
+                            fontWeight = FontWeight.Black,
+                            color = a.color,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(horizontal = 30.dp, vertical = 12.dp),
+                        )
+                    }
                     FeltAnimalPicture(
                         a.key,
                         a.emoji,
@@ -332,7 +349,19 @@ private fun AnimalDetail(
                             scaleY = pop
                         },
                     )
-                    Text(t.animalName(a), fontSize = 48.sp, fontWeight = FontWeight.Black, color = a.color)
+                    Text(
+                        t.animalName(a),
+                        fontSize = if (short) 32.sp else 48.sp,
+                        fontWeight = FontWeight.Black,
+                        color = FeltColors.Cream,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .shadow(5.dp, RoundedCornerShape(30.dp))
+                            .clip(RoundedCornerShape(30.dp))
+                            .background(a.color)
+                            .stitchedBorder(corner = 30.dp, inset = 5.dp)
+                            .padding(horizontal = 30.dp, vertical = 6.dp),
+                    )
                 }
             }
         }
@@ -343,8 +372,8 @@ private fun AnimalDetail(
                 .padding(horizontal = 24.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            RoundButton("⬅️", Color(0xFF8ECAE6), onClick = { go(-1) }, size = 80.dp)
-            RoundButton("➡️", Color(0xFF8ECAE6), onClick = { go(1) }, size = 80.dp)
+            RoundButton("⬅️", FeltColors.Sky, onClick = { go(-1) }, size = 80.dp)
+            RoundButton("➡️", FeltColors.Sky, onClick = { go(1) }, size = 80.dp)
         }
 
         // Shortcut to every animal.
@@ -359,14 +388,27 @@ private fun AnimalDetail(
                 Box(
                     modifier = Modifier
                         .size(62.dp)
+                        .shadow(4.dp, CircleShape)
                         .clip(CircleShape)
-                        .background(if (i == index) a.color else Color.White)
-                        .border(3.dp, a.color, CircleShape)
-                        .bouncyClick { onSelect(i) },
+                        .background(if (i == index) a.color else FeltColors.Cream)
+                        .bouncyClick { onSelect(i) }
+                        .stitchedRing(color = if (i == index) FeltColors.StitchCream else a.color),
                     contentAlignment = Alignment.Center,
                 ) {
                     FeltAnimalPicture(a.key, a.emoji, size = 44.dp, fallbackSize = 32.sp, modifier = Modifier.alpha(if (isLocked) 0.35f else 1f))
-                    if (isLocked) Text("🔒", fontSize = 14.sp, modifier = Modifier.align(Alignment.BottomEnd))
+                    if (isLocked) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .size(22.dp)
+                                .clip(CircleShape)
+                                .background(FeltColors.Sunshine)
+                                .stitchedRing(),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text("🔒", fontSize = 11.sp)
+                        }
+                    }
                 }
             }
         }

@@ -1,16 +1,11 @@
 package com.cojocari.alphabet.ui.quiz
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.keyframes
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -29,12 +24,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -44,12 +35,16 @@ import com.cojocari.alphabet.data.LocalProgress
 import com.cojocari.alphabet.data.Letter
 import com.cojocari.alphabet.i18n.LocalLanguage
 import com.cojocari.alphabet.ui.components.Celebration
+import com.cojocari.alphabet.ui.components.ChoiceTile
+import com.cojocari.alphabet.ui.components.FeltColors
+import com.cojocari.alphabet.ui.components.FeltPicture
+import com.cojocari.alphabet.ui.components.FeltStar
 import com.cojocari.alphabet.ui.components.DemoEnd
 import com.cojocari.alphabet.ui.components.DemoRounds
 import com.cojocari.alphabet.ui.components.LocalGameAccess
-import com.cojocari.alphabet.ui.components.RepeatQuestionButton
 import com.cojocari.alphabet.ui.components.TopBar
-import com.cojocari.alphabet.ui.components.bouncyClick
+import com.cojocari.alphabet.ui.components.stitchedBorder
+import com.cojocari.alphabet.ui.games.ListenAgainRow
 import com.cojocari.alphabet.ui.components.waitUntilSaid
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -131,30 +126,49 @@ fun QuizScreen(onHome: () -> Unit) {
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
             TopBar(onBack = onHome) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("⭐", fontSize = 36.sp)
+                    FeltStar(Modifier.size(42.dp))
                     Text(
                         "$stars",
                         fontSize = 36.sp,
                         fontWeight = FontWeight.Black,
-                        color = Color(0xFFF77F00),
+                        color = FeltColors.Orange,
                         modifier = Modifier.padding(start = 4.dp),
                     )
                 }
             }
 
-            // The question: a big speaker button, and after solving, the picture word.
-            Column(
-                modifier = Modifier.padding(vertical = 12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
+            // The question on a cream felt pill; after solving it shows the
+            // felt picture and its word. Listening again is the shared
+            // ListenAgainRow under the tiles, like the other minigames.
+            Box(
+                modifier = Modifier
+                    .padding(horizontal = 24.dp, vertical = 12.dp)
+                    .shadow(6.dp, RoundedCornerShape(36.dp))
+                    .clip(RoundedCornerShape(36.dp))
+                    .background(FeltColors.Cream)
+                    .stitchedBorder(color = FeltColors.LinenDark, corner = 36.dp, inset = 6.dp)
+                    .padding(horizontal = 34.dp, vertical = 14.dp),
+                contentAlignment = Alignment.Center,
             ) {
-                RepeatQuestionButton(onClick = { ask() }, size = 110.dp)
-                Text(
-                    text = if (solved) "${round.target.emoji} ${round.target.word}" else t.findLetterLabel,
-                    fontSize = 30.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF3D2C2E),
-                    modifier = Modifier.padding(top = 12.dp),
-                )
+                if (solved) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        FeltPicture(round.target.emoji, size = 52.dp)
+                        Text(
+                            text = round.target.word,
+                            fontSize = 34.sp,
+                            fontWeight = FontWeight.Black,
+                            color = FeltColors.Ink,
+                            modifier = Modifier.padding(start = 12.dp),
+                        )
+                    }
+                } else {
+                    Text(
+                        text = t.findLetterLabel,
+                        fontSize = 30.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = FeltColors.Ink,
+                    )
+                }
             }
 
             // Answer tiles: one column for 2 choices, a 2x2 grid for 3 or 4.
@@ -178,6 +192,7 @@ fun QuizScreen(onHome: () -> Unit) {
                                     letter = l,
                                     isWrong = l.char in wrong,
                                     isRight = solved && l == round.target,
+                                    isTarget = l == round.target,
                                     dimmed = solved && l != round.target,
                                     modifier = Modifier.weight(1f, fill = false),
                                     onPick = ::onPick,
@@ -187,6 +202,7 @@ fun QuizScreen(onHome: () -> Unit) {
                     }
                 }
             }
+            ListenAgainRow { ask() }
         }
         Celebration(trigger = celebrate)
         if (demoOver) DemoEnd(onBack = onHome)
@@ -198,42 +214,23 @@ private fun AnswerTile(
     letter: Letter,
     isWrong: Boolean,
     isRight: Boolean,
+    isTarget: Boolean,
     dimmed: Boolean,
     modifier: Modifier,
     onPick: (Letter, suspend () -> Unit) -> Unit,
 ) {
-    val shakeX = remember { Animatable(0f) }
-    val scale by animateFloatAsState(
-        targetValue = if (isRight) 1.15f else 1f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioHighBouncy),
-        label = "scale",
+    // The shared felt answer tile (patch, stitching, squish, wobble on a wrong
+    // tap, grow on the right one), the same as every pick game. ChoiceTile
+    // wobbles a non-answer itself, so the shake handed to onPick is a no-op;
+    // the wrong/right handling in onPick is unchanged.
+    ChoiceTile(
+        text = letter.char.toString(),
+        color = letter.color,
+        right = isRight,
+        faded = isWrong || dimmed,
+        isAnswer = isTarget,
+        modifier = modifier,
+        fontSize = 140.sp,
+        onPick = { onPick(letter) {} },
     )
-    val fade by animateFloatAsState(if (isWrong || dimmed) 0.25f else 1f, label = "fade")
-
-    Box(
-        modifier = modifier
-            .aspectRatio(1f, matchHeightConstraintsFirst = true)
-            .graphicsLayer { translationX = shakeX.value }
-            .scale(scale)
-            .alpha(fade)
-            .shadow(10.dp, RoundedCornerShape(32.dp))
-            .clip(RoundedCornerShape(32.dp))
-            .background(letter.color)
-            .bouncyClick {
-                onPick(letter) {
-                    shakeX.animateTo(0f, keyframes {
-                        durationMillis = 450
-                        -30f at 60; 30f at 140; -24f at 220; 18f at 300; -8f at 380
-                    })
-                }
-            },
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = letter.char.toString(),
-            fontSize = 110.sp,
-            fontWeight = FontWeight.Black,
-            color = Color.White,
-        )
-    }
 }

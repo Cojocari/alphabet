@@ -52,6 +52,8 @@ import com.cojocari.alphabet.audio.LocalSfx
 import com.cojocari.alphabet.audio.LocalSpeaker
 import com.cojocari.alphabet.data.Difficulty
 import com.cojocari.alphabet.i18n.LocalLanguage
+import com.cojocari.alphabet.ui.components.FeltColors
+import com.cojocari.alphabet.ui.components.stitchedBorder
 import kotlin.math.hypot
 
 /** One line drawn by the child. */
@@ -206,7 +208,7 @@ fun TracePad(
     // The stroke numbers (1, 2, 3…) and the tick on finished strokes, laid out once.
     val textMeasurer = rememberTextMeasurer()
     val labels = remember(textMeasurer, density) {
-        val style = TextStyle(color = Color.White, fontWeight = FontWeight.Bold, fontSize = with(density) { 17.dp.toSp() })
+        val style = TextStyle(color = FeltColors.Cream, fontWeight = FontWeight.Bold, fontSize = with(density) { 17.dp.toSp() })
         StrokeLabels { text -> textMeasurer.measure(text, style) }
     }
 
@@ -214,7 +216,10 @@ fun TracePad(
         modifier = modifier
             .shadow(10.dp, RoundedCornerShape(32.dp))
             .clip(RoundedCornerShape(32.dp))
-            .background(Color.White)
+            // Cream felt pad with a stitched frame on the linen. The glyph,
+            // stroke arrows, guide dot and checking are exactly as before.
+            .background(FeltColors.Cream)
+            .stitchedBorder(color = FeltColors.LinenDark, corner = 32.dp, inset = 8.dp)
             .onSizeChanged { canvasSize = it }
             .pointerInput(glyph, crayon, state.generation, level) {
                 awaitEachGesture {
@@ -269,7 +274,7 @@ fun TracePad(
                 val frac = (guideClock / GuideTravel).coerceIn(0f, 1f)
                 val eased = frac * frac * (3 - 2 * frac)
                 val pos = guide.at(eased * guide.length).first
-                drawCircle(Color.White, radius = 17.dp.toPx(), center = pos)
+                drawCircle(FeltColors.Cream, radius = 17.dp.toPx(), center = pos)
                 drawCircle(color, radius = 13.dp.toPx(), center = pos)
             }
         }
@@ -379,7 +384,7 @@ private fun DrawScope.drawGuides(
             k == current -> color
             else -> GuideInk.copy(alpha = 0.35f)
         }
-        drawCircle(Color.White, radius = r + 2.dp.toPx(), center = pos)
+        drawCircle(FeltColors.Cream, radius = r + 2.dp.toPx(), center = pos)
         drawCircle(fill, radius = r, center = pos)
         val label = labels[if (isDone) "✓" else "${k + 1}"]
         drawText(label, topLeft = pos - Offset(label.size.width / 2f, label.size.height / 2f))

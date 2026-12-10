@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,8 +29,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -42,12 +41,17 @@ import com.cojocari.alphabet.data.Letter
 import com.cojocari.alphabet.data.LocalProgress
 import com.cojocari.alphabet.i18n.LocalLanguage
 import com.cojocari.alphabet.ui.components.Celebration
+import com.cojocari.alphabet.ui.components.FeltColors
+import com.cojocari.alphabet.ui.components.FeltPicture
+import com.cojocari.alphabet.ui.components.FeltStar
 import com.cojocari.alphabet.ui.components.DemoEnd
 import com.cojocari.alphabet.ui.components.DemoRounds
 import com.cojocari.alphabet.ui.components.LocalGameAccess
 import com.cojocari.alphabet.ui.components.StarCounter
 import com.cojocari.alphabet.ui.components.TopBar
 import com.cojocari.alphabet.ui.components.bouncyClick
+import com.cojocari.alphabet.ui.components.stitchedBorder
+import com.cojocari.alphabet.ui.components.stitchedRing
 import com.cojocari.alphabet.ui.components.waitUntilSaid
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -168,29 +172,51 @@ private fun CardView(card: MemoryCard, width: Dp, onTap: () -> Unit) {
             }
             .shadow(6.dp, RoundedCornerShape(20.dp))
             .clip(RoundedCornerShape(20.dp))
-            .background(
-                if (rotation > 90f) Brush.linearGradient(listOf(Color.White, Color.White))
-                else Brush.linearGradient(listOf(Color(0xFF8338EC), Color(0xFF219EBC)))
-            )
-            .bouncyClick(onTap),
+            // Felt card: grape back with cream stitching, cream face stitched
+            // in the letter's colour once it flips over.
+            .background(if (rotation > 90f) FeltColors.Cream else FeltColors.Grape)
+            .bouncyClick(onTap)
+            .stitchedBorder(
+                color = if (rotation > 90f) card.letter.color else FeltColors.StitchCream,
+                corner = 20.dp,
+                inset = 6.dp,
+            ),
         contentAlignment = Alignment.Center,
     ) {
         if (rotation > 90f) {
             Box(Modifier.graphicsLayer { rotationY = 180f }, contentAlignment = Alignment.Center) {
                 if (card.picture) {
-                    Text(card.letter.emoji, fontSize = (width.value * 0.5f).sp)
+                    FeltPicture(card.letter.emoji, size = width * 0.68f)
                 } else {
-                    Text(
-                        card.letter.char.toString(),
-                        fontSize = (width.value * 0.55f).sp,
-                        fontWeight = FontWeight.Black,
-                        color = card.letter.color,
-                    )
+                    // The letter sits on a solid felt disc in its own colour,
+                    // like the answer tiles in the pick games.
+                    Box(
+                        modifier = Modifier
+                            .size(width * 0.72f)
+                            .clip(CircleShape)
+                            .background(card.letter.color)
+                            .stitchedRing(),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            card.letter.char.toString(),
+                            fontSize = (width.value * 0.44f).sp,
+                            fontWeight = FontWeight.Black,
+                            color = FeltColors.Cream,
+                        )
+                    }
                 }
             }
-            if (card.matched) Text("✨", fontSize = 22.sp, modifier = Modifier.align(Alignment.TopEnd).padding(6.dp))
+            if (card.matched) {
+                FeltStar(
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(4.dp)
+                        .size(30.dp),
+                )
+            }
         } else {
-            Text("⭐", fontSize = (width.value * 0.35f).sp)
+            FeltStar(Modifier.size(width * 0.52f))
         }
     }
 }

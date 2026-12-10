@@ -5,11 +5,8 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -20,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,6 +31,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -47,6 +47,8 @@ import com.cojocari.alphabet.ui.components.DemoRounds
 import com.cojocari.alphabet.ui.components.LocalGameAccess
 import com.cojocari.alphabet.ui.components.ChoiceTile
 import com.cojocari.alphabet.ui.components.FeltSpeechBubble
+import com.cojocari.alphabet.ui.components.FeltStar
+import com.cojocari.alphabet.ui.components.feltHintGlow
 import com.cojocari.alphabet.ui.components.RepeatQuestionButton
 import com.cojocari.alphabet.ui.components.StarCounter
 import com.cojocari.alphabet.ui.components.TopBar
@@ -171,7 +173,7 @@ fun ListenAgainRow(onClick: () -> Unit) {
 /**
  * The question screen shared by the minigames and the story's questions: the prompt (on the
  * felt speech bubble, or none for Colours/Shapes) and the big tiles, centred. [hint] makes
- * the right tile glow with a pointing finger (story).
+ * the right tile glow with a stitched felt ring and a bobbing felt star (story).
  */
 @Composable
 fun PickLayout(
@@ -249,7 +251,7 @@ private fun Tiles(
                     Box(
                         Modifier
                             .weight(1f, fill = false)
-                            .then(if (glowing) Modifier.border(6.dp, Color(0xFFFFB703).copy(alpha = glow), RoundedCornerShape(36.dp)).padding(6.dp) else Modifier),
+                            .then(if (glowing) Modifier.feltHintGlow(glow).padding(6.dp) else Modifier),
                     ) {
                         ChoiceTile(
                             text = c.text,
@@ -262,7 +264,18 @@ private fun Tiles(
                             content = c.content,
                             onPick = { onPick(i) },
                         )
-                        if (glowing) Text("👆", fontSize = 54.sp, modifier = Modifier.align(Alignment.BottomEnd).offset(x = 14.dp, y = 20.dp))
+                        // Felt star badge bobbing at the corner instead of a phone-emoji
+                        // finger; it rides the same 500 ms glow pulse, so timing is unchanged.
+                        if (glowing) {
+                            FeltStar(
+                                Modifier
+                                    .align(Alignment.BottomEnd)
+                                    .offset(x = 14.dp, y = (20f - glow * 6f).dp)
+                                    .size(54.dp)
+                                    .alpha(0.75f + 0.25f * glow)
+                                    .scale(0.92f + 0.08f * glow),
+                            )
+                        }
                     }
                 }
                 if (missing > 0) Spacer(Modifier.weight(missing / 2f))

@@ -29,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -40,7 +41,11 @@ import com.cojocari.alphabet.billing.LocalBilling
 import com.cojocari.alphabet.data.LocalProgress
 import com.cojocari.alphabet.data.Stickers
 import com.cojocari.alphabet.i18n.LocalLanguage
+import com.cojocari.alphabet.ui.components.FeltColors
+import com.cojocari.alphabet.ui.components.FeltPicture
+import com.cojocari.alphabet.ui.components.LinenBackground
 import com.cojocari.alphabet.ui.components.TopBar
+import com.cojocari.alphabet.ui.components.stitchedBorder
 import com.cojocari.alphabet.ui.theme.Ink
 import com.cojocari.alphabet.story.belongsTo
 import com.cojocari.alphabet.story.name
@@ -62,9 +67,10 @@ fun ParentScreen(onBack: () -> Unit) {
     val story = com.cojocari.alphabet.story.LocalStory.current
     val s = language.story
 
+    LinenBackground(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
         TopBar(onBack = onBack) {
-            Text(t.parentTitle, fontSize = 26.sp, fontWeight = FontWeight.Black, color = Ink)
+            Text(t.parentTitle, fontSize = 26.sp, fontWeight = FontWeight.Black, color = FeltColors.Ink)
         }
         Column(
             modifier = Modifier
@@ -78,14 +84,17 @@ fun ParentScreen(onBack: () -> Unit) {
                     if (progress.premium) {
                         Text(t.unlocked, fontSize = 18.sp, color = Ink)
                     } else {
-                        Text("🔓 ${t.unlockTitle}", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Ink)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FeltPicture("🔑", 34.dp)
+                            Text(t.unlockTitle, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Ink)
+                        }
                         Text(t.unlockBodyFor(com.cojocari.alphabet.ui.GameId.entries.size), fontSize = 16.sp, color = Ink)
                         Button(
                             onClick = {
                                 message = null
                                 if (!billing.buy()) message = t.buyProblemText(billing.problem)
                             },
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF43AA8B)),
+                            colors = ButtonDefaults.buttonColors(containerColor = FeltColors.Mint),
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text(t.unlockButton(billing.price), fontSize = 18.sp, modifier = Modifier.padding(6.dp))
@@ -100,7 +109,7 @@ fun ParentScreen(onBack: () -> Unit) {
                                     singleLine = true,
                                     modifier = Modifier.weight(1f),
                                 )
-                                Button(onClick = { if (!progress.redeemCode(code)) message = t.codeWrong }) { Text("OK") }
+                                Button(onClick = { if (!progress.redeemCode(code)) message = t.codeWrong }, colors = ButtonDefaults.buttonColors(containerColor = FeltColors.Mint)) { Text("OK") }
                             }
                         }
                         (message ?: billing.problem?.let(t::buyProblemText))?.let {
@@ -128,7 +137,7 @@ fun ParentScreen(onBack: () -> Unit) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             (2..6).forEach { age ->
                                 if (progress.childAge == age) {
-                                    Button(onClick = {}) { Text("$age") }
+                                    Button(onClick = {}, colors = ButtonDefaults.buttonColors(containerColor = FeltColors.Sky)) { Text("$age") }
                                 } else {
                                     OutlinedButton(onClick = { progress.updateChildAge(age) }) { Text("$age") }
                                 }
@@ -143,7 +152,7 @@ fun ParentScreen(onBack: () -> Unit) {
                         listOf(0, 15, 30, 45, 60).forEach { minutes ->
                             val label = if (minutes == 0) t.noLimit else "$minutes"
                             if (progress.dailyLimitMinutes == minutes) {
-                                Button(onClick = {}) { Text(label) }
+                                    Button(onClick = {}, colors = ButtonDefaults.buttonColors(containerColor = FeltColors.Sky)) { Text(label) }
                             } else {
                                 OutlinedButton(onClick = { progress.updateDailyLimit(minutes) }) { Text(label) }
                             }
@@ -185,14 +194,15 @@ fun ParentScreen(onBack: () -> Unit) {
                                         modifier = Modifier
                                             .size(38.dp)
                                             .clip(RoundedCornerShape(10.dp))
-                                            .background(if (has) l.color else Color(0xFFEEEEEE)),
+                                            .background(if (has) l.color else FeltColors.LinenDark.copy(alpha = 0.45f))
+                                            .stitchedBorder(if (has) FeltColors.StitchCream else FeltColors.LinenDark, corner = 10.dp, inset = 3.dp),
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         Text(
                                             "${l.char}",
                                             fontSize = 18.sp,
                                             fontWeight = FontWeight.Bold,
-                                            color = if (has) Color.White else Color(0xFFAAAAAA),
+                                            color = if (has) Color.White else FeltColors.Ink.copy(alpha = 0.45f),
                                         )
                                     }
                                 }
@@ -241,6 +251,7 @@ fun ParentScreen(onBack: () -> Unit) {
             }
         }
     }
+    }
 }
 
 @Composable
@@ -248,8 +259,10 @@ private fun Section(content: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .background(Color.White)
+            .shadow(6.dp, RoundedCornerShape(28.dp))
+            .clip(RoundedCornerShape(28.dp))
+            .background(FeltColors.Cream)
+            .stitchedBorder(FeltColors.LinenDark, corner = 28.dp, inset = 5.dp)
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
         content = content,

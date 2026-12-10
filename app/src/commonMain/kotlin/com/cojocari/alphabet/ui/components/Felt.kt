@@ -222,6 +222,76 @@ fun Modifier.stitchedRing(color: Color = FeltColors.StitchCream): Modifier = dra
     )
 }
 
+/**
+ * A felt pompom: a solid felt ball with a fluffy scalloped edge and a cream
+ * stitched ring, drawn in Compose so it can be any felt colour. Used as
+ * confetti in the celebration; no gradient, just flat felt.
+ */
+@Composable
+fun FeltPompom(color: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val centre = Offset(size.width / 2f, size.height / 2f)
+        val radius = size.minDimension / 2f
+        // Fluffy edge: small felt bumps all the way round the ball.
+        for (i in 0 until 10) {
+            val angle = i * 6.2832f / 10f
+            drawCircle(
+                color = color,
+                radius = radius * 0.34f,
+                center = Offset(
+                    centre.x + kotlin.math.cos(angle) * radius * 0.66f,
+                    centre.y + kotlin.math.sin(angle) * radius * 0.66f,
+                ),
+            )
+        }
+        drawCircle(color = color, radius = radius * 0.82f, center = centre)
+        // Cream stitching sewn round the pompom.
+        drawCircle(
+            color = FeltColors.StitchCream.copy(alpha = 0.9f),
+            radius = radius * 0.58f,
+            center = centre,
+            style = Stroke(
+                width = 3.5f,
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f), 0f),
+            ),
+        )
+        drawCircle(
+            color = FeltColors.StitchCream.copy(alpha = 0.55f),
+            radius = radius * 0.16f,
+            center = Offset(centre.x - radius * 0.28f, centre.y - radius * 0.3f),
+        )
+    }
+}
+
+/**
+ * The hint glow around the right tile, in felt: a soft solid sunshine halo
+ * with a dashed stitched ring over it, pulsing with [alpha] (the caller's
+ * existing animation drives it, so the timing is unchanged). No gradient.
+ */
+fun Modifier.feltHintGlow(alpha: Float, corner: Dp = 36.dp): Modifier = drawWithContent {
+    val glow = alpha.coerceIn(0f, 1f)
+    val haloInset = 3.dp.toPx()
+    drawRoundRect(
+        color = Color(0xFFFFB703).copy(alpha = 0.28f * glow),
+        topLeft = Offset(haloInset, haloInset),
+        size = Size(size.width - haloInset * 2f, size.height - haloInset * 2f),
+        cornerRadius = CornerRadius((corner.toPx() - haloInset).coerceAtLeast(4f)),
+        style = Stroke(width = 10.dp.toPx()),
+    )
+    drawContent()
+    val stitchInset = 3.dp.toPx()
+    drawRoundRect(
+        color = Color(0xFFFFB703).copy(alpha = glow),
+        topLeft = Offset(stitchInset, stitchInset),
+        size = Size(size.width - stitchInset * 2f, size.height - stitchInset * 2f),
+        cornerRadius = CornerRadius((corner.toPx() - stitchInset).coerceAtLeast(4f)),
+        style = Stroke(
+            width = 3.5f,
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(16f, 10f), 0f),
+        ),
+    )
+}
+
 /** A solid felt pillow card with soft shadow and a stitched border. */
 @Composable
 fun FeltCard(
