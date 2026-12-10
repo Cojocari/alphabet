@@ -9,7 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -38,6 +38,8 @@ import com.cojocari.alphabet.ui.components.FeltStar
 import com.cojocari.alphabet.ui.components.stitchedBorder
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 
 /**
  * Shown over everything when today's play time (set by a parent) is used up.
@@ -53,7 +55,7 @@ fun RestOverlay(onMoreTime: () -> Unit) {
 
     LaunchedEffect(Unit) { speaker.say(t.restSay(progress.childName)) }
 
-    Box(
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
             .background(Brush.verticalGradient(listOf(Color(0xFF1B1F4B), Color(0xFF4B3F8F))))
@@ -61,24 +63,29 @@ fun RestOverlay(onMoreTime: () -> Unit) {
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
         contentAlignment = Alignment.Center,
     ) {
+        // Fit short screens (a phone held sideways is about 400 dp tall): Hupi shrinks with the height and
+        // the gaps tighten, so the grown-ups' "more time" button at the bottom always shows; scrolling is the
+        // last resort.
+        val short = maxHeight < 560.dp
+        val hupiSize = (maxHeight - 330.dp).coerceIn(96.dp, 220.dp)
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(20.dp),
-            modifier = Modifier.padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(if (short) 8.dp else 20.dp),
+            modifier = Modifier.verticalScroll(rememberScrollState()).padding(if (short) 12.dp else 24.dp),
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                FeltPicture("🌙", 56.dp)
+                FeltPicture("🌙", if (short) 40.dp else 56.dp)
                 FeltStar(Modifier.size(44.dp))
                 FeltStar(Modifier.size(32.dp))
             }
-            FeltHupi(Modifier.size(220.dp).scale(breathe))
-            Text(t.restTitle, fontSize = 40.sp, fontWeight = FontWeight.Black, color = Color.White, textAlign = TextAlign.Center)
+            FeltHupi(Modifier.size(hupiSize).scale(breathe))
+            Text(t.restTitle, fontSize = if (short) 30.sp else 40.sp, fontWeight = FontWeight.Black, color = Color.White, textAlign = TextAlign.Center)
             Text(
                 t.restMore,
                 fontSize = 16.sp,
                 color = Color.White.copy(alpha = 0.8f),
                 modifier = Modifier
-                    .padding(top = 30.dp)
+                    .padding(top = if (short) 6.dp else 30.dp)
                     .clip(RoundedCornerShape(20.dp))
                     .background(Color.White.copy(alpha = 0.15f))
                     .stitchedBorder(Color.White.copy(alpha = 0.7f), corner = 20.dp, inset = 4.dp)
