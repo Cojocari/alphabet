@@ -99,7 +99,9 @@ fun TopBar(onBack: () -> Unit, trailing: @Composable () -> Unit = {}) {
             RoundButton(emoji = "⬅️", color = FeltColors.Sunshine, onClick = onBack, size = button)
             RoundButton(emoji = "🏠", color = FeltColors.Sky, onClick = goHome, size = button)
         }
-        if (LocalShowDifficulty.current) DifficultyPicker()
+        // While a finished round waits for the voice, ➡️ (move on now) takes the picker's place.
+        if (PacingGate.waiting) SkipButton(size = button)
+        else if (LocalShowDifficulty.current) DifficultyPicker()
         trailing()
     }
 }

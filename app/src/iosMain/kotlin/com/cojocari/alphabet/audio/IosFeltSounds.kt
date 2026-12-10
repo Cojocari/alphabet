@@ -41,12 +41,12 @@ class IosFeltSounds(private val enabled: () -> Boolean) : FeltSounds {
         }
     }
 
-    override fun poof() = play("poof", 0.45f)
-    override fun pop() = play("pop")
-    override fun success() = play("success", 0.65f)
-    override fun tryAgain() = play("try-again", 0.5f)
-    override fun sparkle() = play("sparkle", 0.65f)
-    override fun stitchZip() = play("stitch-zip", 0.5f)
+    override fun poof() = play("poof", 0.3f)
+    override fun pop() = play("pop", 0.4f)
+    override fun success() = play("success", 0.45f)
+    override fun tryAgain() = play("try-again", 0.35f)
+    override fun sparkle() = play("sparkle", 0.45f)
+    override fun stitchZip() = play("stitch-zip", 0.35f)
 
     private var musicPlayer: AVAudioPlayer? = null
 
@@ -78,7 +78,7 @@ class IosFeltSounds(private val enabled: () -> Boolean) : FeltSounds {
     }
 
     private companion object {
-        const val MUSIC_VOLUME = 0.22f
+        const val MUSIC_VOLUME = 0.15f
     }
 }
 

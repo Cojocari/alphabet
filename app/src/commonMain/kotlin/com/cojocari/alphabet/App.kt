@@ -41,7 +41,6 @@ import com.cojocari.alphabet.ui.World
 import com.cojocari.alphabet.ui.WorldScreen
 import com.cojocari.alphabet.ui.components.LinenBackground
 import com.cojocari.alphabet.ui.components.LocalGoHome
-import com.cojocari.alphabet.ui.components.SkipButtonOverlay
 import com.cojocari.alphabet.ui.parent.ParentGate
 import com.cojocari.alphabet.ui.parent.ParentScreen
 import com.cojocari.alphabet.ui.storyPath
@@ -209,8 +208,6 @@ fun CleverOwlApp(
                     progress.newSticker?.let { sticker ->
                         NewStickerOverlay(sticker) { progress.newSticker = null }
                     }
-                    // Big ➡️ while a finished game waits for the voice: tap to move on now.
-                    SkipButtonOverlay()
                     if (progress.timeUp && route != "parent" && route != "unlock") {
                         com.cojocari.alphabet.ui.RestOverlay(onMoreTime = { gatePurpose = "time"; gate = true })
                     }

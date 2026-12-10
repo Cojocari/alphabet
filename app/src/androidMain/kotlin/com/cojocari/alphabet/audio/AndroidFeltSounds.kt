@@ -45,12 +45,12 @@ class AndroidFeltSounds(private val context: Context, private val enabled: () ->
         runCatching { pool.play(id, volume, volume, 1, 0, 1f) }
     }
 
-    override fun poof() = play("poof", 0.45f)
-    override fun pop() = play("pop")
-    override fun success() = play("success", 0.65f)
-    override fun tryAgain() = play("try-again", 0.5f)
-    override fun sparkle() = play("sparkle", 0.65f)
-    override fun stitchZip() = play("stitch-zip", 0.5f)
+    override fun poof() = play("poof", 0.3f)
+    override fun pop() = play("pop", 0.4f)
+    override fun success() = play("success", 0.45f)
+    override fun tryAgain() = play("try-again", 0.35f)
+    override fun sparkle() = play("sparkle", 0.45f)
+    override fun stitchZip() = play("stitch-zip", 0.35f)
 
     private var musicPlayer: MediaPlayer? = null
     private var musicPrepared = false
@@ -112,7 +112,7 @@ class AndroidFeltSounds(private val context: Context, private val enabled: () ->
     }
 
     private companion object {
-        const val MUSIC_VOLUME = 0.22f
+        const val MUSIC_VOLUME = 0.15f
     }
 }
 

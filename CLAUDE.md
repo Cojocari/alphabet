@@ -60,7 +60,7 @@ Kotlin, Jetpack Compose, Material 3, Google Play Billing 8. See `README.md` for 
   fallback). Animals whose emoji the device can't draw are hidden (donkey 🫏 needs Android 14).
 - Pacing: games move on (next round, demo end) with `speaker.waitUntilSaid(progress)` (`ui/components/Pacing.kt`),
   never a fixed delay: it waits for the voice to finish and for a new sticker's reward. The story's `ctx.next` waits
-  for the sticker too. During that wait a big ➡️ (`SkipButtonOverlay`, `PacingGate`) stops the voice and moves on
+  for the sticker too. During that wait a ➡️ in the top bar, in the difficulty picker's place (`SkipButton`, `PacingGate`; never over the game), stops the voice and moves on
   (games only, not the story).
 - Tracing: `ui/draw/DrawScreen.kt` + `ui/draw/StrokeOrder.kt` (numbered strokes with arrows and a
   moving guide dot; coordinates relative to each glyph's outline; diacritics placed on the

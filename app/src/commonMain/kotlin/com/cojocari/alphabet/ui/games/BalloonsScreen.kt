@@ -121,7 +121,7 @@ fun BalloonsScreen(onHome: () -> Unit, items: List<BalloonItem>) {
                         item = item,
                         x = Random.nextFloat() * 0.8f + 0.1f,
                         born = ms,
-                        speed = access.level.pick(0.08f, 0.12f, 0.17f),
+                        speed = access.level.pick(0.10f, 0.15f, 0.21f),
                         color = BalloonColors.random(),
                         phase = Random.nextFloat() * 6f,
                     )

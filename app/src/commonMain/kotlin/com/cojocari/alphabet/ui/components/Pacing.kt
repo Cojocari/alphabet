@@ -1,22 +1,15 @@
 package com.cojocari.alphabet.ui.components
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import com.cojocari.alphabet.audio.Speaker
 import com.cojocari.alphabet.data.Progress
 import kotlinx.coroutines.async
@@ -51,29 +44,19 @@ object PacingGate {
 }
 
 /**
- * The big ➡️ button shown while a game is waiting for the voice to finish.
- * Placed once, over every screen, in the app root.
+ * The ➡️ button shown while a game is waiting for the voice to finish. It lives in the
+ * [TopBar], in the difficulty picker's place (the picker isn't needed while a round ends),
+ * so it never covers the game: a floating corner button sat on answers and balloons.
  */
 @Composable
-fun SkipButtonOverlay() {
-    AnimatedVisibility(
-        visible = PacingGate.waiting,
-        enter = fadeIn(),
-        exit = fadeOut(),
-    ) {
-        Box(Modifier.fillMaxSize()) {
-            RoundButton(
-                emoji = "➡️",
-                color = FeltColors.Mint,
-                onClick = { PacingGate.requestSkip() },
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(20.dp)
-                    .semantics { contentDescription = "Skip" },
-                size = 84.dp,
-            )
-        }
-    }
+fun SkipButton(size: Dp) {
+    RoundButton(
+        emoji = "➡️",
+        color = FeltColors.Mint,
+        onClick = { PacingGate.requestSkip() },
+        modifier = Modifier.semantics { contentDescription = "Skip" },
+        size = size,
+    )
 }
 
 /**
