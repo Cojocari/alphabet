@@ -140,3 +140,19 @@ In `develop`: the WebP images and the wide home scene (above, same files as v3's
 - Total compose resources: 3.5 MB (the music loop is 1.3 MB of that; it could become a ~150 KB AAC/OGG later).
 
 **Next (Muse):** landscape home layout with `scene_home_wide`, felt icons replacing emoji, sound wiring.
+
+## Landscape, icons, sounds (2026-12-10, Muse, uncompiled — Adrian/Claude to build)
+- Home landscape: `FeltSceneBackground(wide)` uses `scene_home_wide` when wider than
+  tall; greeting bubble sits left with Hupi and friends beside it. Portrait unchanged.
+- Felt icons replace emoji on world tiles/headers (book/pencil/apple/palette/paw) and
+  game tiles where one clearly fits (incl. shapes/star); Letters/Numbers keep ABC/123
+  + mascot emoji, content emoji (animals, letters, prompts) untouched. `icon_music`
+  not used yet (no music world).
+- Felt sounds wired as files: new `audio/FeltSounds.kt` interface +
+  `rememberFeltSounds(enabled)` expect/actual (Android SoundPool from APK assets,
+  iOS AVAudioPlayer via `Res.getUri`), provided in `App.kt` with
+  `progress.soundEffects`. Poof on every `bouncyClick` squish, pop on world/game
+  tile taps, success/try-again in PickGame (replacing synth there), sparkle on the
+  new-sticker reward, stitch-zip on the story NextArrow. Effects quieter than voice,
+  never stop/delay it. **Music-box loop deliberately not wired** — ask Adrian before
+  background music by default (above). Other games still use synth Sfx for now.

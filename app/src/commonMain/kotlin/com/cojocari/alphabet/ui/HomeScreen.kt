@@ -57,12 +57,21 @@ import com.cojocari.alphabet.ui.components.FeltColors
 import com.cojocari.alphabet.ui.components.FeltFox
 import com.cojocari.alphabet.ui.components.FeltHedgehog
 import com.cojocari.alphabet.ui.components.FeltHupi
+import com.cojocari.alphabet.ui.components.FeltIcon
 import com.cojocari.alphabet.ui.components.FeltPatchImage
 import com.cojocari.alphabet.ui.components.FeltSceneBackground
 import com.cojocari.alphabet.ui.components.FeltSpeechBubble
 import com.cojocari.alphabet.resources.Res
 import com.cojocari.alphabet.resources.patch_orange
 import com.cojocari.alphabet.resources.patch_square
+import com.cojocari.alphabet.resources.icon_apple
+import com.cojocari.alphabet.resources.icon_book
+import com.cojocari.alphabet.resources.icon_palette
+import com.cojocari.alphabet.resources.icon_paw
+import com.cojocari.alphabet.resources.icon_pencil
+import com.cojocari.alphabet.resources.icon_shapes
+import com.cojocari.alphabet.resources.icon_star
+import org.jetbrains.compose.resources.DrawableResource
 import com.cojocari.alphabet.ui.components.TopBar
 import com.cojocari.alphabet.ui.components.stitchedBorder
 import com.cojocari.alphabet.ui.components.stitchedRing
@@ -80,6 +89,7 @@ fun HomeScreen(
 ) {
     val speaker = LocalSpeaker.current
     val sfx = LocalSfx.current
+    val feltSounds = com.cojocari.alphabet.audio.LocalFeltSounds.current
     val progress = LocalProgress.current
     val language = LocalLanguage.current
     val t = language.strings
@@ -89,9 +99,11 @@ fun HomeScreen(
     val giftWiggle by anim.animateFloat(-12f, 12f, infiniteRepeatable(tween(300), RepeatMode.Reverse), label = "gift")
     val owlBob by anim.animateFloat(-5f, 5f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "owl")
 
-    Box(Modifier.fillMaxSize()) {
-        // Felt landscape scene behind the whole home menu.
-        FeltSceneBackground()
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // Wide screens (landscape tablet / iPad) get the wide felt scene and a
+        // side-by-side greeting; portrait keeps the tall scene and layout.
+        val wide = maxWidth > maxHeight
+        FeltSceneBackground(wide = wide)
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -210,20 +222,40 @@ fun HomeScreen(
         }
 
         // Hupi's greeting in the felt speech bubble (same words the voice says).
-        FeltSpeechBubble(
-            Modifier
-                .padding(top = 8.dp)
-                .width(if (roomy) 520.dp else 320.dp)
-                .height(if (roomy) 92.dp else 72.dp),
-        ) {
-            Text(
-                t.greet(progress.childName),
-                fontSize = if (roomy) 26.sp else 20.sp,
-                fontWeight = FontWeight.Black,
-                color = FeltColors.Sky,
-                modifier = Modifier.padding(horizontal = 36.dp, vertical = 10.dp),
-                maxLines = 2,
-            )
+        // In landscape the friends stand beside the bubble instead of the
+        // scene being cropped around a centred column.
+        val greeting: @Composable () -> Unit = {
+            FeltSpeechBubble(
+                Modifier
+                    .padding(top = 8.dp)
+                    .width(if (roomy) 520.dp else 320.dp)
+                    .height(if (roomy) 92.dp else 72.dp),
+            ) {
+                Text(
+                    t.greet(progress.childName),
+                    fontSize = if (roomy) 26.sp else 20.sp,
+                    fontWeight = FontWeight.Black,
+                    color = FeltColors.Sky,
+                    modifier = Modifier.padding(horizontal = 36.dp, vertical = 10.dp),
+                    maxLines = 2,
+                )
+            }
+        }
+        if (wide) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                greeting()
+                Spacer(Modifier.width(24.dp))
+                FeltFox(Modifier.size(72.dp))
+                FeltHupi(Modifier.size(104.dp))
+                FeltBunny(Modifier.size(76.dp))
+                FeltHedgehog(Modifier.size(62.dp))
+            }
+        } else {
+            greeting()
         }
 
         StoryBanner(roomy) {
@@ -260,8 +292,8 @@ fun HomeScreen(
                     ) {
                         row.forEach { world ->
                             Box(Modifier.width(tileWidth)) {
-                                WorldTile(world.symbol, world.emoji, world.colors, world.label(t), tileHeight, delayIndex = world.ordinal) {
-                                    sfx.tap()
+                                WorldTile(world.symbol, world.emoji, worldIcon(world), world.colors, world.label(t), tileHeight, delayIndex = world.ordinal) {
+                                    feltSounds.pop()
                                     speaker.say(world.label(t))
                                     onWorld(world)
                                 }
@@ -283,6 +315,7 @@ fun HomeScreen(
 private fun WorldTile(
     symbol: String,
     emoji: String,
+    icon: DrawableResource?,
     colors: List<Color>,
     label: String,
     height: Dp,
@@ -345,14 +378,26 @@ private fun WorldTile(
                 style = TextStyle(shadow = Shadow(Color.Black.copy(alpha = 0.2f), Offset(2f, 3f), 4f)),
             )
         }
-        Text(
-            emoji,
-            fontSize = (height.value * 0.18f).coerceIn(30f, 60f).sp,
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .padding(12.dp)
-                .offset(y = bob.dp),
-        )
+        // Felt icon where one fits the world; the mascot emoji otherwise.
+        if (icon != null) {
+            FeltIcon(
+                icon,
+                Modifier
+                    .align(Alignment.TopStart)
+                    .padding(10.dp)
+                    .offset(y = bob.dp)
+                    .size((height.value * 0.24f).coerceIn(40f, 76f).dp),
+            )
+        } else {
+            Text(
+                emoji,
+                fontSize = (height.value * 0.18f).coerceIn(30f, 60f).sp,
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(12.dp)
+                    .offset(y = bob.dp),
+            )
+        }
     }
 }
 
@@ -361,6 +406,7 @@ private fun WorldTile(
 fun WorldScreen(world: World, onBack: () -> Unit, onGame: (GameId) -> Unit, onLocked: () -> Unit, onPath: () -> Unit = {}) {
     val speaker = LocalSpeaker.current
     val sfx = LocalSfx.current
+    val feltSounds = com.cojocari.alphabet.audio.LocalFeltSounds.current
     val progress = LocalProgress.current
     val t = LocalLanguage.current.strings
 
@@ -375,7 +421,9 @@ fun WorldScreen(world: World, onBack: () -> Unit, onGame: (GameId) -> Unit, onLo
                     .padding(horizontal = 22.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(world.emoji, fontSize = 30.sp)
+                val headerIcon = worldIcon(world)
+                if (headerIcon != null) FeltIcon(headerIcon, Modifier.size(38.dp))
+                else Text(world.emoji, fontSize = 30.sp)
                 Spacer(Modifier.width(10.dp))
                 Text(world.label(t), fontSize = 30.sp, fontWeight = FontWeight.Black, color = Color.White)
             }
@@ -408,7 +456,7 @@ fun WorldScreen(world: World, onBack: () -> Unit, onGame: (GameId) -> Unit, onLo
                             .clip(RoundedCornerShape(32.dp))
                             .border(5.dp, color, RoundedCornerShape(32.dp))
                             .bouncyClick {
-                                sfx.tap()
+                                feltSounds.pop()
                                 speaker.say(game.label(t))
                                 onGame(game)
                             },
@@ -423,7 +471,12 @@ fun WorldScreen(world: World, onBack: () -> Unit, onGame: (GameId) -> Unit, onLo
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center,
                         ) {
-                            Text(game.emoji, fontSize = (tileHeight.value * 0.32f).coerceIn(44f, 90f).sp)
+                            val gameIcon = gameIcon(game)
+                            if (gameIcon != null) {
+                                FeltIcon(gameIcon, Modifier.size((tileHeight.value * 0.36f).coerceIn(52f, 104f).dp))
+                            } else {
+                                Text(game.emoji, fontSize = (tileHeight.value * 0.32f).coerceIn(44f, 90f).sp)
+                            }
                             Text(
                                 game.label(t),
                                 fontSize = 26.sp,
@@ -557,4 +610,26 @@ private fun PathBanner(world: World, path: List<Int>, onClick: () -> Unit) {
         ) { Text("▶", fontSize = 28.sp, color = Color.White) }
     }
 }
+}
+
+/** Felt icon for a world tile/header, where one clearly fits; null keeps the emoji. */
+private fun worldIcon(world: World): DrawableResource? = when (world) {
+    World.Reading -> Res.drawable.icon_book
+    World.Writing -> Res.drawable.icon_pencil
+    World.Math -> Res.drawable.icon_apple
+    World.Art -> Res.drawable.icon_palette
+    World.Animals -> Res.drawable.icon_paw
+    World.Letters, World.Numbers -> null // ABC / 123 symbols already say it
+}
+
+/** Felt icon for a game tile, where one clearly fits; null keeps the emoji. */
+private fun gameIcon(game: GameId): DrawableResource? = when (game) {
+    GameId.ReadPicture, GameId.WhichWord, GameId.Spell -> Res.drawable.icon_book
+    GameId.TraceUpper, GameId.TraceLower, GameId.TraceNumbers -> Res.drawable.icon_pencil
+    GameId.Add, GameId.Subtract, GameId.Compare, GameId.HowMany, GameId.FirstLetter -> Res.drawable.icon_apple
+    GameId.Colors, GameId.FreeDraw -> Res.drawable.icon_palette
+    GameId.Shapes -> Res.drawable.icon_shapes
+    GameId.AnimalsFarm, GameId.AnimalsWild, GameId.AnimalsAll -> Res.drawable.icon_paw
+    GameId.Memory -> Res.drawable.icon_star
+    else -> null
 }

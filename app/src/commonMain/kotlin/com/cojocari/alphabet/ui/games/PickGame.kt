@@ -27,7 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.cojocari.alphabet.audio.LocalSfx
+import com.cojocari.alphabet.audio.LocalFeltSounds
 import com.cojocari.alphabet.audio.LocalSpeaker
 import com.cojocari.alphabet.data.LocalProgress
 import com.cojocari.alphabet.i18n.LocalLanguage
@@ -69,7 +69,7 @@ class PickRound(
 @Composable
 fun PickGame(onHome: () -> Unit, newRound: (level: Int) -> PickRound) {
     val speaker = LocalSpeaker.current
-    val sfx = LocalSfx.current
+    val feltSounds = LocalFeltSounds.current
     val progress = LocalProgress.current
     val language = LocalLanguage.current
     val t = language.strings
@@ -95,7 +95,7 @@ fun PickGame(onHome: () -> Unit, newRound: (level: Int) -> PickRound) {
             solved = true
             level++
             celebrate++
-            sfx.success()
+            feltSounds.success()
             progress.addStar()
             round.learned?.let { progress.markLearned(language, it) }
             speaker.say(round.right(t.praise.random()))
@@ -112,7 +112,7 @@ fun PickGame(onHome: () -> Unit, newRound: (level: Int) -> PickRound) {
             }
         } else {
             wrong += i
-            sfx.wrong()
+            feltSounds.tryAgain()
             speaker.say(round.wrong(i))
         }
     }

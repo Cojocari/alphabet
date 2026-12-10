@@ -37,6 +37,7 @@ import com.cojocari.alphabet.resources.hedgehog
 import com.cojocari.alphabet.resources.hupi
 import com.cojocari.alphabet.resources.linen
 import com.cojocari.alphabet.resources.scene_home
+import com.cojocari.alphabet.resources.scene_home_wide
 import com.cojocari.alphabet.resources.speech_bubble
 import com.cojocari.alphabet.resources.star
 import org.jetbrains.compose.resources.DrawableResource
@@ -87,17 +88,28 @@ fun LinenBackground(modifier: Modifier = Modifier, content: @Composable () -> Un
 
 /**
  * The felt landscape scene (hills, trees, sun) as a full-bleed home
- * background. The asset is portrait, so on wide screens it crops, anchored
- * to the top so the sky and hills stay and the meadow sits behind the tiles.
+ * background. Portrait screens use the tall scene, wide screens (landscape
+ * tablets, iPad) the wide one, so neither is badly cropped or stretched.
  */
 @Composable
-fun FeltSceneBackground(modifier: Modifier = Modifier) {
+fun FeltSceneBackground(modifier: Modifier = Modifier, wide: Boolean = false) {
     Image(
-        painter = painterResource(Res.drawable.scene_home),
+        painter = painterResource(if (wide) Res.drawable.scene_home_wide else Res.drawable.scene_home),
         contentDescription = null,
         modifier = modifier.fillMaxSize(),
         contentScale = ContentScale.Crop,
         alignment = Alignment.TopCenter,
+    )
+}
+
+/** A felt icon (book, pencil, paw…) replacing an emoji on tiles and headers. */
+@Composable
+fun FeltIcon(resource: DrawableResource, modifier: Modifier = Modifier) {
+    Image(
+        painter = painterResource(resource),
+        contentDescription = null,
+        modifier = modifier,
+        contentScale = ContentScale.Fit,
     )
 }
 

@@ -35,6 +35,8 @@ import androidx.compose.ui.unit.sp
 /** Makes anything squish a little when pressed, which small kids find satisfying. */
 @Composable
 fun Modifier.bouncyClick(onClick: () -> Unit): Modifier {
+    // Soft felt poof on every pillow squish (quiet, respects the sound setting).
+    val feltSounds = com.cojocari.alphabet.audio.LocalFeltSounds.current
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val scale by animateFloatAsState(
@@ -44,7 +46,7 @@ fun Modifier.bouncyClick(onClick: () -> Unit): Modifier {
     )
     return this
         .scale(scale)
-        .clickable(interactionSource = source, indication = null, onClick = onClick)
+        .clickable(interactionSource = source, indication = null) { feltSounds.poof(); onClick() }
 }
 
 /** A big round felt emoji button with a stitched ring – no reading required. */

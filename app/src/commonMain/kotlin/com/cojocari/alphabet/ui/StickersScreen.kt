@@ -120,7 +120,7 @@ fun StickersScreen(onBack: () -> Unit, onScene: () -> Unit) {
 @Composable
 fun NewStickerOverlay(sticker: String, onDone: () -> Unit) {
     val speaker = LocalSpeaker.current
-    val sfx = LocalSfx.current
+    val feltSounds = com.cojocari.alphabet.audio.LocalFeltSounds.current
     val t = LocalLanguage.current.strings
     val childName = LocalProgress.current.childName
     val grow = remember(sticker) { Animatable(0f) }
@@ -132,7 +132,7 @@ fun NewStickerOverlay(sticker: String, onDone: () -> Unit) {
         speaker.awaitQuiet(15_000)
         kotlinx.coroutines.delay(300)
         visible.value = true
-        sfx.fanfare()
+        feltSounds.sparkle()
         speaker.say(t.newStickerFor(childName))
         grow.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow))
         kotlinx.coroutines.delay(1500)

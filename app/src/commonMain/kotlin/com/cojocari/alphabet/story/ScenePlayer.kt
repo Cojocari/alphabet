@@ -301,7 +301,8 @@ internal fun Bubble(text: String, modifier: Modifier = Modifier) {
 /** Big pulsing arrow to go on. */
 @Composable
 internal fun NextArrow(onClick: () -> Unit) {
+    val feltSounds = com.cojocari.alphabet.audio.LocalFeltSounds.current
     val s by rememberInfiniteTransition(label = "next").animateFloat(1f, 1.15f, infiniteRepeatable(tween(500), RepeatMode.Reverse), label = "s")
-    RoundButton("▶️", Color(0xFF43AA8B), onClick = onClick, size = 80.dp, modifier = Modifier.scale(s))
+    RoundButton("▶️", Color(0xFF43AA8B), onClick = { feltSounds.stitchZip(); onClick() }, size = 80.dp, modifier = Modifier.scale(s))
 }
 

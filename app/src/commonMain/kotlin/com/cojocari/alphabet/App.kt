@@ -17,7 +17,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.cojocari.alphabet.audio.LocalFeltSounds
 import com.cojocari.alphabet.audio.LocalSfx
+import com.cojocari.alphabet.audio.rememberFeltSounds
 import com.cojocari.alphabet.audio.LocalSpeaker
 import com.cojocari.alphabet.audio.Sfx
 import com.cojocari.alphabet.audio.rememberAppSpeaker
@@ -104,6 +106,7 @@ fun CleverOwlApp(
             LocalLanguage provides language,
             LocalProgress provides progress,
             LocalSfx provides sfx,
+            LocalFeltSounds provides rememberFeltSounds { progress.soundEffects },
             LocalBilling provides billing,
             LocalGoHome provides goHome,
             com.cojocari.alphabet.story.LocalStory provides story,
