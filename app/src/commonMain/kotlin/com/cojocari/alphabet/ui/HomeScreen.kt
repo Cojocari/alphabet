@@ -356,8 +356,25 @@ fun HomeScreen(
                 Spacer(Modifier.width(16.dp))
                 tapHupi(84.dp)
             }
+        } else if (wide) {
+            // Landscape tablet / iPad: greeting beside Hupi and his friends, on one line. Stacked, they
+            // took so much height that the second row of worlds was pushed off the screen.
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                greeting(Modifier.weight(1f, fill = false).widthIn(max = 620.dp))
+                Spacer(Modifier.width(24.dp))
+                Row(verticalAlignment = Alignment.Bottom) {
+                    FeltFox(Modifier.size(if (roomy) 72.dp else 60.dp))
+                    tapHupi(if (roomy) 112.dp else 100.dp)
+                    FeltBunny(Modifier.size(if (roomy) 76.dp else 64.dp))
+                    FeltHedgehog(Modifier.size(if (roomy) 62.dp else 52.dp))
+                }
+            }
         } else {
-            // Portrait and tablet: greeting centred at the top, Hupi and
+            // Portrait: greeting centred at the top, Hupi and
             // friends standing beneath it, as in Adrian's chosen mockup.
             greeting(Modifier.fillMaxWidth())
             Row(
@@ -393,7 +410,9 @@ fun HomeScreen(
             val rows = World.entries.chunked(columns)
             val gap = 16.dp
             val tileWidth = (maxWidth - gap * (columns - 1)) / columns
-            val tileHeight = ((maxHeight - gap * (rows.size - 1)) / rows.size).coerceIn(140.dp, 360.dp)
+            // Tiles share the height that is left so every world shows without scrolling; scrolling is
+            // only a last resort below 104 dp a tile (WorldTile shrinks its icon and label to match).
+            val tileHeight = ((maxHeight - gap * (rows.size - 1)) / rows.size).coerceIn(104.dp, 360.dp)
             // Rows of world tiles; a shorter last row is centred.
             Column(
                 modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
@@ -476,11 +495,11 @@ private fun WorldTile(
                 Modifier
                     .offset(y = bob.dp)
                     .rotate(tilt)
-                    .size((height.value * 0.44f).coerceIn(64f, 140f).dp),
+                    .size((height.value * 0.44f).coerceIn(46f, 140f).dp),
             )
             com.cojocari.alphabet.ui.components.FitText(
                 label,
-                fontSize = (height.value * 0.13f).coerceIn(22f, 40f).sp,
+                fontSize = (height.value * 0.13f).coerceIn(18f, 40f).sp,
                 fontWeight = FontWeight.Black,
                 color = Color.White,
                 style = TextStyle(shadow = Shadow(Color.Black.copy(alpha = 0.2f), Offset(2f, 3f), 4f)),
