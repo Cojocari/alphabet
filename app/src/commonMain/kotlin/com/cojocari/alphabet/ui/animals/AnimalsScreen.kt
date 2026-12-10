@@ -300,6 +300,8 @@ private fun AnimalDetail(
                     .bouncyClick { scope.launch { sound() } },
             ) {
                 val emojiSize = with(LocalDensity.current) { (minOf(maxWidth, maxHeight) * 0.42f).toSp() }
+                // Read here: inside the Column below, maxWidth/maxHeight aren't reachable (scope rules).
+                val pictureSize = minOf(maxWidth, maxHeight) * 0.46f
                 Column(
                     modifier = Modifier.fillMaxSize().padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -322,7 +324,7 @@ private fun AnimalDetail(
                     FeltAnimalPicture(
                         a.key,
                         a.emoji,
-                        size = minOf(maxWidth, maxHeight) * 0.46f,
+                        size = pictureSize,
                         fallbackSize = emojiSize,
                         modifier = Modifier.graphicsLayer {
                             rotationZ = wiggle
