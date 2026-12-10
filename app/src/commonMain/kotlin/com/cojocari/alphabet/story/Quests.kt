@@ -345,7 +345,7 @@ fun CatchFace(item: Item, language: Language, size: Int) {
         Kind.Number -> Text(item.key, fontSize = (size * (if (item.key.length > 1) 0.42f else 0.55f)).sp, fontWeight = FontWeight.Black, color = numberColor(item.key.toInt()))
         // A grey ring so white shows on the white tile.
         // The same felt colour disc as the Colours game.
-        else -> Box(Modifier.size((size * 0.8f).dp)) { ColorChoiceForm(ArtColors[item.key.toInt()].color, ArtColors[item.key.toInt()].example) }
+        else -> Box(Modifier.size(size.dp)) { ColorChoiceForm(ArtColors[item.key.toInt()].color, ArtColors[item.key.toInt()].example) }
     }
 }
 

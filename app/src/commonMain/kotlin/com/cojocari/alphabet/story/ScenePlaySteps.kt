@@ -130,7 +130,9 @@ internal fun CatchStep(item: Item, ctx: SceneContext) {
 
     Column(Modifier.fillMaxSize()) {
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-            val tileSize = (minOf(maxWidth / 4, maxHeight / 3) * 0.8f).coerceAtMost(130.dp)
+            // Colours are big clear discs (like the Colours game); letters and numbers sit in felt bubbles.
+            val colours = item.kind == Kind.Color
+            val tileSize = (minOf(maxWidth / 4, maxHeight / 3) * (if (colours) 0.92f else 0.8f)).coerceAtMost(if (colours) 170.dp else 130.dp)
             tiles.forEachIndexed { i, tile ->
                 if (i in caught) return@forEachIndexed
                 val dx = sin(time * tile.speed + tile.phase) * 14f
@@ -142,11 +144,15 @@ internal fun CatchStep(item: Item, ctx: SceneContext) {
                             y = maxHeight * tile.y - tileSize / 2 + dy.dp,
                         )
                         .size(tileSize)
-                        .shadow(6.dp, CircleShape)
-                        .clip(CircleShape)
-                        // Cream felt bubble with a stitched edge, like the minigames' felt pieces.
-                        .background(com.cojocari.alphabet.ui.components.FeltColors.Cream)
-                        .stitchedBorder(com.cojocari.alphabet.ui.components.FeltColors.Ink.copy(alpha = 0.3f), corner = tileSize / 2, inset = 5.dp)
+                        .then(
+                            if (colours) Modifier
+                            else Modifier
+                                .shadow(6.dp, CircleShape)
+                                .clip(CircleShape)
+                                // Cream felt bubble with a stitched edge, like the minigames' felt pieces.
+                                .background(com.cojocari.alphabet.ui.components.FeltColors.Cream)
+                                .stitchedBorder(com.cojocari.alphabet.ui.components.FeltColors.Ink.copy(alpha = 0.3f), corner = tileSize / 2, inset = 5.dp),
+                        )
                         .bouncyClick {
                             if (done) return@bouncyClick
                             if (tile.target) {
