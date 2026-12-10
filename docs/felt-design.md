@@ -278,3 +278,13 @@ animals to felt animals, home/gear/gift/speaker/back buttons to felt versions, L
 - Same words and voice; Romanian line wraps inside the cloud patch.
   FeltSpeechBubble remains for game prompts. Opaque world tiles and
   solid adventure banner from the previous round unchanged.
+
+## Greeting colour/shape refinement (2026-12-10)
+Adrian liked greeting design 3 overall, not the colours/shape. Softened
+letter palette to muted felt tones (dusty coral E2725B, apricot EE9B5F,
+goldenrod D9A441 instead of washed-out sunshine, sage 7FB069, dusty blue
+6FA8C9, lavender 9B8BD4, rose D97B9F), tilt reduced to 1.5 degrees with
+cream halo copy behind each letter (felt cut-out feel). Question cloud
+redrawn as one smooth organic cloud path (cream fill, dashed stitched
+border following outline, soft offset shadow) instead of pill with bumps.
+Layout, words, voice and responsive sizes unchanged.

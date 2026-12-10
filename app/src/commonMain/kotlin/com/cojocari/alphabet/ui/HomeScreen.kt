@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.matchParentSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -41,6 +42,9 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -259,9 +263,13 @@ fun HomeScreen(
             val helloSize = (baseHello * (12f / hello.length.coerceAtLeast(12)))
                 .coerceAtLeast(if (shortScreen) 20f else 24f).sp
             val questionSize = when { shortScreen || phonePortrait -> 16.sp; roomy -> 22.sp; else -> 19.sp }
+            // Softer felt palette (Adrian: bright primaries felt harsh):
+            // dusty coral, apricot, goldenrod (readable on cream, unlike
+            // pale sunshine), sage, dusty blue, lavender, rose.
             val letterColors = listOf(
-                FeltColors.Coral, FeltColors.Orange, FeltColors.Sunshine,
-                FeltColors.Mint, FeltColors.Sky, FeltColors.Grape, FeltColors.Rose,
+                Color(0xFFE2725B), Color(0xFFEE9B5F), Color(0xFFD9A441),
+                Color(0xFF7FB069), Color(0xFF6FA8C9), Color(0xFF9B8BD4),
+                Color(0xFFD97B9F),
             )
             Column(
                 modifier = greetingModifier.padding(top = if (shortScreen) 4.dp else 8.dp),
@@ -278,63 +286,98 @@ fun HomeScreen(
                             Spacer(Modifier.width((helloSize.value * 0.34f).dp))
                         } else {
                             val i = letterIndex++
-                            Text(
-                                ch.toString(),
-                                fontSize = helloSize,
-                                lineHeight = helloSize * 1.1f,
-                                fontWeight = FontWeight.Black,
-                                color = letterColors[i % letterColors.size],
-                                style = TextStyle(
-                                    shadow = Shadow(
-                                        color = FeltColors.Ink.copy(alpha = 0.28f),
-                                        offset = Offset(0f, 3f),
-                                        blurRadius = 2f,
-                                    ),
-                                ),
+                            // Cream halo copy behind each letter, so it reads
+                            // as a felt cut-out stitched onto the scene.
+                            Box(
                                 modifier = Modifier
-                                    .offset(y = if (i % 2 == 0) (-1.5).dp else 1.5.dp)
-                                    .rotate(if (i % 2 == 0) -2f else 2f),
-                            )
+                                    .offset(y = if (i % 2 == 0) (-1).dp else 1.dp)
+                                    .rotate(if (i % 2 == 0) -1.5f else 1.5f),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    ch.toString(),
+                                    fontSize = helloSize,
+                                    lineHeight = helloSize * 1.1f,
+                                    fontWeight = FontWeight.Black,
+                                    color = FeltColors.Cream,
+                                    style = TextStyle(
+                                        shadow = Shadow(
+                                            color = FeltColors.Cream,
+                                            offset = Offset(0f, 0f),
+                                            blurRadius = 6f,
+                                        ),
+                                    ),
+                                )
+                                Text(
+                                    ch.toString(),
+                                    fontSize = helloSize,
+                                    lineHeight = helloSize * 1.1f,
+                                    fontWeight = FontWeight.Black,
+                                    color = letterColors[i % letterColors.size],
+                                    style = TextStyle(
+                                        shadow = Shadow(
+                                            color = FeltColors.Ink.copy(alpha = 0.18f),
+                                            offset = Offset(0f, 2f),
+                                            blurRadius = 2f,
+                                        ),
+                                    ),
+                                )
+                            }
                         }
                     }
                 }
                 if (question.isNotEmpty()) {
                     Spacer(Modifier.height(if (shortScreen) 6.dp else 10.dp))
-                    // Soft white cloud patch: cream bumps along the top of a
-                    // stitched cream pill, sized by the question text.
-                    Box(contentAlignment = Alignment.TopCenter) {
-                        Row(
-                            modifier = Modifier.offset(y = 2.dp),
-                            horizontalArrangement = Arrangement.spacedBy(18.dp),
-                        ) {
-                            Box(Modifier.size(30.dp).clip(CircleShape).background(FeltColors.Cream))
-                            Box(Modifier.size(40.dp).clip(CircleShape).background(FeltColors.Cream))
-                            Box(Modifier.size(30.dp).clip(CircleShape).background(FeltColors.Cream))
-                        }
-                        Box(
-                            modifier = Modifier
-                                .padding(top = 14.dp)
-                                .shadow(5.dp, RoundedCornerShape(percent = 50))
-                                .clip(RoundedCornerShape(percent = 50))
-                                .background(FeltColors.Cream.copy(alpha = 0.96f))
-                                .stitchedBorder(color = FeltColors.LinenDark, corner = 40.dp, inset = 5.dp)
-                                .padding(
-                                    horizontal = if (roomy && !shortScreen) 34.dp else if (phonePortrait) 20.dp else 26.dp,
-                                    vertical = if (shortScreen) 8.dp else 11.dp,
+                    // Soft organic cloud patch drawn as one smooth shape
+                    // (rounder bumps, not a pill), cream fill, dashed
+                    // stitched border following the outline, soft shadow
+                    // from a slightly offset grey copy underneath.
+                    Box(contentAlignment = Alignment.Center) {
+                        Canvas(Modifier.matchParentSize()) {
+                            val w = size.width
+                            val h = size.height
+                            fun cloudPath(inset: Float): Path {
+                                val l = inset
+                                val r = w - inset
+                                val t = inset
+                                val b = h - inset
+                                val midY = t + (b - t) * 0.52f
+                                return Path().apply {
+                                    moveTo(l + (r - l) * 0.16f, b)
+                                    cubicTo(l, b, l, midY, l + (r - l) * 0.07f, midY - (b - t) * 0.12f)
+                                    cubicTo(l + (r - l) * 0.10f, t + (b - t) * 0.10f, l + (r - l) * 0.26f, t, l + (r - l) * 0.38f, t + (b - t) * 0.10f)
+                                    cubicTo(l + (r - l) * 0.46f, t - (b - t) * 0.02f, l + (r - l) * 0.62f, t, l + (r - l) * 0.70f, t + (b - t) * 0.14f)
+                                    cubicTo(l + (r - l) * 0.84f, t + (b - t) * 0.06f, r, t + (b - t) * 0.28f, r - (r - l) * 0.03f, midY)
+                                    cubicTo(r, b - (b - t) * 0.10f, r - (r - l) * 0.10f, b, r - (r - l) * 0.22f, b)
+                                    cubicTo(l + (r - l) * 0.62f, b + (b - t) * 0.02f, l + (r - l) * 0.34f, b, l + (r - l) * 0.16f, b)
+                                    close()
+                                }
+                            }
+                            drawPath(cloudPath(7f), FeltColors.Ink.copy(alpha = 0.14f))
+                            drawPath(cloudPath(4f), FeltColors.Cream.copy(alpha = 0.97f))
+                            drawPath(
+                                cloudPath(11f),
+                                FeltColors.LinenDark,
+                                style = Stroke(
+                                    width = 2.5f,
+                                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(9f, 7f)),
                                 ),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                question,
-                                fontSize = questionSize,
-                                lineHeight = questionSize * 1.25f,
-                                letterSpacing = 0.3.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = FeltColors.Ink,
-                                textAlign = TextAlign.Center,
-                                maxLines = 2,
                             )
                         }
+                        Text(
+                            question,
+                            fontSize = questionSize,
+                            lineHeight = questionSize * 1.25f,
+                            letterSpacing = 0.3.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = FeltColors.Ink,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2,
+                            modifier = Modifier.padding(
+                                horizontal = if (roomy && !shortScreen) 40.dp else if (phonePortrait) 26.dp else 32.dp,
+                                vertical = if (shortScreen) 14.dp else 18.dp,
+                            ),
+                        )
                     }
                 }
             }
