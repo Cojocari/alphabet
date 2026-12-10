@@ -409,7 +409,7 @@ private fun ShapeChoiceForm(shape: Int, color: Color) {
                     3 -> {
                         for (i in 0 until 10) {
                             val rad = if (i % 2 == 0) 1f else 0.45f
-                            val a = -Math.PI / 2 + i * Math.PI / 5
+                            val a = -kotlin.math.PI / 2 + i * kotlin.math.PI / 5
                             val x = cx + (kotlin.math.cos(a) * rx * rad).toFloat()
                             val y = cy + (kotlin.math.sin(a) * ry * rad).toFloat()
                             if (i == 0) moveTo(x, y) else lineTo(x, y)
