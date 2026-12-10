@@ -237,7 +237,15 @@ private fun BalloonView(b: Balloon, onTap: () -> Unit) {
                     .clip(RoundedCornerShape(50))
                     .background(Color.White.copy(alpha = 0.35f))
             )
-            Text(b.item.text, fontSize = 56.sp, fontWeight = FontWeight.Black, color = Color.White)
+            Text(
+                b.item.text,
+                // Smaller than the balloon so letters/numbers sit comfortably inside it.
+                fontSize = if (b.item.text.length <= 1) 42.sp else 34.sp,
+                fontWeight = FontWeight.Black,
+                color = Color.White,
+                maxLines = 1,
+                softWrap = false,
+            )
         }
         Box(Modifier.width(2.dp).height(50.dp).background(Color(0xFF999999)))
     }

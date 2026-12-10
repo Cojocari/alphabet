@@ -80,6 +80,20 @@ fun ChoiceTile(
             tint = color.copy(alpha = 0.45f),
             modifier = Modifier.fillMaxSize(),
         )
-        Text(text, fontSize = fontSize, fontWeight = FontWeight.Black, color = Color.White)
+        // Shrink longer answers so letters/words always fit inside the patch.
+        val fittedSize = fontSize * when {
+            text.length <= 1 -> 0.8f
+            text.length == 2 -> 0.62f
+            text.length == 3 -> 0.5f
+            else -> 0.4f
+        }
+        Text(
+            text,
+            fontSize = fittedSize,
+            fontWeight = FontWeight.Black,
+            color = Color.White,
+            maxLines = 1,
+            softWrap = false,
+        )
     }
 }
