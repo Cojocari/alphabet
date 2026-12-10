@@ -213,3 +213,11 @@ animals to felt animals, home/gear/gift/speaker/back buttons to felt versions, L
 - Home greeting redesigned (Adrian: looked odd/style-less): bigger speech
   bubble, hello big in ink on line one, question smaller in sky beneath, felt
   star accents, centred. Same t.greet words/voice, presentation split only.
+
+## Build check and redone icons (2026-12-10, Claude)
+- a2869db needed one fix: `AnimalsScreen` read `maxWidth`/`maxHeight` inside a `Column` within
+  `BoxWithConstraints`, which Compose's scope rules don't allow; the picture size is now read next to `emojiSize`.
+- Redone icons approved by Adrian (Muse): `icon-cloud` (pale blue felt cloud, was invisible white on white),
+  `icon-toy` (sitting teddy with a red bow, the old one looked like the bear) and the new `icon-yoyo`
+  (`Res.drawable.icon_yoyo`). Not mapped yet: cloud, toy and yo-yo still show their emoji until Muse maps
+  them in `FeltIcons.kt`.
