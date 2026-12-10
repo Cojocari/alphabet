@@ -28,7 +28,10 @@ import com.cojocari.alphabet.data.Word
 import com.cojocari.alphabet.data.numberColor
 import com.cojocari.alphabet.data.objects
 import com.cojocari.alphabet.i18n.Language
+import com.cojocari.alphabet.ui.components.FeltPicture
 import com.cojocari.alphabet.ui.games.Choice
+import com.cojocari.alphabet.ui.games.ColorChoiceForm
+import com.cojocari.alphabet.ui.games.ShapeChoiceForm
 import com.cojocari.alphabet.ui.games.CountingField
 import com.cojocari.alphabet.ui.games.Sum
 import com.cojocari.alphabet.ui.theme.Ink
@@ -49,6 +52,8 @@ class Quest(
     val answer: Int,
     val right: (praise: String) -> String,
     val wrong: (picked: Int) -> String,
+    /** No prompt bubble: the choices float centred on the linen, like the Colours and Shapes games. */
+    val noBoard: Boolean = false,
     val prompt: @Composable (solved: Boolean) -> Unit,
 )
 
@@ -127,7 +132,7 @@ fun questFor(item: Item, language: Language, level: Difficulty, count: Int, rnd:
                 wrong = { if (firstLetter) t.pictureWrong(letters[it]) else t.tryAgain },
             ) { solved ->
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(l.emoji, fontSize = 120.sp)
+                    FeltPicture(l.emoji, size = 150.dp, fallbackSize = 120.sp)
                     Text(if (solved) l.word else " ", fontSize = 40.sp, fontWeight = FontWeight.Black, color = l.color)
                 }
             }
@@ -157,25 +162,30 @@ fun questFor(item: Item, language: Language, level: Difficulty, count: Int, rnd:
             val (colors, answer) = options(i, pool, count, rnd)
             Quest(
                 ask = t.findColor(t.colorNames[i]),
-                choices = colors.map { Choice("", ArtColors[it].color) },
+                choices = colors.map { Choice("", ArtColors[it].color, plain = true) { ColorChoiceForm(ArtColors[it].color, ArtColors[it].example) } },
                 names = colors.map { s.colorName(t.colorNames[it]) },
                 answer = answer,
                 right = { t.rightColor(it, t.colorNames[i]) },
                 wrong = { t.wrongColor(t.colorNames[colors[it]]) },
-            ) { solved -> Text(if (solved) ArtColors[i].example else "🎨", fontSize = 140.sp) }
+                noBoard = true,
+            ) { solved ->
+                if (solved) Box(Modifier.size(150.dp)) { ColorChoiceForm(ArtColors[i].color, ArtColors[i].example) }
+            }
         }
         Kind.Shape -> {
             val i = item.int()
             val (shapes, answer) = options(i, Shapes.indices.toList(), count, rnd)
-            val tileColors = FunColors.shuffled(rnd)
+            // One tint for every choice, as in the Shapes game: the child looks at the form, not the colour.
+            val tint = FunColors[rnd.nextInt(FunColors.size)]
             Quest(
                 ask = t.shapeFind[i],
-                choices = shapes.mapIndexed { k, sh -> Choice(Shapes[sh].glyph, tileColors[k % tileColors.size], 100.sp) },
+                choices = shapes.map { sh -> Choice(Shapes[sh].glyph, tint, 100.sp, plain = true) { ShapeChoiceForm(sh, tint) } },
                 names = shapes.map { s.shapeNames[it] },
                 answer = answer,
                 right = { "$it ${t.shapeIs[i]}" },
                 wrong = { "${t.shapeIs[shapes[it]]} ${t.tryAgainShort}" },
-            ) { solved -> Text(if (solved) Shapes[i].example else "👀", fontSize = 140.sp) }
+                noBoard = true,
+            ) { solved -> if (solved) FeltPicture(Shapes[i].example, size = 160.dp, fallbackSize = 140.sp) }
         }
         Kind.Word -> {
             val w = item.word(language) ?: language.words.first()
@@ -193,10 +203,10 @@ fun questFor(item: Item, language: Language, level: Difficulty, count: Int, rnd:
                 if (readIt) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(w.text, fontSize = 72.sp, fontWeight = FontWeight.Black, color = Ink)
-                        Text(if (solved) w.emoji else " ", fontSize = 80.sp)
+                        if (solved) FeltPicture(w.emoji, size = 100.dp, fallbackSize = 80.sp) else Text(" ", fontSize = 80.sp)
                     }
                 } else {
-                    Text(w.emoji, fontSize = 150.sp)
+                    FeltPicture(w.emoji, size = 180.dp, fallbackSize = 150.sp)
                 }
             }
         }
@@ -271,7 +281,7 @@ fun MeetCard(item: Item, language: Language) {
         Kind.Letter -> item.letter(language)?.let { l ->
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("${l.char} ${l.char.lowercaseChar()}", fontSize = 120.sp, fontWeight = FontWeight.Black, color = l.color, lineHeight = 124.sp)
-                Text(l.emoji, fontSize = 90.sp)
+                FeltPicture(l.emoji, size = 110.dp, fallbackSize = 90.sp)
                 Text(l.word, fontSize = 40.sp, fontWeight = FontWeight.Bold, color = l.color)
             }
         }
@@ -288,22 +298,23 @@ fun MeetCard(item: Item, language: Language) {
         Kind.Color -> {
             val c = ArtColors[item.int()]
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(Modifier.size(160.dp).clip(CircleShape).background(c.color).border(3.dp, Color(0xFFDDDDDD), CircleShape))
-                Text(c.example, fontSize = 80.sp)
+                // The same felt colour disc as the Colours game.
+                Box(Modifier.size(200.dp)) { ColorChoiceForm(c.color, c.example) }
                 Text(t.colorNames[item.int()].replaceFirstChar { it.uppercase() }, fontSize = 40.sp, fontWeight = FontWeight.Bold, color = Ink)
             }
         }
         Kind.Shape -> {
             val sh = Shapes[item.int()]
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(sh.glyph, fontSize = 150.sp, color = FunColors[item.int() % FunColors.size])
-                Text(sh.example, fontSize = 80.sp)
+                // The same felt toy shape as the Shapes game.
+                Box(Modifier.size(190.dp)) { ShapeChoiceForm(item.int(), FunColors[item.int() % FunColors.size]) }
+                FeltPicture(sh.example, size = 90.dp, fallbackSize = 76.sp)
                 Text(language.story.shapeShort[item.int()].replaceFirstChar { it.uppercase() }, fontSize = 40.sp, fontWeight = FontWeight.Bold, color = Ink)
             }
         }
         Kind.Word -> item.word(language)?.let { w ->
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(w.emoji, fontSize = 110.sp)
+                FeltPicture(w.emoji, size = 130.dp, fallbackSize = 110.sp)
                 Text(w.text.uppercase(), fontSize = 64.sp, fontWeight = FontWeight.Black, color = Color(0xFF219EBC))
                 Text(w.text, fontSize = 48.sp, fontWeight = FontWeight.Bold, color = Ink)
             }
@@ -333,10 +344,8 @@ fun CatchFace(item: Item, language: Language, size: Int) {
         }
         Kind.Number -> Text(item.key, fontSize = (size * (if (item.key.length > 1) 0.42f else 0.55f)).sp, fontWeight = FontWeight.Black, color = numberColor(item.key.toInt()))
         // A grey ring so white shows on the white tile.
-        else -> Box(
-            Modifier.size((size * 0.62f).dp).clip(CircleShape).background(ArtColors[item.key.toInt()].color)
-                .border(3.dp, Color(0xFFBBBBBB), CircleShape),
-        )
+        // The same felt colour disc as the Colours game.
+        else -> Box(Modifier.size((size * 0.8f).dp)) { ColorChoiceForm(ArtColors[item.key.toInt()].color, ArtColors[item.key.toInt()].example) }
     }
 }
 

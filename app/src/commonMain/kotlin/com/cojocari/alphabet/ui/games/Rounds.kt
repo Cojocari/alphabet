@@ -378,7 +378,7 @@ fun shapeRound(language: Language, d: Difficulty, rnd: Random = Random.Default):
         right = { "$it ${t.shapeIs[target]}" },
         wrong = { "${t.shapeIs[choices[it]]} ${t.tryAgainShort}" },
         noBoard = true,
-    ) { solved -> Text(if (solved) Shapes[target].example else " ", fontSize = 160.sp, fontWeight = FontWeight.Black, color = Ink) }
+    ) { solved -> if (solved) FeltPicture(Shapes[target].example, size = 170.dp, fallbackSize = 150.sp) else Text(" ", fontSize = 160.sp) }
 }
 
 // ---------------------------------------------------------------- Colour/shape choice forms
@@ -388,7 +388,7 @@ fun shapeRound(language: Language, d: Difficulty, rnd: Random = Random.Default):
  * with a felt animal or object of that colour in front, so the child chooses by colour.
  */
 @Composable
-private fun ColorChoiceForm(color: Color, example: String) {
+internal fun ColorChoiceForm(color: Color, example: String) {
     BoxWithConstraints(Modifier.fillMaxSize().padding(6.dp), contentAlignment = Alignment.Center) {
         // Colour dominates: the felt picture is small, in the middle.
         val pictureSize = (minOf(maxWidth, maxHeight) * 0.44f)
@@ -426,7 +426,7 @@ private fun ColorChoiceForm(color: Color, example: String) {
  * it stays the big tap target; choices stay centred with no board.
  */
 @Composable
-private fun ShapeChoiceForm(shape: Int, tint: Color) {
+internal fun ShapeChoiceForm(shape: Int, tint: Color) {
     val image = when (shape) {
         0 -> Res.drawable.shape_circle
         1 -> Res.drawable.shape_square

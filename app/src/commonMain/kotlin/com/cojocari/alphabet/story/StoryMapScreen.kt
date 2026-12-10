@@ -130,7 +130,8 @@ fun StoryMapScreen(
                     Modifier
                         .padding(horizontal = 16.dp)
                         .clip(RoundedCornerShape(20.dp))
-                        .background(Color.White)
+                        .background(com.cojocari.alphabet.ui.components.FeltColors.Cream)
+                        .stitchedBorder(Ink.copy(alpha = 0.3f), corner = 20.dp, inset = 5.dp)
                         .bouncyClick { onSetAge() }
                         .padding(horizontal = 18.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,

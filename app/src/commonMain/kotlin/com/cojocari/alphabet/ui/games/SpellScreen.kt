@@ -99,12 +99,7 @@ fun SpellScreen(onHome: () -> Unit) {
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-            TopBar(onBack = onHome) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    StarCounter(level)
-                    RepeatQuestionButton(onClick = { speaker.say(t.spellAsk(word.text)) }, size = 64.dp)
-                }
-            }
+            TopBar(onBack = onHome) { StarCounter(level) }
             Text(word.emoji, fontSize = 130.sp, modifier = Modifier.weight(1f, fill = false).padding(8.dp))
 
             key(word) {
@@ -172,6 +167,7 @@ fun SpellScreen(onHome: () -> Unit) {
                     }
                 }
             }
+            ListenAgainRow { speaker.say(t.spellAsk(word.text)) }
         }
         Celebration(trigger = celebrate)
         if (demoOver) DemoEnd(onBack = onHome)

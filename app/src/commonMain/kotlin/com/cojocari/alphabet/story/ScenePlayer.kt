@@ -76,6 +76,9 @@ import com.cojocari.alphabet.ui.components.LocalGameAccess
 import com.cojocari.alphabet.ui.components.LocalShowDifficulty
 import com.cojocari.alphabet.ui.components.RoundButton
 import com.cojocari.alphabet.ui.components.TopBar
+import com.cojocari.alphabet.ui.components.FeltColors
+import com.cojocari.alphabet.ui.components.LinenBackground
+import com.cojocari.alphabet.ui.components.stitchedBorder
 import com.cojocari.alphabet.ui.components.awaitSticker
 import com.cojocari.alphabet.ui.components.bouncyClick
 import com.cojocari.alphabet.ui.draw.TracePad
@@ -155,7 +158,8 @@ fun StoryScene(scene: Int, onExit: (finished: Boolean) -> Unit, startStep: Int =
 
             val chapter = if (scene == WarmupScene) chapterOf(story.done.coerceAtMost(TotalScenes - 1)) else chapterOf(scene)
             Box(Modifier.fillMaxSize()) {
-                PlaceBackground(chapter)
+                // Sewn onto the same cream linen as the minigames.
+                LinenBackground(Modifier.fillMaxSize()) {}
                 Column(Modifier.fillMaxSize()) {
                     TopBar(onBack = { onExit(false) }) { StepDots(index, steps.size) }
                     val step = steps.getOrNull(index)
@@ -257,7 +261,7 @@ private fun HupiRepeat(stage: Int, mood: Mood, scarf: Color, prompt: String?) {
                     .border(3.dp, Color(0xFFFFB703), CircleShape)
                     .bouncyClick { again() },
                 contentAlignment = Alignment.Center,
-            ) { Text("🔊", fontSize = (badge.value * 0.48f).sp) }
+            ) { com.cojocari.alphabet.ui.components.FeltPicture("🔊", badge * 0.62f) }
         }
     }
 }
@@ -281,20 +285,21 @@ private fun StepContent(step: Step, ctx: SceneContext, stage: Int) {
 
 // ---------------------------------------------------------------- steps
 
-/** A white speech bubble with the narration, so grown-ups can read along. */
+/** A cream felt speech bubble with stitched edges and the narration, so grown-ups can read along. */
 @Composable
 internal fun Bubble(text: String, modifier: Modifier = Modifier) {
     Text(
         text,
         fontSize = 22.sp,
-        color = Ink,
+        color = FeltColors.Ink,
         textAlign = TextAlign.Center,
         modifier = modifier
             .widthIn(max = 620.dp)
             .shadow(6.dp, RoundedCornerShape(28.dp))
             .clip(RoundedCornerShape(28.dp))
-            .background(Color.White)
-            .padding(horizontal = 24.dp, vertical = 16.dp),
+            .background(FeltColors.Cream)
+            .stitchedBorder(FeltColors.Ink.copy(alpha = 0.35f), corner = 28.dp, inset = 6.dp)
+            .padding(horizontal = 28.dp, vertical = 20.dp),
     )
 }
 
@@ -303,6 +308,6 @@ internal fun Bubble(text: String, modifier: Modifier = Modifier) {
 internal fun NextArrow(onClick: () -> Unit) {
     val feltSounds = com.cojocari.alphabet.audio.LocalFeltSounds.current
     val s by rememberInfiniteTransition(label = "next").animateFloat(1f, 1.15f, infiniteRepeatable(tween(500), RepeatMode.Reverse), label = "s")
-    RoundButton("▶️", Color(0xFF43AA8B), onClick = { feltSounds.stitchZip(); onClick() }, size = 80.dp, modifier = Modifier.scale(s))
+    RoundButton("➡️", Color(0xFF43AA8B), onClick = { feltSounds.stitchZip(); onClick() }, size = 80.dp, modifier = Modifier.scale(s))
 }
 

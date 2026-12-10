@@ -71,6 +71,7 @@ import com.cojocari.alphabet.data.LocalProgress
 import com.cojocari.alphabet.i18n.LocalLanguage
 import com.cojocari.alphabet.ui.components.Celebration
 import com.cojocari.alphabet.ui.components.ChoiceTile
+import com.cojocari.alphabet.ui.components.stitchedBorder
 import com.cojocari.alphabet.ui.components.GameAccess
 import com.cojocari.alphabet.ui.components.LocalGameAccess
 import com.cojocari.alphabet.ui.components.LocalShowDifficulty
@@ -142,7 +143,9 @@ internal fun CatchStep(item: Item, ctx: SceneContext) {
                         .size(tileSize)
                         .shadow(6.dp, CircleShape)
                         .clip(CircleShape)
-                        .background(Color.White)
+                        // Cream felt bubble with a stitched edge, like the minigames' felt pieces.
+                        .background(com.cojocari.alphabet.ui.components.FeltColors.Cream)
+                        .stitchedBorder(com.cojocari.alphabet.ui.components.FeltColors.Ink.copy(alpha = 0.3f), corner = tileSize / 2, inset = 5.dp)
                         .bouncyClick {
                             if (done) return@bouncyClick
                             if (tile.target) {
@@ -170,9 +173,6 @@ internal fun CatchStep(item: Item, ctx: SceneContext) {
                     contentAlignment = Alignment.Center,
                 ) { CatchFace(tile.item, language, tileSize.value.toInt()) }
             }
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            RoundButton("🔊", Color(0xFFFFB703), onClick = { speaker.say(ask) }, size = 60.dp)
         }
     }
 }
@@ -223,7 +223,6 @@ internal fun TraceStep(item: Item, ctx: SceneContext) {
         ) {
             RoundButton("🧽", Color(0xFFFFD6E0), onClick = { trace.clear() }, size = 60.dp)
             com.cojocari.alphabet.ui.draw.StarMeter(trace.progress)
-            RoundButton("🔊", Color(0xFFFFB703), onClick = { speaker.say(start) }, size = 60.dp)
         }
     }
 }
@@ -462,7 +461,7 @@ internal fun RewardStep(step: Step.Reward, ctx: SceneContext) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
     ) {
-        if (friend != null) Text(friend.emoji, fontSize = if (phase == 0) 120.sp else 64.sp)
+        if (friend != null) com.cojocari.alphabet.ui.components.FeltAnimalPicture(friend.key, friend.emoji, if (phase == 0) 150.dp else 80.dp, fallbackSize = if (phase == 0) 120.sp else 64.sp)
         val stage = step.stage
         if (stage != null) {
             Box(contentAlignment = Alignment.Center) {
@@ -475,7 +474,7 @@ internal fun RewardStep(step: Step.Reward, ctx: SceneContext) {
                 com.cojocari.alphabet.ui.components.ScaleToFit {
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 14.dp)) {
                         castOf(stage - 1).forEachIndexed { i, a ->
-                            Text(a.emoji, fontSize = 44.sp, modifier = Modifier.offset(y = (-14 * kotlin.math.abs(sin(bounce + i * 0.8f))).dp))
+                            com.cojocari.alphabet.ui.components.FeltAnimalPicture(a.key, a.emoji, 56.dp, modifier = Modifier.offset(y = (-14 * kotlin.math.abs(sin(bounce + i * 0.8f))).dp), fallbackSize = 44.sp)
                         }
                     }
                 }
@@ -504,7 +503,9 @@ internal fun RewardStep(step: Step.Reward, ctx: SceneContext) {
                 }
             }
         } else {
-            Text("⭐ ⭐ ⭐", fontSize = 56.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                repeat(3) { com.cojocari.alphabet.ui.components.FeltStar(Modifier.size(64.dp)) }
+            }
         }
         if (treasure == null || phase == 2) NextArrow { speaker.stop(); ctx.next() } else Box(Modifier.size(80.dp))
     }

@@ -71,6 +71,8 @@ import com.cojocari.alphabet.data.LocalProgress
 import com.cojocari.alphabet.i18n.LocalLanguage
 import com.cojocari.alphabet.ui.components.Celebration
 import com.cojocari.alphabet.ui.components.ChoiceTile
+import com.cojocari.alphabet.ui.components.stitchedBorder
+import com.cojocari.alphabet.ui.games.PickLayout
 import com.cojocari.alphabet.ui.components.GameAccess
 import com.cojocari.alphabet.ui.components.LocalGameAccess
 import com.cojocari.alphabet.ui.components.LocalShowDifficulty
@@ -112,10 +114,10 @@ internal fun NarrateStep(step: Step.Narrate, ctx: SceneContext) {
         verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
     ) {
         if (friend != null) {
-            Text(
-                friend.emoji,
-                fontSize = 130.sp,
+            com.cojocari.alphabet.ui.components.FeltAnimalPicture(
+                friend.key, friend.emoji, 160.dp,
                 modifier = Modifier.bouncyClick { scope.launch { ctx.player.play(friend.key) } },
+                fallbackSize = 130.sp,
             )
         } else if (step.mood == Mood.Surprised) {
             // The magpie's news (her mischief, the clues she leaves): she flaps by.
@@ -194,7 +196,8 @@ internal fun MeetStep(item: Item, ctx: SceneContext) {
             Modifier
                 .shadow(10.dp, RoundedCornerShape(36.dp))
                 .clip(RoundedCornerShape(36.dp))
-                .background(Color.White)
+                .background(com.cojocari.alphabet.ui.components.FeltColors.Cream)
+                .stitchedBorder(com.cojocari.alphabet.ui.components.FeltColors.Ink.copy(alpha = 0.35f), corner = 36.dp, inset = 8.dp)
                 .bouncyClick { speaker.say(item.meetLine(language)) }
                 .padding(28.dp),
             contentAlignment = Alignment.Center,
@@ -203,57 +206,20 @@ internal fun MeetStep(item: Item, ctx: SceneContext) {
     }
 }
 
-/** Question tiles plus the prompt, like the main games; [hint] makes the right tile glow. */
+/** Question tiles plus the prompt, laid out exactly like the minigames; [hint] makes the right tile glow. */
 @Composable
 private fun QuestView(quest: Quest, wrong: List<Int>, solved: Boolean, hint: Boolean, onPick: (Int) -> Unit) {
-    val glow by rememberInfiniteTransition(label = "hint").animateFloat(0.3f, 1f, infiniteRepeatable(tween(500), RepeatMode.Reverse), label = "g")
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val wide = maxWidth > maxHeight * 1.1f
-        val tiles = @Composable { columns: Int, modifier: Modifier ->
-            val rows = quest.choices.indices.chunked(columns)
-            Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)) {
-                rows.forEach { row ->
-                    Row(
-                        Modifier.fillMaxWidth().weight(1f),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        row.forEach { i ->
-                            val c = quest.choices[i]
-                            val glowing = hint && !solved && i == quest.answer
-                            Box(
-                                Modifier
-                                    .weight(1f, fill = false)
-                                    .then(if (glowing) Modifier.border(6.dp, Color(0xFFFFB703).copy(alpha = glow), RoundedCornerShape(36.dp)).padding(6.dp) else Modifier),
-                            ) {
-                                ChoiceTile(
-                                    text = c.text,
-                                    color = c.color,
-                                    right = solved && i == quest.answer,
-                                    faded = i in wrong || (solved && i != quest.answer),
-                                    isAnswer = i == quest.answer,
-                                    fontSize = c.fontSize,
-                                    onPick = { onPick(i) },
-                                )
-                                if (glowing) Text("👆", fontSize = 54.sp, modifier = Modifier.align(Alignment.BottomEnd).offset(x = 14.dp, y = 20.dp))
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        if (wide) {
-            Row(Modifier.fillMaxSize()) {
-                Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) { quest.prompt(solved) }
-                tiles(2, Modifier.weight(1f).fillMaxHeight())
-            }
-        } else {
-            Column(Modifier.fillMaxSize()) {
-                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { quest.prompt(solved) }
-                tiles(quest.choices.size.coerceAtMost(4), Modifier.fillMaxWidth().height(170.dp))
-            }
-        }
-    }
+    PickLayout(
+        choices = quest.choices,
+        answer = quest.answer,
+        noBoard = quest.noBoard,
+        wrong = wrong,
+        solved = solved,
+        prompt = quest.prompt,
+        onPick = onPick,
+        modifier = Modifier.fillMaxSize(),
+        hint = hint,
+    )
 }
 
 @Composable
@@ -329,9 +295,6 @@ internal fun AskStep(step: Step.Ask, ctx: SceneContext) {
 
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f)) { QuestView(quest, wrong, solved, hint, ::pick) }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            RoundButton("🔊", Color(0xFFFFB703), onClick = { speaker.say(quest.ask) }, size = 60.dp)
-        }
     }
 }
 
@@ -429,7 +392,7 @@ internal fun TeachStep(step: Step.Teach, ctx: SceneContext) {
             Text("💭", fontSize = 56.sp)
             val c = quest.choices[guess]
             Box(Modifier.size(180.dp)) {
-                ChoiceTile(text = c.text, color = c.color, right = false, faded = false, isAnswer = false, fontSize = c.fontSize, onPick = {})
+                ChoiceTile(text = c.text, color = c.color, right = false, faded = false, isAnswer = false, fontSize = c.fontSize, plain = c.plain, content = c.content, onPick = {})
             }
             Text("?", fontSize = 72.sp, fontWeight = FontWeight.Black, color = Color(0xFF8338EC))
         }
@@ -437,8 +400,6 @@ internal fun TeachStep(step: Step.Teach, ctx: SceneContext) {
             RoundButton("👍", Color(0xFF95D5B2), onClick = { judge(true) }, size = 110.dp)
             RoundButton("👎", Color(0xFFFFADAD), onClick = { judge(false) }, size = 110.dp)
         }
-        Text(" ", fontSize = 4.sp)
-        RoundButton("🔊", Color(0xFFFFB703), onClick = { speaker.say(s.teachAsk(quest.names[guess])) }, size = 56.dp)
     }
 }
 
