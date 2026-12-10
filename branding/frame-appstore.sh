@@ -85,10 +85,26 @@ for lang in en ro; do
       \$jpg = [System.IO.Path]::ChangeExtension(\$_.FullName, '.jpg');
       \$i = [System.Drawing.Image]::FromFile(\$_.FullName); \$i.Save(\$jpg, \$codec, \$p); \$i.Dispose();
       if ((Get-Item \$jpg).Length -gt 0) { Remove-Item \$_.FullName } }"
-  # The purchase screen for Apple's in-app purchase review, cut above the debug build's developer switch.
+  # App Store Connect (2026) opens on the 6.1"/6.3" iPhone slot, which takes only 1206×2622 (or 1179×2556);
+  # 6.9" is under Media Manager. Copies at 1206×2622 for that slot (the aspect ratio differs by 0.07%).
   powershell -NoProfile -Command "Add-Type -AssemblyName System.Drawing;
-    \$i = [System.Drawing.Image]::FromFile('$(cygpath -m "$PWD/$raw/$lang-phone-unlock.png")');
-    \$c = \$i.Clone([System.Drawing.Rectangle]::new(0, 0, \$i.Width, [int](\$i.Height * 0.81)), \$i.PixelFormat);
-    \$c.Save('$(cygpath -m "$PWD/$out/$lang/iap-review.png")'); \$c.Dispose(); \$i.Dispose()"
+    \$codec = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { \$_.MimeType -eq 'image/jpeg' };
+    \$p = New-Object System.Drawing.Imaging.EncoderParameters 1;
+    \$p.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter ([System.Drawing.Imaging.Encoder]::Quality, [long]92);
+    Get-ChildItem '$(cygpath -m "$PWD/$out/$lang")' -Filter 'iphone-?.jpg' | ForEach-Object {
+      \$src = [System.Drawing.Image]::FromFile(\$_.FullName); \$dst = New-Object System.Drawing.Bitmap 1206, 2622;
+      \$g = [System.Drawing.Graphics]::FromImage(\$dst);
+      \$g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic;
+      \$g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality;
+      \$g.DrawImage(\$src, 0, 0, 1206, 2622);
+      \$dst.Save((Join-Path \$_.DirectoryName (\$_.Name -replace '^iphone-', 'iphone63-')), \$codec, \$p);
+      \$g.Dispose(); \$dst.Dispose(); \$src.Dispose() }"
+  # The purchase screen for Apple's in-app purchase review. Apple wants a full device size (1320×2868), so the
+  # debug build's developer switch is painted over with the card's white instead of cut off.
+  powershell -NoProfile -Command "Add-Type -AssemblyName System.Drawing;
+    \$i = New-Object System.Drawing.Bitmap ([System.Drawing.Image]::FromFile('$(cygpath -m "$PWD/$raw/$lang-phone-unlock.png")'));
+    \$g = [System.Drawing.Graphics]::FromImage(\$i);
+    \$g.FillRectangle((New-Object System.Drawing.SolidBrush \$i.GetPixel(660, 2460)), 110, 2470, 1100, 190);
+    \$i.Save('$(cygpath -m "$PWD/$out/$lang/iap-review.png")'); \$g.Dispose(); \$i.Dispose()"
 done
 rm -rf "$profile"

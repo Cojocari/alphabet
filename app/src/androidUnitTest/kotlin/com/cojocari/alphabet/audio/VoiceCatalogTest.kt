@@ -55,7 +55,7 @@ class VoiceCatalogTest {
     /** Shown on screen, never spoken (or spoken with numbers the catalogue can't foresee). */
     private val notSpoken = setOf(
         "chapterLabel", "chapterTitle", "storyAt", "gateQuestion", "lettersLearned", "unlockButton",
-        "unlockBodyFor", "playedToday", "cap", "privacyPolicy", "privacyPolicyUrl", "appName", "unlockUnavailable", "familyNote",
+        "unlockBodyFor", "playedToday", "cap", "privacyPolicy", "privacyPolicyUrl", "appName", "unlockUnavailable", "purchasesBlocked", "familyNote",
         "haveCode", "codeWrong",
         // Names used inside other sentences, never said on their own.
         "letterName", "numberName", "colorName", "wordName", "mathName", "friendName", "animalName", "animalSound",

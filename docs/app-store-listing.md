@@ -48,14 +48,17 @@ subtitle, description, keywords, promotional text and screenshots.
 ## 4. The version page (iOS App → 4.8)
 
 **Screenshots** (`branding/screenshots/appstore/<lang>/`, made by `sh branding/frame-appstore.sh`):
-- **iPhone 6.9" Display**: `iphone-1…8.jpg` (1320 × 2868). Apple scales them down for smaller iPhones.
+- **iPhone**: the page opens on the 6.1"/6.3" slot ("iPhone with Dynamic Island, medium display"), which takes
+  `iphone63-1…8.jpg` (1206 × 2622). Or `iphone-1…8.jpg` (1320 × 2868) in Media Manager → iPhone 6.9". One is enough.
 - **iPad 13" Display**: `ipad-1…8.jpg` (2064 × 2752).
 
 **Promotional text** (≤170, can change any time without a review):
 - EN: `New: Hupi's Adventure, a 7-chapter story where your child teaches Hupi letters, numbers and colours. No ads, no subscriptions: one payment unlocks everything.`
 - RO: `Nou: Aventura lui Hupi, o poveste în 7 capitole în care copilul îl învață pe Hupi litere, cifre și culori. Fără reclame, fără abonamente, o singură plată.`
 
-**Description:** the full descriptions from `docs/store-listing.md` (English and Romanian), unchanged.
+**Description:** the full descriptions from `docs/store-listing.md` (English and Romanian) **without the emoji**:
+App Store Connect rejects some of them ("This field contains one or more invalid characters"; flags, the family
+and emoji with a variation selector such as ✏️). Letters with diacritics and „ ” quotes are fine.
 
 **Keywords** (≤100, commas, no spaces; words already in the name or subtitle count anyway, so they're left out):
 - EN: `alphabet,phonics,reading,tracing,counting,preschool,toddler,kindergarten,colors,shapes,animals`
@@ -85,6 +88,26 @@ Parental gate: the grown-ups' corner (gear button on the home screen), the purch
 In-app purchase: one non-consumable product, unlock_all ("Unlock everything"). It can be bought from the end of any demo or from the grown-ups' corner, and restored with the Restore button on the purchase screen.
 
 To see all content without buying: grown-ups' corner -> "Have a code?" -> <CODE>
+```
+
+**If App Review asks for more information** (it did for 4.8, "Guideline 2.1 - Information Needed"): record the screen
+on an iPhone with the TestFlight build (start by launching the app; a free game, the story, a demo ending in the
+purchase offer, the parental gate, Unlock with the sandbox sheet, a game that was locked, Restore), attach it under
+App Review Information → Attachment, and replace the notes with:
+```
+1. RECORDING: attached (iPhone, latest iOS, TestFlight build <BUILD>). It starts with launching the app and shows the home screen, a free game, the story mode, a demo ending in the purchase offer, the parental gate, the in-app purchase (sandbox), the unlocked content and Restore.
+
+2. PURPOSE AND AUDIENCE: Hupi the Owl is an educational game for children aged 2-6 and their parents, in English and Romanian. Children learn letters, numbers, first words, simple math, colours and shapes through 24 games and a 7-chapter story ("Hupi's Adventure") in which they teach Hupi the owl. Everything is spoken aloud, so children who can't read yet can play alone. Parents get a learning diary and a daily play-time limit. No ads, no accounts, no data collection.
+
+3. HOW TO USE: no login or setup is needed. Open the app and tap any world on the home screen (Letters, Numbers, Reading, Writing, Math, Colours & Shapes, Animals) or the story map. The grown-ups' corner (gear button on the home screen) is behind a parental gate: "For grown-ups: what is a + b?" with four answers. There you can set the child's age (which sets the level), the language, the voice and the play-time limit.
+Free: 7 games (Easy and Medium), the first chapter of the story and the first 5 lessons of each world path; the other games can be tried as demos. The in-app purchase unlock_all ("Unlock everything", non-consumable) unlocks everything. It is offered at the end of any demo and in the grown-ups' corner, always behind the parental gate, with a Restore button on the purchase screen.
+To see all content without buying: grown-ups' corner -> "Have a code?" -> <CODE>
+
+4. EXTERNAL SERVICES: only Apple StoreKit for the in-app purchase. The app has no server, no third-party SDKs, no analytics and no AI services. The voice is pre-recorded audio included in the app (with Apple's on-device speech as a fallback). It works fully offline.
+
+5. REGIONS: the app works the same in every country and region. The language (English or Romanian) follows the device and can be changed in the app.
+
+6. THIRD-PARTY MATERIAL: the animal sounds are recordings used under free licences (public domain / Creative Commons), credited in the app (grown-ups' corner -> Open-source licences). The app does not operate in a regulated industry.
 ```
 
 ## 5. The in-app purchase

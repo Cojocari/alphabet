@@ -83,7 +83,7 @@ fun ParentScreen(onBack: () -> Unit) {
                         Button(
                             onClick = {
                                 message = null
-                                if (!billing.buy()) message = t.unlockUnavailable
+                                if (!billing.buy()) message = t.buyProblemText(billing.problem)
                             },
                             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF43AA8B)),
                             modifier = Modifier.fillMaxWidth(),
@@ -103,7 +103,9 @@ fun ParentScreen(onBack: () -> Unit) {
                                 Button(onClick = { if (!progress.redeemCode(code)) message = t.codeWrong }) { Text("OK") }
                             }
                         }
-                        message?.let { Text(it, fontSize = 14.sp, color = Color(0xFFE63946)) }
+                        (message ?: billing.problem?.let(t::buyProblemText))?.let {
+                            Text(it, fontSize = 14.sp, color = Color(0xFFE63946))
+                        }
                     }
                     if (isDebugBuild) {
                         SettingRow(t.devUnlock) { Switch(progress.premium, onCheckedChange = { progress.updatePremium(it) }) }

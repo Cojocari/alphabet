@@ -40,6 +40,9 @@ for lang in "$@"; do
     ph='<phoneme alphabet="ipa" ph="t&#x283;e">'
     [ "$lang" = ro ] && text=$(printf '%s' "$text" | perl -CSD -pe \
       's{\b(litera(?: mic\x{103})?|literele|be,) ce\b}{$1 '"$ph"'ce</phoneme>}gi; s{^([Cc]e)(?=[.!]?$| de la )}{'"$ph"'$1</phoneme>}')
+    # Romanian: alone at the end of a question, Ioana drops the last "e" of "face" ("Cât faș?",
+    # "Cât faci?", even with an IPA phoneme or slower). Written "fa-ce" she says it whole.
+    [ "$lang" = ro ] && text=$(printf '%s' "$text" | perl -CSD -pe 's{\bface\?$}{fa-ce?}')
     # Sentences in slow.txt (instructions that came out too fast) are recorded 20% slower.
     grep -Fxq -- "$sentence" <(tr -d '\r' < tools/voice/slow.txt) && text="<prosody rate=\"-20%\">$text</prosody>"
     # The text goes through a UTF-8 file: Windows command-line arguments would turn ă, ș, ț into a, s, t.

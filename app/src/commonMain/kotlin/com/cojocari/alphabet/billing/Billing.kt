@@ -22,8 +22,25 @@ interface Billing {
     /** Checks the store for an earlier purchase on this account. */
     fun restore()
 
-    /** Opens the store's purchase sheet. Returns false if the product isn't loaded yet. */
+    /**
+     * Opens the store's purchase sheet. Returns false if it can't (the product isn't loaded yet, or
+     * purchases are blocked); [problem] may then say why.
+     */
     fun buy(): Boolean
+
+    /**
+     * Why the last Unlock tap couldn't open the purchase sheet, or null. On iOS a tap before the product
+     * has arrived waits for it, so the problem can appear a few seconds after the tap.
+     */
+    val problem: BuyProblem? get() = null
+}
+
+enum class BuyProblem {
+    /** The store didn't answer (offline, or the product isn't available yet). */
+    Unreachable,
+
+    /** Purchases are turned off on this device (iOS Screen Time). */
+    Blocked,
 }
 
 val LocalBilling = staticCompositionLocalOf<Billing> { error("No Billing provided") }

@@ -35,7 +35,9 @@ import androidx.compose.ui.unit.sp
 import com.cojocari.alphabet.platform.appVersionName
 import com.cojocari.alphabet.platform.isDebugBuild
 import com.cojocari.alphabet.audio.LocalSfx
+import com.cojocari.alphabet.billing.BuyProblem
 import com.cojocari.alphabet.billing.LocalBilling
+import com.cojocari.alphabet.i18n.Strings
 import com.cojocari.alphabet.data.LocalProgress
 import com.cojocari.alphabet.i18n.LocalLanguage
 import com.cojocari.alphabet.ui.components.Celebration
@@ -126,9 +128,11 @@ fun PaywallScreen(onBack: () -> Unit) {
                                 listOf(Color(0xFF43AA8B), Color(0xFF2A9D8F)),
                             ) {
                                 message = null
-                                if (!billing.buy()) message = t.unlockUnavailable
+                                if (!billing.buy()) message = t.buyProblemText(billing.problem)
                             }
-                            message?.let { Text(it, fontSize = 14.sp, color = Color(0xFFE63946)) }
+                            (message ?: billing.problem?.let(t::buyProblemText))?.let {
+                                Text(it, fontSize = 14.sp, color = Color(0xFFE63946))
+                            }
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
                                 TextButton(onClick = { billing.restore() }) { Text(t.restore) }
                             }
@@ -151,6 +155,10 @@ fun PaywallScreen(onBack: () -> Unit) {
         Celebration(trigger = celebrate)
     }
 }
+
+/** The message under the Unlock button when the purchase sheet couldn't open. */
+internal fun Strings.buyProblemText(problem: BuyProblem?): String =
+    if (problem == BuyProblem.Blocked) purchasesBlocked else unlockUnavailable
 
 @Composable
 private fun BigButton(text: String, colors: List<Color>, onClick: () -> Unit) {

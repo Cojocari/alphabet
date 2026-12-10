@@ -60,7 +60,8 @@ Kotlin, Jetpack Compose, Material 3, Google Play Billing 8. See `README.md` for 
   fallback). Animals whose emoji the device can't draw are hidden (donkey 🫏 needs Android 14).
 - Pacing: games move on (next round, demo end) with `speaker.waitUntilSaid(progress)` (`ui/components/Pacing.kt`),
   never a fixed delay: it waits for the voice to finish and for a new sticker's reward. The story's `ctx.next` waits
-  for the sticker too.
+  for the sticker too. During that wait a big ➡️ (`SkipButtonOverlay`, `PacingGate`) stops the voice and moves on
+  (games only, not the story).
 - Tracing: `ui/draw/DrawScreen.kt` + `ui/draw/StrokeOrder.kt` (numbered strokes with arrows and a
   moving guide dot; coordinates relative to each glyph's outline; diacritics placed on the
   mark's own outline).
@@ -109,6 +110,12 @@ work in it: with `enableAutoServiceReconnection` the billing client is often alr
 **v4.8 (versionCode 14), 2026-11-28** loads the product in that case and retries on the Unlock tap; a test purchase
 on the tablet worked (4.7, versionCode 13, was the internal test build with logs). v4.8 replaces 4.6 in production
 and is the first App Store version too (`docs/app-store-listing.md`).
+**App Store, 2026-12-02:** business setup done (Paid Apps Agreement, bank, W-8BEN-E with the 10% treaty rate, DSA,
+DAC7 all Active); 4.8 (build 14.1) + `unlock_all` submitted. Apple answered "2.1 Information Needed": a screen
+recording on a device and longer review notes (the text is in `docs/app-store-listing.md`). A Screen Time setting
+("In-app Purchases: Don't Allow") made the owner's test say "App Store isn't reachable"; since then `AppStoreBilling`
+asks Apple again with growing pauses, opens the sheet when the product arrives after a tap, and shows a Screen Time
+message (`BuyProblem.Blocked`). That fix is not in build 14.1; it ships with the next iOS build.
 
 ## 2026-11-22, iOS port (merged into `develop` in v4.2)
 - iOS port (Kotlin Multiplatform, see `docs/ios.md`). GitHub Actions builds it, takes simulator screenshots
@@ -133,7 +140,9 @@ and is the first App Store version too (`docs/app-store-listing.md`).
   letter "ce" phonetically, records sentences in `tools/voice/slow.txt` 20% slower, then runs `tools/voice/trim.sh`
   (cuts the voices' silent tails). The app pauses 120 ms between sentences, 450 ms after a question. Ioana (MAI) gives
   a different take each time: to fix one clip, delete it and run `generate.sh ro` again, or record a few takes and
-  let the owner choose. Azure speech-to-text (same key, `transcriptions:transcribe`, accepts MP3) helps find bad takes.
+  let the owner choose. Azure speech-to-text (same key, `transcriptions:transcribe`, accepts MP3) helps find bad takes,
+  but it is unreliable on one- or two-word clips: let the owner listen. Ioana drops a final "e" at the end of a
+  question ("Cât face?" came out "Cât faș?"): `generate.sh` writes it "fa-ce" (owner chose that take, 2026-12-10).
 - Phones: an iPhone 17 Pro is 402 dp wide. `isCompactWidth()` (< 480 dp) gives smaller top-bar buttons, `TopBar` is a
   `FlowRow` (wraps instead of overflowing), `ScaleToFit` shrinks wide content (sums, age pickers), the counting field
   sizes its things to the width. Check new screens on the emulator with `wm size 1206x2622` + `wm density 480`.

@@ -111,6 +111,8 @@ interface Strings {
     val unlockBody: String
     fun unlockButton(price: String?): String
     val unlockUnavailable: String
+    /** iOS: in-app purchases are turned off in Screen Time. */
+    val purchasesBlocked: String
     val restore: String
     /** Reviewer code (ReviewerCode.kt), in the grown-ups' corner. */
     val haveCode: String
@@ -311,6 +313,8 @@ object EnglishStrings : Strings {
     override fun unlockButton(price: String?) = if (price != null) "Unlock for $price" else "Unlock"
     override val unlockUnavailable: String
         get() = "${if (isIos) "The App Store" else "Google Play"} isn't reachable right now. Please try again later."
+    override val purchasesBlocked =
+        "Purchases are turned off on this device. To allow them: Settings → Screen Time → Content & Privacy Restrictions → iTunes & App Store Purchases → In-app Purchases."
     override val restore = "Restore purchase"
     override val haveCode = "Have a code?"
     override val codeWrong = "This code isn't valid."
@@ -535,6 +539,8 @@ object RomanianStrings : Strings {
     override fun unlockButton(price: String?) = if (price != null) "Deblochează pentru $price" else "Deblochează"
     override val unlockUnavailable: String
         get() = "${if (isIos) "App Store" else "Google Play"} nu este disponibil acum. Încearcă din nou mai târziu."
+    override val purchasesBlocked =
+        "Cumpărăturile sunt dezactivate pe acest dispozitiv. Pentru a le permite: Configurări → Timp de utilizare → Restricții de conținut și confidențialitate → Cumpărături iTunes și App Store → Cumpărături în aplicații."
     override val restore = "Restaurează achiziția"
     override val haveCode = "Ai un cod?"
     override val codeWrong = "Codul nu este valid."
