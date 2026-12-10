@@ -166,3 +166,34 @@ In `develop`: the WebP images and the wide home scene (above, same files as v3's
   Android MediaPlayer looping from APK assets, iOS AVAudioPlayer numberOfLoops=-1.
 - No voice ducking: stopping outside menus is the rule; greeting voice on home
   plays over quiet music. Ducking can be added later if Adrian finds it busy.
+
+## Build check, Adrian's tweaks, full icon pack and new app icon (2026-12-10, Claude)
+- Muse's 33319b5/441a5f5 needed one fix (c7d795c): `sounds/*.wav` in a KDoc opened a nested comment and
+  hid all of `FeltSounds.kt`. Android music box: starts only once the MediaPlayer is prepared, and pauses
+  while the app is in the background.
+- Adrian (406f748): balloons ~25% faster; the ➡️ skip button moved into the `TopBar` in the difficulty
+  picker's place (it covered answers in the bottom-right corner); felt sounds ~30% quieter (music 0.15).
+- **Icons for every game and letter picture** in `composeResources/drawable/` (not wired yet):
+  - 25 game/UI icons: `icon-abacus, add, animals-all, back, balloon, bee, block, compare, count, cow, find,
+    gear, gift, home, lion, memory, paint, rainbow, read-picture, speaker, spell, subtract, trace-big,
+    trace-small, which-word` → `Res.drawable.icon_abacus` etc.
+  - 56 letter-picture and animal icons: `icon-banana … icon-zebra`, including `icon-bunny-pic`,
+    `icon-lion-pic`, `icon-house-pic`, `icon-rainbow-pic`, `icon-cow-full` (names differ from the game icons).
+  - Known flaws to redo later (Muse): `icon-cloud` almost invisible, `icon-toy` looks like a bear.
+  - Compose resources now 5.9 MB (images 4.5 MB WebP, sounds 1.4 MB WAV).
+- **App icon** (felt Hupi with a book and ABC blocks, approved by Adrian). Source and scripts in
+  `branding/felt-icon/`: `logo-master-1024.png` is Muse's master; it has rounded white corners, which
+  the stores and launchers don't want (they round the corners themselves), so:
+  - `make-icons.ps1` fills the corners with felt and trims the pale rim → full-square
+    `iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/icon-1024.png` (Xcode makes the other sizes, so
+    Muse's 180/167/152/120 files aren't needed) and `branding/icon-512.png` (Google Play listing icon:
+    upload it in Play Console → Store listing).
+  - `make-adaptive.ps1` → Android adaptive icon: `res/drawable-xxxhdpi/ic_launcher_foreground.png` (the whole
+    logo at 64 of 108 dp, edges faded) on a solid felt green (`res/drawable/ic_launcher_background.xml`,
+    `#909C81`). Muse's full-bleed foreground would have lost Hupi's ears and the ABC blocks: launchers only
+    show the middle 72 dp, as a circle or rounded square.
+  - Still the old owl: `branding/product-icon*.png` (App Store in-app purchase image), the feature graphics
+    and the store screenshots. Redo them once the redesign is finished.
+
+**Next (Muse):** every mini-game tile to its icon, letter cards / First Letter to the felt pictures,
+animals to felt animals, home/gear/gift/speaker/back buttons to felt versions, Letters mascot to the felt bee.
