@@ -5,7 +5,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 
 /**
- * Original felt UI sounds (composeResources/files/sounds/*.wav, made by Muse to
+ * Original felt UI sounds (WAV files in composeResources/files/sounds, made by Muse to
  * recreate the felt video's soft music-box feeling; see docs/felt-design.md).
  * Adrian's call (2026-12-10): the music-box loop plays quietly on the home
  * screen and story map only, and stops in games and story scenes so it never
