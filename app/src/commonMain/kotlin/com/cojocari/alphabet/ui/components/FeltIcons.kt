@@ -25,6 +25,7 @@ import com.cojocari.alphabet.resources.icon_crown
 import com.cojocari.alphabet.resources.icon_cup
 import com.cojocari.alphabet.resources.icon_gem
 import com.cojocari.alphabet.resources.icon_octopus
+import com.cojocari.alphabet.resources.icon_panda
 import com.cojocari.alphabet.resources.icon_penguin
 import com.cojocari.alphabet.resources.icon_pizza
 import com.cojocari.alphabet.resources.icon_sunflower
@@ -201,6 +202,7 @@ fun feltIconForEmoji(emoji: String): DrawableResource? = when (emoji.trim()) {
     "☕", "☕️" -> Res.drawable.icon_cup
     "💎" -> Res.drawable.icon_gem
     "🐙" -> Res.drawable.icon_octopus
+    "🐼" -> Res.drawable.icon_panda
     "🐧" -> Res.drawable.icon_penguin
     "🍕" -> Res.drawable.icon_pizza
     "🌻" -> Res.drawable.icon_sunflower
