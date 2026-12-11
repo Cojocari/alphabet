@@ -152,6 +152,12 @@ message (`BuyProblem.Blocked`). That fix is not in build 14.1; it ships with the
   with atempo 0.75; counts to 14, 17, 18, 19, 20 recorded again with `cartesia.sh` at speed 0.6, because Miruna
   skipped "cincisprezece" in the long counts. Speech-to-text can't judge these counts (it garbles Ioana's too), so
   the owner listens: every take is in `Downloads\hupi-counting-takes` (`…-IN-APP.mp3` is the one in the app).
+  Later on 2026-12-11, approved by the owner after an A/B page: the sums ask first ("Cât fac trei plus doi?", one
+  clip per sum, 380 recorded with `cartesia.sh`; English unchanged); every Romanian clip 10% faster (atempo 1.1),
+  the greeting "Bună! / Ce vrei să învățăm azi?" 20%, except the counting lines ("Unu, doi…") and the 28 animal
+  lines; those were recorded again with Cartesia's speed tag on the sound only, so the voice drags it out:
+  `SAY='Vaca face <speed ratio="0.6"/> muuuuuuu!'` (spelling with extra letters alone did not make clips longer).
+  A speed-up of new clips is not automatic: record at 0.85, then `atempo=1.1` (see `tools/voice/README.md`).
 - Phones: an iPhone 17 Pro is 402 dp wide. `isCompactWidth()` (< 480 dp) gives smaller top-bar buttons, `TopBar` is a
   `FlowRow` (wraps instead of overflowing), `ScaleToFit` shrinks wide content (sums, age pickers), the counting field
   sizes its things to the width. Check new screens on the emulator with `wm size 1206x2622` + `wm density 480`.

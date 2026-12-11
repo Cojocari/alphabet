@@ -16,6 +16,11 @@ The Romanian clips come from Cartesia (Pro plan, commercial licence), made by Mu
 new or changed Romanian sentence use **`cartesia.sh`** instead (same voice and settings as the set; key in
 `~/cartesia-key.txt`, outside the repo; needs ffmpeg). Speeds: 0.85 normal, 0.7 slow lines, 0.6 counting.
 Miruna sometimes skips a number in the long counts ("cincisprezece"): record a few takes and listen.
+Since 2026-12-11 the whole set plays 10% faster than recorded (the greeting 20%), except the counting lines
+and the animal lines: after recording a normal line at 0.85, speed it up the same way,
+`ffmpeg -i <clip> -af atempo=1.1 -ac 1 -c:a libmp3lame -b:a 64k <out>`. The animal lines ("Vaca face muu!") are
+recorded with Cartesia's speed tag before the sound, so only the sound is drawn out:
+`SAY='Vaca face <speed ratio="0.6"/> muuuuuuu!' tools/voice/cartesia.sh 0.85 <hash>`.
 
 At runtime (`audio/RecordedSpeaker.kt`) a text is split into sentences (`voiceSentences`); if every
 sentence has a clip, the clips are played one after another. Otherwise the device voice says the

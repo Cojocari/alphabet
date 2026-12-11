@@ -512,8 +512,8 @@ object RomanianStrings : Strings {
     override fun whichWordAsk(word: String) = "Găsește cuvântul $word!"
     override fun whichWordRight(praise: String, word: String) = "$praise Aici scrie $word!"
 
-    override fun addAsk(a: Int, b: Int) = "${num(a)} plus ${num(b)}. Cât fac?"
-    override fun subAsk(a: Int, b: Int) = "${num(a)} minus ${num(b)}. Cât fac?"
+    override fun addAsk(a: Int, b: Int) = "Cât fac ${num(a)} plus ${num(b)}?"
+    override fun subAsk(a: Int, b: Int) = "Cât fac ${num(a)} minus ${num(b)}?"
     override fun addRight(praise: String, a: Int, b: Int) = "$praise ${num(a)} plus ${num(b)} egal ${num(a + b)}!"
     override fun subRight(praise: String, a: Int, b: Int) = "$praise ${num(a)} minus ${num(b)} egal ${num(a - b)}!"
     override val mathWrong = "Nu chiar. Mai numără o dată!"
