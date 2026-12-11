@@ -8,7 +8,12 @@ copies the same folder into the app bundle (`iosApp/project.yml`).
 | Language | Voice |
 |---|---|
 | English (`en`) | `en-US-AnaNeural` (a child's voice) |
-| Romanian (`ro`) | `ro-RO-Ioana:MAI-Voice-2.1` |
+| Romanian (`ro`) | Cartesia **Miruna** (childish, slower pace), since 2026-12-11; before that `ro-RO-Ioana:MAI-Voice-2.1` |
+
+The Romanian clips come from Cartesia (Pro plan, commercial licence), made by Muse from
+`recording/hupi-voice-ro-for-muse.json` and delivered as a zip of `<clip>.mp3` files. `generate.sh ro`
+still records missing sentences with Azure's Ioana, a different voice: for a new or changed Romanian
+sentence, ask for a Miruna clip under the new file name instead (regenerate the recording lists, see below).
 
 At runtime (`audio/RecordedSpeaker.kt`) a text is split into sentences (`voiceSentences`); if every
 sentence has a clip, the clips are played one after another. Otherwise the device voice says the

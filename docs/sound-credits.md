@@ -44,6 +44,7 @@ domain recordings need no credit, but they are listed here too.
 
 ## Voice
 
-The spoken sentences are synthetic voices from Microsoft Azure AI Speech (`en-US-AnaNeural`,
-`ro-RO-Ioana:MAI-Voice-2.1`), recorded in advance and shipped with the app; see
+The spoken sentences are synthetic voices, recorded in advance and shipped with the app: English
+from Microsoft Azure AI Speech (`en-US-AnaNeural`), Romanian from Cartesia (Miruna, childish
+style, used under the Cartesia Pro plan's commercial licence; since 2026-12-11); see
 `tools/voice/README.md`. Anything without a recording uses the device's text-to-speech.

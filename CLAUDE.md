@@ -143,6 +143,12 @@ message (`BuyProblem.Blocked`). That fix is not in build 14.1; it ships with the
   let the owner choose. Azure speech-to-text (same key, `transcriptions:transcribe`, accepts MP3) helps find bad takes,
   but it is unreliable on one- or two-word clips: let the owner listen. Ioana drops a final "e" at the end of a
   question ("Cât face?" came out "Cât faș?"): `generate.sh` writes it "fa-ce" (owner chose that take, 2026-12-10).
+- **Romanian voice is Cartesia Miruna since 2026-12-11** (childish, slower; Pro plan, commercial licence; made by Muse
+  from `tools/voice/recording/hupi-voice-ro-for-muse.json`, all 2,742 clips replaced, 128 kbps mono, no tails to trim).
+  The maths question is now "… Cât fac?" (was "Cât face?"). `generate.sh ro` would fill gaps with Azure Ioana, a
+  different voice: for a new Romanian sentence, regenerate the recording lists and ask Muse for a Miruna clip.
+  To check with the owner: the counting lines are much faster than Ioana's (to 19 in 8 s) and speech-to-text heard
+  15 missing / 17 twice in the counts to 19 and 20; listen to those and to "Cât fac?".
 - Phones: an iPhone 17 Pro is 402 dp wide. `isCompactWidth()` (< 480 dp) gives smaller top-bar buttons, `TopBar` is a
   `FlowRow` (wraps instead of overflowing), `ScaleToFit` shrinks wide content (sums, age pickers), the counting field
   sizes its things to the width. Check new screens on the emulator with `wm size 1206x2622` + `wm density 480`.
@@ -162,7 +168,7 @@ message (`BuyProblem.Blocked`). That fix is not in build 14.1; it ships with the
 To do / to check with the owner:
 1. Owner to play the story with a child and report pace, humour and difficulty.
 2. Owner to listen to all animal sounds and check the tracing arrows on letters like a, g, 5, 8.
-3. Owner to listen to the recorded voice (Ana / Ioana) in both languages.
+3. Owner to listen to the recorded voice (Ana / Miruna) in both languages.
 4. Release: store screenshots (now with the story), TMview trademark check, then
    `docs/release-checklist.md`.
 
@@ -206,3 +212,7 @@ test on his PC — please fix any compile errors and note them here.
 made `LinenBackground` draw its dots once (`drawWithCache` + own layer) instead of every frame.
 Asset pack v3: 8 felt icons (`drawable/icon-*.webp`) and 7 original felt UI sounds (`composeResources/files/sounds/*.wav`,
 not in `res/raw`: shared with iOS, hyphenated names), both not wired yet (`docs/felt-design.md`).
+Emoji → felt picture: `feltIconForEmoji` in `ui/components/FeltIcons.kt`; `FeltPicture` and answer tiles
+(`ChoiceTile`, when the tile's text is an emoji with a felt picture) use it. 2026-12-11: 17 of Muse's new pictures
+added (gem and pizza had a stray piece of another picture, erased); cake, milk and panda (torn by background removal)
+and bus (front cut off) were left out and still show phone emoji until Muse redoes them.
