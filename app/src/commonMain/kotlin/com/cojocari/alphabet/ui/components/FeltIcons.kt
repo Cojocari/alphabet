@@ -16,6 +16,21 @@ import com.cojocari.alphabet.resources.fox
 import com.cojocari.alphabet.resources.hedgehog
 import com.cojocari.alphabet.resources.icon_cow
 import com.cojocari.alphabet.resources.shape_heart
+import com.cojocari.alphabet.resources.icon_ball
+import com.cojocari.alphabet.resources.icon_bed
+import com.cojocari.alphabet.resources.icon_butterfly
+import com.cojocari.alphabet.resources.icon_castle
+import com.cojocari.alphabet.resources.icon_crab
+import com.cojocari.alphabet.resources.icon_crown
+import com.cojocari.alphabet.resources.icon_cup
+import com.cojocari.alphabet.resources.icon_gem
+import com.cojocari.alphabet.resources.icon_octopus
+import com.cojocari.alphabet.resources.icon_penguin
+import com.cojocari.alphabet.resources.icon_pizza
+import com.cojocari.alphabet.resources.icon_sunflower
+import com.cojocari.alphabet.resources.icon_tree
+import com.cojocari.alphabet.resources.icon_tropical_fish
+import com.cojocari.alphabet.resources.icon_unicorn
 import com.cojocari.alphabet.resources.icon_apple
 import com.cojocari.alphabet.resources.icon_back
 import com.cojocari.alphabet.resources.icon_balloon
@@ -173,6 +188,22 @@ fun feltIconForEmoji(emoji: String): DrawableResource? = when (emoji.trim()) {
     "🦔" -> Res.drawable.hedgehog
     "❤️", "❤", "♥" -> Res.drawable.shape_heart
     "★" -> Res.drawable.icon_star
+    // Muse's new felt pictures (2026-12-10).
+    "⚽" -> Res.drawable.icon_ball
+    "🛏️", "🛏" -> Res.drawable.icon_bed
+    "🦋" -> Res.drawable.icon_butterfly
+    "🏰" -> Res.drawable.icon_castle
+    "🦀" -> Res.drawable.icon_crab
+    "👑" -> Res.drawable.icon_crown
+    "☕", "☕️" -> Res.drawable.icon_cup
+    "💎" -> Res.drawable.icon_gem
+    "🐙" -> Res.drawable.icon_octopus
+    "🐧" -> Res.drawable.icon_penguin
+    "🍕" -> Res.drawable.icon_pizza
+    "🌻" -> Res.drawable.icon_sunflower
+    "🌳" -> Res.drawable.icon_tree
+    "🐠" -> Res.drawable.icon_tropical_fish
+    "🦄" -> Res.drawable.icon_unicorn
     // UI buttons.
     "🔊" -> Res.drawable.icon_speaker
     "⬅️", "⬅", "➡️", "➡" -> Res.drawable.icon_back

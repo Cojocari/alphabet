@@ -138,7 +138,18 @@ fun ChoiceTile(
             text.length == 3 -> 0.3f
             else -> 0.24f
         }
-        BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        val felt = feltIconForEmoji(text)
+        if (felt != null) {
+            // A picture answer (reading games, story): the felt picture instead of a phone emoji.
+            BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Image(
+                    painter = painterResource(felt),
+                    contentDescription = null,
+                    modifier = Modifier.size(minOf(maxWidth, maxHeight) * 0.62f),
+                    contentScale = ContentScale.Fit,
+                )
+            }
+        } else BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             val tileCap = with(LocalDensity.current) { (minOf(maxWidth, maxHeight) * tileFactor).toSp() }
             val fittedSize = (fontSize * lengthFactor).let { if (it.value > tileCap.value) tileCap else it }
             Text(

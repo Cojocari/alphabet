@@ -171,7 +171,9 @@ fun readPictureRound(language: Language, d: Difficulty, rnd: Random = Random.Def
                 Text(target.text.uppercase(), fontSize = 76.sp, fontWeight = FontWeight.Black, color = Color(0xFF219EBC))
             }
             Text(target.text, fontSize = if (d == Difficulty.Hard) 76.sp else 52.sp, fontWeight = FontWeight.Bold, color = Ink)
-            Text(if (solved) target.emoji else " ", fontSize = 80.sp)
+            Box(Modifier.size(96.dp), contentAlignment = Alignment.Center) {
+                if (solved) FeltPicture(target.emoji, size = 96.dp, fallbackSize = 80.sp)
+            }
         }
     }
 }
@@ -190,7 +192,7 @@ fun whichWordRound(language: Language, d: Difficulty, rnd: Random = Random.Defau
         answer = answer,
         right = { t.whichWordRight(it, target.text) },
         wrong = { t.tryAgain },
-    ) { _ -> Text(target.emoji, fontSize = 170.sp) }
+    ) { _ -> FeltPicture(target.emoji, size = 180.dp, fallbackSize = 170.sp) }
 }
 
 // ---------------------------------------------------------------- Math
