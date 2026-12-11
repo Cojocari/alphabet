@@ -118,7 +118,7 @@ Found a problem or have an idea? Write to us from the grown-ups' corner – we r
 
 ---
 
-## Release notes, version 5.0 (≤500 per language; also the App Store's "What's New")
+## Release notes, version 5.1 (≤500 per language; also the App Store's "What's New")
 
 Romanian:
 ```

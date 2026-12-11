@@ -116,14 +116,14 @@ recording on a device and longer review notes (the text is in `docs/app-store-li
 ("In-app Purchases: Don't Allow") made the owner's test say "App Store isn't reachable"; since then `AppStoreBilling`
 asks Apple again with growing pauses, opens the sheet when the product arrives after a tap, and shows a Screen Time
 message (`BuyProblem.Blocked`). That fix is not in build 14.1; it ships with the next iOS build.
-**v5.0 (versionCode 15), 2026-12-11:** the felt redesign, the Cartesia Miruna Romanian voice (faster, longer animal
+**v5.0 (versionCode 15, tagged, never uploaded) and v5.1 (versionCode 16, the release), 2026-12-11:** the felt redesign, the Cartesia Miruna Romanian voice (faster, longer animal
 sounds, sums ask first) and the Screen Time purchase fix. New store graphics in the felt look (screenshots for Play
 and the App Store, feature graphics); release notes in `docs/store-listing.md`. The iOS build for the App Store is
 started by hand on Codemagic (`docs/ios.md`).
 The beige Hupi with button eyes and the knitted red scarf stays (Muse's brown-owl set of 2026-12-11 was a mistake,
 not a redesign). After the v5.0 tag, Muse's `hupi-characters-clean.zip` replaced hupi/fox/bunny/hedgehog (same
 sizes, cleaner edges; the whitish photo floor under the feet is still mostly there) and added `icon-panda` (🐼 now
-felt, e.g. in the sticker album). Not in the 5.0 bundle: it ships with the next version.
+felt, e.g. in the sticker album). In v5.1 (5.0 was tagged before it; the store release is 5.1).
 
 ## 2026-11-22, iOS port (merged into `develop` in v4.2)
 - iOS port (Kotlin Multiplatform, see `docs/ios.md`). GitHub Actions builds it, takes simulator screenshots

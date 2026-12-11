@@ -45,14 +45,14 @@ subtitle, description, keywords, promotional text and screenshots.
 - *Do you or your third-party partners collect data from this app?* → **No, we do not collect data**.
   Publish. (The privacy manifest `iosApp/iosApp/PrivacyInfo.xcprivacy` says the same.)
 
-## 4. The version page (iOS App → 5.0)
+## 4. The version page (iOS App → 5.1)
 
 **Screenshots** (`branding/screenshots/appstore/<lang>/`, made by `sh branding/frame-appstore.sh`):
 - **iPhone**: the page opens on the 6.1"/6.3" slot ("iPhone with Dynamic Island, medium display"), which takes
   `iphone63-1…8.jpg` (1206 × 2622). Or `iphone-1…8.jpg` (1320 × 2868) in Media Manager → iPhone 6.9". One is enough.
 - **iPad 13" Display**: `ipad-1…8.jpg` (2064 × 2752).
 
-**What's New in This Version** (5.0): the release notes in `docs/store-listing.md` ("Release notes, version 5.0").
+**What's New in This Version** (5.1): the release notes in `docs/store-listing.md` ("Release notes, version 5.1").
 
 **Promotional text** (≤170, can change any time without a review):
 - EN: `New look: Hupi and friends are now hand-stitched felt toys. Letters, numbers and a 7-chapter story. No ads, no subscriptions: one payment unlocks everything.`
@@ -71,9 +71,9 @@ and emoji with a variation selector such as ✏️). Letters with diacritics and
 |---|---|
 | Support URL | `https://cojocarisoft.com/hupi/` |
 | Marketing URL | `https://cojocarisoft.com/hupi/` |
-| Version | 5.0 |
+| Version | 5.1 |
 | Copyright | 2026 COJOCARI SOFT SRL |
-| Build | the Codemagic upload (5.0, build 15.x), once Apple has processed it |
+| Build | the Codemagic upload (5.1, build 16.x), once Apple has processed it |
 | In-App Purchases | **+ → `unlock_all`**, so it is reviewed together with the app |
 | Version release | **Manually release this version** (you choose the day, like Managed publishing on Play) |
 
