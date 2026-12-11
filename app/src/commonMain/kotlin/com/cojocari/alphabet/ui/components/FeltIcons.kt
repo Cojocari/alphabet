@@ -31,6 +31,9 @@ import com.cojocari.alphabet.resources.icon_sunflower
 import com.cojocari.alphabet.resources.icon_tree
 import com.cojocari.alphabet.resources.icon_tropical_fish
 import com.cojocari.alphabet.resources.icon_unicorn
+import com.cojocari.alphabet.resources.icon_bus
+import com.cojocari.alphabet.resources.icon_cake
+import com.cojocari.alphabet.resources.icon_milk
 import com.cojocari.alphabet.resources.icon_apple
 import com.cojocari.alphabet.resources.icon_back
 import com.cojocari.alphabet.resources.icon_balloon
@@ -204,6 +207,9 @@ fun feltIconForEmoji(emoji: String): DrawableResource? = when (emoji.trim()) {
     "🌳" -> Res.drawable.icon_tree
     "🐠" -> Res.drawable.icon_tropical_fish
     "🦄" -> Res.drawable.icon_unicorn
+    "🚌" -> Res.drawable.icon_bus
+    "🎂" -> Res.drawable.icon_cake
+    "🥛" -> Res.drawable.icon_milk
     // UI buttons.
     "🔊" -> Res.drawable.icon_speaker
     "⬅️", "⬅", "➡️", "➡" -> Res.drawable.icon_back

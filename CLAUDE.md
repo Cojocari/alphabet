@@ -146,9 +146,12 @@ message (`BuyProblem.Blocked`). That fix is not in build 14.1; it ships with the
 - **Romanian voice is Cartesia Miruna since 2026-12-11** (childish, slower; Pro plan, commercial licence; made by Muse
   from `tools/voice/recording/hupi-voice-ro-for-muse.json`, all 2,742 clips replaced, 128 kbps mono, no tails to trim).
   The maths question is now "… Cât fac?" (was "Cât face?"). `generate.sh ro` would fill gaps with Azure Ioana, a
-  different voice: for a new Romanian sentence, regenerate the recording lists and ask Muse for a Miruna clip.
-  To check with the owner: the counting lines are much faster than Ioana's (to 19 in 8 s) and speech-to-text heard
-  15 missing / 17 twice in the counts to 19 and 20; listen to those and to "Cât fac?".
+  different voice: for a new Romanian sentence use `tools/voice/cartesia.sh` (Miruna, Muse's settings; key in
+  `~/cartesia-key.txt`, never committed; ffmpeg installed with winget 2026-12-11).
+  All Romanian clips re-encoded to 64 kbps mono (49 MB, APK 90 MB). Counting lines to 5, 6, 9, 10, 12, 13, 16 slowed
+  with atempo 0.75; counts to 14, 17, 18, 19, 20 recorded again with `cartesia.sh` at speed 0.6, because Miruna
+  skipped "cincisprezece" in the long counts. Speech-to-text can't judge these counts (it garbles Ioana's too), so
+  the owner listens: every take is in `Downloads\hupi-counting-takes` (`…-IN-APP.mp3` is the one in the app).
 - Phones: an iPhone 17 Pro is 402 dp wide. `isCompactWidth()` (< 480 dp) gives smaller top-bar buttons, `TopBar` is a
   `FlowRow` (wraps instead of overflowing), `ScaleToFit` shrinks wide content (sums, age pickers), the counting field
   sizes its things to the width. Check new screens on the emulator with `wm size 1206x2622` + `wm density 480`.
@@ -214,5 +217,5 @@ Asset pack v3: 8 felt icons (`drawable/icon-*.webp`) and 7 original felt UI soun
 not in `res/raw`: shared with iOS, hyphenated names), both not wired yet (`docs/felt-design.md`).
 Emoji → felt picture: `feltIconForEmoji` in `ui/components/FeltIcons.kt`; `FeltPicture` and answer tiles
 (`ChoiceTile`, when the tile's text is an emoji with a felt picture) use it. 2026-12-11: 17 of Muse's new pictures
-added (gem and pizza had a stray piece of another picture, erased); cake, milk and panda (torn by background removal)
-and bus (front cut off) were left out and still show phone emoji until Muse redoes them.
+added (gem and pizza had a stray piece of another picture, erased). Muse's redo (redo4): cake, milk (see-through holes
+filled) and bus are in; the panda is still torn at the top right and stays a phone emoji until it's redone.
