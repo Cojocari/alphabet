@@ -120,6 +120,10 @@ message (`BuyProblem.Blocked`). That fix is not in build 14.1; it ships with the
 sounds, sums ask first) and the Screen Time purchase fix. New store graphics in the felt look (screenshots for Play
 and the App Store, feature graphics); release notes in `docs/store-listing.md`. The iOS build for the App Store is
 started by hand on Codemagic (`docs/ios.md`).
+Muse's `hupi-characters-transparent.zip` (2026-12-11, Downloads: hupi, fox, bunny, hedgehog, icon-panda) is a
+different design (brown Hupi with yellow eyes, new friends), about half the resolution, with stray specks and the
+panda's head still ragged. The owner chose to ship 5.0 with the current beige Hupi; the new set waits for a later
+version (it would also need a new app icon, screenshots and feature graphics).
 
 ## 2026-11-22, iOS port (merged into `develop` in v4.2)
 - iOS port (Kotlin Multiplatform, see `docs/ios.md`). GitHub Actions builds it, takes simulator screenshots
