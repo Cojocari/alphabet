@@ -116,6 +116,10 @@ recording on a device and longer review notes (the text is in `docs/app-store-li
 ("In-app Purchases: Don't Allow") made the owner's test say "App Store isn't reachable"; since then `AppStoreBilling`
 asks Apple again with growing pauses, opens the sheet when the product arrives after a tap, and shows a Screen Time
 message (`BuyProblem.Blocked`). That fix is not in build 14.1; it ships with the next iOS build.
+**v5.0 (versionCode 15), 2026-12-11:** the felt redesign, the Cartesia Miruna Romanian voice (faster, longer animal
+sounds, sums ask first) and the Screen Time purchase fix. New store graphics in the felt look (screenshots for Play
+and the App Store, feature graphics); release notes in `docs/store-listing.md`. The iOS build for the App Store is
+started by hand on Codemagic (`docs/ios.md`).
 
 ## 2026-11-22, iOS port (merged into `develop` in v4.2)
 - iOS port (Kotlin Multiplatform, see `docs/ios.md`). GitHub Actions builds it, takes simulator screenshots

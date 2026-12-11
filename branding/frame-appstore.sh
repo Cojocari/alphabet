@@ -1,7 +1,7 @@
 #!/bin/sh
 # Frames the App Store screenshots: takes the raw simulator shots from the ci-appstore-shots branch
-# (.github/workflows/appstore-shots.yml), adds the brand gradient and a caption (appstore-frame.html,
-# the same look as the Play screenshots) and writes the upload-ready files:
+# (.github/workflows/appstore-shots.yml), adds the felt frame and a caption (appstore-frame.html via
+# frame-page.pl, the same look as the Play screenshots, frame-play.sh) and writes the upload-ready files:
 #   branding/screenshots/appstore/{en,ro}/iphone-1..8.jpg  1320×2868 (iPhone 6.9", required)
 #   branding/screenshots/appstore/{en,ro}/ipad-1..8.jpg    2064×2752 (iPad 13", required)
 #   branding/screenshots/appstore/{en,ro}/iap-review.png   the purchase screen, for the in-app purchase review
@@ -21,28 +21,7 @@ for f in $(git ls-tree --name-only origin/ci-appstore-shots | grep '\.png$'); do
 done
 profile=$(mktemp -d)
 # Each shot gets its own page from the template: the screen keeps its proportions under the caption.
-page() { # page file (next to the image), width, height, raw image, caption
-  perl -e '
-    my ($tpl, $out, $W, $H, $img, $cap) = @ARGV;
-    open my $f, "<", $img or die "no $img\n"; binmode $f; read $f, my $png, 24;
-    my ($iw, $ih) = unpack "N2", substr($png, 16, 8);
-    sub r { int($_[0] + 0.5) }
-    my $top = r($H * 0.15); my $b = r($W * 0.012);
-    my ($aw, $ah) = ($W * 0.86, $H - $top - r($H * 0.035));
-    my $s = $aw / $iw < $ah / $ih ? $aw / $iw : $ah / $ih;
-    my ($w, $h) = (r($iw * $s), r($ih * $s));
-    my $chars = () = $cap =~ /[^\x80-\xBF]/g; # characters, not UTF-8 bytes
-    my $font = $W * ($W < $H * 0.6 ? 0.072 : 0.058) * ($chars > 44 ? 0.85 : 1); # long captions: two lines, not three
-    $cap =~ s/&/&amp;/g; $cap =~ s/</&lt;/g;
-    my %v = (W => $W, H => $H, TOP => $top, CAP_TOP => r($H * 0.025), CAP_H => $top - r($H * 0.03),
-             FONT => r($font), FW => $w, FH => $h, BORDER => $b,
-             LEFT => r(($W - $w) / 2 - $b), R => r($W * 0.06), IR => r($W * 0.05), CAP => $cap,
-             IMG => ($img =~ m{([^/]+)$})[0]);
-    open my $t, "<", $tpl; local $/; my $x = <$t>;
-    $x =~ s/\{\{(\w+)\}\}/$v{$1}/g;
-    open my $o, ">", $out; print $o $x;
-  ' branding/appstore-frame.html "$@"
-}
+page() { perl branding/frame-page.pl branding/appstore-frame.html "$@"; } # page file (next to the image), width, height, raw image, caption
 
 # Order and captions as on Google Play (docs/store-listing.md): number|raw shot|English|Romanian
 captions="1|home|Learn through play: letters, numbers, reading|Învață jucându-te: litere, cifre, citire
@@ -66,7 +45,7 @@ for lang in en ro; do
       rm -f "$dest"
       # msedge.exe returns at once and writes the picture a few seconds later: wait for it. A new profile
       # each time, or Edge hands the page to the instance still running and draws nothing.
-      "$edge" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 \
+      "$edge" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 --virtual-time-budget=10000 \
         --user-data-dir="$(cygpath -w "$profile/$lang-$kind-$n")" \
         --window-size=$w,$h --screenshot="$(cygpath -w "$PWD/$dest")" \
         "$(cygpath -w "$PWD/$raw/frame.html")" 2>/dev/null

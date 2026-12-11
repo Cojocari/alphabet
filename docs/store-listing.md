@@ -118,6 +118,18 @@ Found a problem or have an idea? Write to us from the grown-ups' corner – we r
 
 ---
 
+## Release notes, version 5.0 (≤500 per language; also the App Store's "What's New")
+
+Romanian:
+```
+Hupi are o haină nouă! Totul arată acum ca o jucărie cusută de mână, din fetru: Hupi, prietenii lui, jocurile și povestea. Vocea în limba română este nouă, caldă și veselă, iar numărătorile se aud mai rar, ca să le poată urmări și cei mici. Plus: muzică liniștită pe ecranul principal și imagini din fetru în jocurile de citit și de socotit.
+```
+
+English:
+```
+Hupi has a new look! Everything now looks like a hand-stitched felt toy: Hupi, his friends, the games and the story. The Romanian voice is new, warm and cheerful, and counting is slower, so little ones can follow along. Plus: calm music on the home screen and felt pictures in the reading and maths games.
+```
+
 ## Release notes, version 4.6 (≤500 per language)
 
 Romanian:
@@ -165,5 +177,11 @@ Screenshot order and captions (Romanian / English):
 7. Balloons: „24 de jocuri, pe 3 niveluri” / "24 games on 3 levels"
 8. Animals: „28 de animale cu sunete reale” / "28 animals with real sounds"
 
-To redo them after a change: open each screen on the tablet with the debug routes (see `CLAUDE.md`), take a
-screenshot, and frame it as in `branding/feature-ro.html` (brand gradient, Nunito, white caption).
+To redo them after a change (felt look since 5.0: linen background, dark Nunito caption, the screen in a stitched
+coral felt frame, `branding/appstore-frame.html`): build the debug APK, start an Android emulator, then from Git Bash
+`bash branding/shots-android.sh` (raw shots with demo progress, English and Romanian, phone and tablet, into
+`build/play-raw`; it overwrites the emulator's progress, never run it on a real device) and `sh branding/frame-play.sh`.
+Look at the raw shots first: on a slow emulator a shot can catch the loading screen. The App Store set comes from
+GitHub Actions and `sh branding/frame-appstore.sh` (`docs/ios.md`). Feature graphics: `branding/feature-{ro,en}.html`
+(Muse's felt home scene, Hupi and friends from `branding/felt-art/`, whose white photo floor was turned into a soft
+shadow), rendered with headless Edge at 1024×500.

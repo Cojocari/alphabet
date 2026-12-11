@@ -1,19 +1,23 @@
-<!-- Frames an App Store screenshot like the Play ones: brand gradient, white Nunito caption, the screen in a
-     rounded white frame. A template: branding/frame-appstore.sh fills in the {{…}} values (sizes worked out
-     from the screenshot) and renders it with headless Edge. No JavaScript: headless Edge took the picture
-     before a script-built layout appeared. -->
+<!-- Frames a store screenshot in the app's felt look: linen background, dark-ink Nunito caption, the screen in a
+     cream felt frame with a stitched (dashed) seam. A template: branding/frame-appstore.sh and frame-play.sh fill
+     in the {{…}} values (sizes worked out from the screenshot), copy linen.webp next to the page and render it with
+     headless Edge. No JavaScript: headless Edge took the picture before a script-built layout appeared. -->
 <html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&display=block" rel="stylesheet">
 <style>
   html, body { margin: 0; overflow: hidden; }
   body { width: {{W}}px; height: {{H}}px; position: relative; font-family: 'Nunito', sans-serif;
-         background: linear-gradient(160deg, #4CC9F0, #4361EE 70%, #7B2CBF); }
+         background: #F6EBD9 url(linen.webp) center / cover; }
   #cap { position: absolute; left: 6%; right: 6%; top: {{CAP_TOP}}px; height: {{CAP_H}}px; font-size: {{FONT}}px;
-         color: #fff; font-weight: 900; text-align: center; line-height: 1.15; text-shadow: 0 4px 0 rgba(0, 0, 0, .18);
+         color: #4A3226; font-weight: 900; text-align: center; line-height: 1.15;
+         text-shadow: 0 3px 0 rgba(255, 251, 242, .9);
          display: flex; align-items: center; justify-content: center; }
   #frame { position: absolute; left: {{LEFT}}px; top: {{TOP}}px; width: {{FW}}px; height: {{FH}}px;
-           border: {{BORDER}}px solid #fff; border-radius: {{R}}px; background: #fff; overflow: hidden;
-           box-shadow: 0 18px 50px rgba(0, 0, 0, .28); }
+           border: {{BORDER}}px solid #FFFBF2; border-radius: {{R}}px; background: #FFFBF2;
+           box-shadow: 0 0 0 {{BORDER}}px #E4572E, 0 18px 50px rgba(74, 50, 38, .30); }
+  /* The seam: a dashed thread running round the middle of the coral felt edge. */
+  #frame::after { content: ""; position: absolute; inset: calc(-1.5 * {{BORDER}}px - 2px); border-radius: calc({{R}}px + {{BORDER}}px);
+                  border: max(3px, calc({{BORDER}}px * .28)) dashed #FFF6E5; pointer-events: none; }
   #frame img { display: block; width: 100%; height: 100%; border-radius: {{IR}}px; }
 </style></head>
 <body><div id="cap">{{CAP}}</div><div id="frame"><img src="{{IMG}}"></div></body></html>
