@@ -41,23 +41,30 @@ for kind in phone tablet; do
     --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100 || true
   xcrun simctl install "$udid" "$app"
   if [ -n "$DIAGNOSE" ]; then # Codemagic "iOS start check": how the app starts here, readable in the log, then stop
-    xcodebuild -version
-    for args in "" "-demo YES -route home"; do
-      xcrun simctl terminate "$udid" com.cojocari.alphabet 2>/dev/null || true
-      xcrun simctl launch --stdout=/tmp/app.out --stderr=/tmp/app.err "$udid" com.cojocari.alphabet $args || true
-      for wait in 15 45; do
-        sleep $wait
-        xcrun simctl spawn "$udid" launchctl list | grep cojocari || echo "app not running"
-        xcrun simctl io "$udid" screenshot /tmp/s.png > /dev/null 2>&1
-        sips -s format jpeg -s formatOptions 45 --resampleWidth 220 /tmp/s.png --out /tmp/s.jpg > /dev/null
-        echo "PICTURE[$args][$wait]:$(base64 -i /tmp/s.jpg | tr -d '\n'):END"
-      done
-      echo "--- app output"; head -c 3000 /tmp/app.out; head -c 3000 /tmp/app.err; echo
+    set +e
+    xcodebuild -version; ls -d /Applications/Xcode*; xcrun simctl list runtimes; sysctl -n hw.model machdep.cpu.brand_string
+    picture() { # name
+      xcrun simctl io "$udid" screenshot /tmp/s.png > /dev/null 2>&1
+      sips -s format jpeg -s formatOptions 40 --resampleWidth 160 /tmp/s.png --out /tmp/s.jpg > /dev/null
+      echo "PICTURE[$1]:$(base64 -i /tmp/s.jpg | tr -d '\n'):END"
+    }
+    start() { # name, app
+      echo "=== $1"; for m in "$2"/CleverOwl "$2"/*.dylib; do vtool -show-build "$m" | grep -E "minos|sdk"; done
+      xcrun simctl terminate "$udid" com.cojocari.alphabet; xcrun simctl uninstall "$udid" com.cojocari.alphabet
+      xcrun simctl install "$udid" "$2"
+      xcrun simctl launch --console-pty "$udid" com.cojocari.alphabet > /tmp/app.out 2>&1 &
+      sleep 40; picture "$1"
+      echo "--- output"; head -c 2500 /tmp/app.out
+      echo "--- errors"
+      xcrun simctl spawn "$udid" log show --last 1m --style compact --predicate 'process == "CleverOwl" AND (messageType == error OR messageType == fault)' | cut -c1-260 | sort -u -k5 | tail -20
+    }
+    start "built for this iOS" "$app"
+    cp -R "$app" /tmp/old.app
+    for m in /tmp/old.app/CleverOwl /tmp/old.app/*.dylib; do
+      [ -e "$m" ] && vtool -set-build-version iossim 15.0 26.0 -replace -output "$m.new" "$m" && mv "$m.new" "$m" && chmod +x "$m" && codesign -f -s - "$m"
     done
-    echo "--- system log"
-    xcrun simctl spawn "$udid" log show --last 3m --style compact --predicate 'process == "CleverOwl" AND (messageType == error OR messageType == fault)' | cut -c1-300 | tail -25
-    ls ~/Library/Logs/DiagnosticReports | tail -5
-    for f in ~/Library/Logs/DiagnosticReports/CleverOwl*; do [ -e "$f" ] && head -c 5000 "$f"; done
+    codesign -f -s - /tmp/old.app
+    start "marked as built for iOS 26" /tmp/old.app
     exit 0
   fi
   for lang in en ro; do
