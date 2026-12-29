@@ -18,6 +18,10 @@ for kind in phone tablet; do
     MSYS_NO_PATHCONV=1 $ADB push "$(cygpath -w $out/settings.xml)" /data/local/tmp/settings.xml >/dev/null
     MSYS_NO_PATHCONV=1 $ADB shell "run-as com.cojocari.alphabet cp /data/local/tmp/settings.xml shared_prefs/settings.xml"
     $ADB shell run-as com.cojocari.alphabet cat shared_prefs/settings.xml | grep -q $L || { echo "language not set to $L"; exit 1; }
+    # The full version, as in the App Store shots: no DEMO badges and locks.
+    printf '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><boolean name="premium" value="true" /></map>' > $out/progress.xml
+    MSYS_NO_PATHCONV=1 $ADB push "$(cygpath -w $out/progress.xml)" /data/local/tmp/progress.xml >/dev/null
+    MSYS_NO_PATHCONV=1 $ADB shell "run-as com.cojocari.alphabet cp /data/local/tmp/progress.xml shared_prefs/progress.xml"
     while read name route step; do
       shot=$out/$lang-$kind-$name.png; n=0
       # -W waits for the app's own window, so the launcher behind it is never taken for the app.

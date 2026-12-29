@@ -129,7 +129,7 @@ no scene background) and the new Experiments world (8 interactive science experi
 story mode, no difficulty levels): Mix Colors, Float or Sink, Magnets, Shadows, Hot & Cold, Sounds, Growing,
 Day & Night. Withdrawn from review on 2026-12-29, never released. **Those 8 mini-games are gone from the code after 5.2** (next section).
 
-## 2026-12-29, branch `home-experiments`: 50 real experiments to do at home (released as v5.3, versionCode 18)
+## 2026-12-29, branch `home-experiments`: 50 real experiments to do at home (released as v5.3, versionCode 19; 18 had labels over the stitching on the home screen and was never released)
 - The owner's call: the Experiments world is a list of **real experiments for the kitchen table** (salt lava lamp, volcano,
   magic milk…), not mini-games. **Text only, no voice** (never call `speaker` there), in its own bright flat cartoon style, not felt.
 - `ui/experiments/Experiments.kt`: `Exp` (50, in screen order; the first `FreeExperiments` = 10 are free, the rest open with

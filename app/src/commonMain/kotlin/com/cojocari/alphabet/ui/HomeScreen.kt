@@ -350,7 +350,7 @@ private fun StoryCardTall(title: String, width: Dp, height: Dp, onStory: () -> U
 /** A world on the home screen: its picture on a white felt circle and its name; [wide] puts them side by side. */
 @Composable
 private fun WorldButton(world: World, label: String, width: Dp, height: Dp, wide: Boolean, onClick: () -> Unit) {
-    val disc = minOf(height * if (wide) 0.74f else 0.58f, width * 0.56f)
+    val disc = if (wide) minOf(height * 0.74f, width * 0.32f) else minOf(height * 0.58f, width * 0.56f)
     val picture: @Composable () -> Unit = {
         Box(Modifier.size(disc).clip(CircleShape).background(Color(0xFFFFFDF6)), contentAlignment = Alignment.Center) {
             when (world) {
@@ -373,12 +373,14 @@ private fun WorldButton(world: World, label: String, width: Dp, height: Dp, wide
     }
     FeltPillow(homeColor(world), width, height, Modifier.bouncyClick(onClick), roundness = 0.26f) {
         if (wide) {
+            // The side margins keep long names ("Experiments") inside the stitching on phones.
             Row(
-                horizontalArrangement = Arrangement.spacedBy(height * 0.22f),
+                Modifier.fillMaxWidth().padding(horizontal = height * 0.17f),
+                horizontalArrangement = Arrangement.spacedBy(minOf(height * 0.22f, width * 0.05f), Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 picture()
-                name(height * 0.26f)
+                name(minOf(height * 0.26f, width * 0.088f))
             }
         } else {
             Column(
