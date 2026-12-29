@@ -13,10 +13,6 @@ xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug 
 grep -q "BUILD SUCCEEDED" build.log
 
 app=build/dd/Build/Products/Debug-iphonesimulator/CleverOwl.app
-runtime=$(xcrun simctl list runtimes -j | python3 -c '
-import json, sys
-rts = [r for r in json.load(sys.stdin)["runtimes"] if r["isAvailable"] and r["name"].startswith("iOS")]
-print(rts[-1]["identifier"])')
 devtype() { # the first device type whose name matches, newest models first
   xcrun simctl list devicetypes -j | python3 -c '
 import json, sys, re
@@ -30,6 +26,12 @@ sys.exit("no device type for %s" % names)' "$@"
 }
 phone=$(devtype "iPhone 17 Pro Max" "iPhone 16 Pro Max")
 tablet=$(devtype "iPad Pro 13-inch \(M5.*\)" "iPad Pro 13-inch \(M4.*\)")
+# The newest iOS that runs on both (some runtimes are for a single iPhone model).
+runtime=$(xcrun simctl list runtimes -j | python3 -c '
+import json, sys
+def fits(r): return {t["identifier"] for t in r.get("supportedDeviceTypes", [])} >= set(sys.argv[1:])
+rts = [r for r in json.load(sys.stdin)["runtimes"] if r["isAvailable"] and r["name"].startswith("iOS") and fits(r)]
+print(rts[-1]["identifier"])' "$phone" "$tablet")
 echo "Runtime $runtime, phone $phone, tablet $tablet"
 mkdir -p shots
 for kind in phone tablet; do
