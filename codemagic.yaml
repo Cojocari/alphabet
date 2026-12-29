@@ -60,3 +60,29 @@ workflows:
       app_store_connect:
         auth: integration
         submit_to_testflight: false # internal testers need no beta review
+
+  # The raw App Store screenshots, when GitHub Actions has no free Mac (appstore-shots.yml does the same).
+  # Unsigned simulator build; nothing is uploaded to Apple. The pictures are in the artifacts.
+  ios-shots:
+    name: App Store screenshots
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      java: 17
+      xcode: latest
+    cache:
+      cache_paths:
+        - ~/.konan
+        - ~/.gradle/caches
+        - ~/.gradle/wrapper
+    scripts:
+      - name: Tools
+        script: brew install xcodegen ffmpeg
+      - name: Prepare sounds and generate the Xcode project
+        script: |
+          sh iosApp/scripts/prepare-resources.sh
+          cd iosApp && xcodegen generate
+      - name: Build for the simulator and take the screenshots
+        script: bash branding/shots-ios.sh
+    artifacts:
+      - shots/*.png

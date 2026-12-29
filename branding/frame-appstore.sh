@@ -14,11 +14,14 @@ out=branding/screenshots/appstore
 # The story question shown second (raw name); change it if another step looks better.
 story=${STORY:-story30-3}
 
-git fetch -q origin ci-appstore-shots
-rm -rf "$raw" && mkdir -p "$raw"
-for f in $(git ls-tree --name-only origin/ci-appstore-shots | grep '\.png$'); do
-  git show "origin/ci-appstore-shots:$f" > "$raw/$f"
-done
+# RAW_READY=1: the raw shots are already in build/appstore-raw (the artifacts of Codemagic's "App Store screenshots").
+if [ -z "$RAW_READY" ]; then
+  git fetch -q origin ci-appstore-shots
+  rm -rf "$raw" && mkdir -p "$raw"
+  for f in $(git ls-tree --name-only origin/ci-appstore-shots | grep '\.png$'); do
+    git show "origin/ci-appstore-shots:$f" > "$raw/$f"
+  done
+fi
 profile=$(mktemp -d)
 # Each shot gets its own page from the template: the screen keeps its proportions under the caption.
 page() { perl branding/frame-page.pl branding/appstore-frame.html "$@"; } # page file (next to the image), width, height, raw image, caption
