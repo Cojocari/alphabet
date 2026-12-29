@@ -20,7 +20,7 @@ Povești cu Hupi: litere, cifre, citire și socoteli, 2–6 ani. Fără reclame.
 
 **Full description**
 ```
-Bufnița Isteață transformă primele lecții în joacă! Copilul învață literele, cifrele, primele cuvinte și matematica de bază împreună cu Hupi, o bufniță mică și curioasă, prin povești și 24 de jocuri colorate, cu voce în limba română.
+Bufnița Isteață transformă primele lecții în joacă! Copilul învață literele, cifrele, primele cuvinte și matematica de bază împreună cu Hupi, o bufniță mică și curioasă, prin povești și 32 de jocuri colorate, cu voce în limba română.
 
 🦉 AVENTURA LUI HUPI – un mod poveste în 7 capitole. Coțofana cea năzdrăvană a furat culorile, cifrele și literele pădurii, iar copilul îl ajută pe Hupi să le aducă înapoi. Copilul nu doar învață, ci îl învață și pe Hupi: îl prinde când greșește și îi arată răspunsul corect. După fiecare lecție, copilul deschide un cufăr cu o comoară pentru căsuța lui Hupi, iar în fiecare capitol coțofana apare în zbor și trebuie prinsă. Hupi crește cu fiecare capitol și primește ghiozdan, ochelari și pălărie de absolvent, iar la final copilul primește o diplomă.
 
@@ -43,6 +43,8 @@ Bufnița Isteață transformă primele lecții în joacă! Copilul învață lit
 🎨 CULORI ȘI FORME – culori, forme și un atelier de desen liber cu creion curcubeu, ștampile și salvare în galerie
 
 🐾 ANIMALE – 28 de animale domestice și sălbatice cu sunete reale: atinge vaca și auzi „Muu!”
+
+🔬 EXPERIMENTE – 8 experimente interactive: amestecă culori, testează ce plutește și ce se scufundă, joacă-te cu magneți, descoperă umbre, sortează cald și rece, ascultă sunete, crește o plantă și sortează zi și noapte. Cu avertismente de siguranță pentru cei mici.
 
 ⭐ TREI NIVELURI – Ușor, Mediu și Greu. Părintele alege vârsta copilului, iar nivelul se potrivește singur; se poate schimba oricând.
 
@@ -76,7 +78,7 @@ Story adventure with Hupi: letters, numbers, reading & math, ages 2–6. No ads.
 
 **Full description**
 ```
-Hupi the Owl turns first lessons into play! Children learn letters, numbers, first words and simple math with Hupi, a curious little owl, through stories and 24 colourful games, all spoken aloud.
+Hupi the Owl turns first lessons into play! Children learn letters, numbers, first words and simple math with Hupi, a curious little owl, through stories and 32 colourful games, all spoken aloud.
 
 🦉 HUPI'S ADVENTURE – a story mode in 7 chapters. The naughty magpie took the forest's colours, numbers and letters, and your child helps Hupi get them back. Your child doesn't just learn, they teach Hupi too: they catch him when he gets it wrong and show him the right answer. After every lesson your child opens a treasure chest for Hupi's house, and in every chapter the magpie swoops in and has to be caught. Hupi grows with every chapter and earns a backpack, glasses and a graduation cap, and at the end your child gets a diploma.
 
@@ -100,6 +102,8 @@ Hupi the Owl turns first lessons into play! Children learn letters, numbers, fir
 
 🐾 ANIMALS – 28 farm and wild animals with real sounds: tap the cow and hear "Moo!"
 
+🔬 EXPERIMENTS – 8 hands-on science experiments: mix colours, test what floats or sinks, play with magnets, discover shadows, sort hot and cold, listen to sounds, grow a plant and sort day and night. With safety warnings for little ones.
+
 ⭐ THREE LEVELS – Easy, Medium and Hard. Set your child's age and the level follows; change it at any time.
 
 🏆 REWARDS – stars, a 40-sticker album, sticker scenes to decorate, a daily gift and Hupi's house, with 56 treasures to collect and shelves where everything your child learned shines
@@ -117,6 +121,18 @@ Found a problem or have an idea? Write to us from the grown-ups' corner – we r
 ```
 
 ---
+
+## Release notes, version 5.2 (≤500 per language; also the App Store's "What's New")
+
+Romanian:
+```
+Nou: Experimente! 8 experimente interactive de știință pentru copii: amestecă culori, testează ce plutește, joacă-te cu magneți, descoperă umbre, sortează cald și rece, ascultă sunete, crește o plantă și sortează zi și noapte. Cu avertismente de siguranță. Plus: ecranul principal redesenat – mai simplu, cu Hupi în prim-plan.
+```
+
+English:
+```
+New: Experiments! 8 interactive science experiments for kids: mix colours, test what floats or sinks, play with magnets, discover shadows, sort hot and cold, listen to sounds, grow a plant and sort day and night. With safety warnings. Plus: redesigned home screen – simpler, with Hupi front and centre.
+```
 
 ## Release notes, version 5.1 (≤500 per language; also the App Store's "What's New")
 
@@ -155,7 +171,7 @@ New: Hupi's Adventure! Help Hupi, a little owl, win back the letters, numbers an
 | Terms of Service URL (Play: app-level trader status; App Store: custom EULA, optional) | https://cojocarisoft.com/hupi/terms.html |
 | Website (support / marketing URL) | https://cojocarisoft.com/hupi/ |
 | In-app product name | Ro: „Deblochează tot” · En: "Unlock everything" |
-| In-app product description | Ro: „Toate cele 24 de jocuri, toată Aventura lui Hupi, nivelurile Greu și tot ce va apărea nou. Plătești o dată.” · En: "All 24 games, all of Hupi's Adventure, Hard levels and everything new. Pay once." |
+| In-app product description | Ro: „Toate cele 32 de jocuri, toată Aventura lui Hupi, nivelurile Greu și tot ce va apărea nou. Plătești o dată.” · En: "All 32 games, all of Hupi's Adventure, Hard levels and everything new. Pay once." |
 
 ## Graphics (all ready)
 
@@ -174,7 +190,7 @@ Screenshot order and captions (Romanian / English):
 4. Tracing: „Scrie literele și cifrele cu săgeți ajutătoare” / "Trace letters and numbers with helpful arrows"
 5. Letters world: „Învață cu Hupi” în fiecare lume / "Learn with Hupi" in every world
 6. Hupi's house: „Vezi ce a învățat copilul” / "See what your child has learned"
-7. Balloons: „24 de jocuri, pe 3 niveluri” / "24 games on 3 levels"
+7. Balloons: „32 de jocuri, pe 3 niveluri” / “32 games on 3 levels”
 8. Animals: „28 de animale cu sunete reale” / "28 animals with real sounds"
 
 To redo them after a change (felt look since 5.0: linen background, dark Nunito caption, the screen in a stitched
