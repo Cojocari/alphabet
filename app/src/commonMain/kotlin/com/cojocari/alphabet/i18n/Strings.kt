@@ -148,6 +148,23 @@ interface Strings {
     val gameShapes: String
     val gameFreeDraw: String
 
+    // ---- Experiments ----
+    val worldExperiments: String
+    val expMixColors: String
+    val expFloatSink: String
+    val expMagnets: String
+    val expShadows: String
+    val expHotCold: String
+    val expSounds: String
+    val expGrowing: String
+    val expDayNight: String
+    /** Instruction shown at the top of each experiment screen. */
+    val expTryIt: String
+    /** Warning shown when a real-life experiment would be messy. */
+    val expWarningMessy: String
+    /** Warning shown when a real-life experiment needs adult supervision. */
+    val expWarningAdult: String
+
     // ---- Animals ----
     val worldAnimals: String
     val gameFarmAnimals: String
@@ -350,6 +367,19 @@ object EnglishStrings : Strings {
     override val gameColors = "Colors"
     override val gameShapes = "Shapes"
     override val gameFreeDraw = "Free draw"
+    override val worldExperiments = "Experiments"
+    override val expMixColors = "Mix colors"
+    override val expFloatSink = "Float or sink"
+    override val expMagnets = "Magnets"
+    override val expShadows = "Shadows"
+    override val expHotCold = "Hot & cold"
+    override val expSounds = "Sounds"
+    override val expGrowing = "Growing"
+    override val expDayNight = "Day & night"
+    override val expTryIt = "Tap to try!"
+    override val expWarningMessy = "🎨 This can be messy! Ask a grown-up first."
+    override val expWarningAdult = "⚠️ Don't try this alone! Ask a grown-up."
+
     override val worldAnimals = "Animals"
     override val gameFarmAnimals = "Farm & pets"
     override val gameWildAnimals = "Wild"
@@ -579,6 +609,19 @@ object RomanianStrings : Strings {
     override val gameColors = "Culori"
     override val gameShapes = "Forme"
     override val gameFreeDraw = "Desen liber"
+    override val worldExperiments = "Experimente"
+    override val expMixColors = "Amestecă culori"
+    override val expFloatSink = "Plutește sau se scufundă"
+    override val expMagnets = "Magneți"
+    override val expShadows = "Umbre"
+    override val expHotCold = "Cald și rece"
+    override val expSounds = "Sunete"
+    override val expGrowing = "Crește o plantă"
+    override val expDayNight = "Zi și noapte"
+    override val expTryIt = "Atinge ca să încerci!"
+    override val expWarningMessy = "🎨 Se poate murdări! Cere ajutorul unui adult."
+    override val expWarningAdult = "⚠️ Nu încerca singur! Cere ajutorul unui adult."
+
     override val worldAnimals = "Animale"
     override val gameFarmAnimals = "Domestice"
     override val gameWildAnimals = "Sălbatice"
