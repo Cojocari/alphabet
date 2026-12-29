@@ -65,6 +65,7 @@ import com.cojocari.alphabet.data.Animal
 import com.cojocari.alphabet.data.DemoWildAnimals
 import com.cojocari.alphabet.data.Habitat
 import com.cojocari.alphabet.i18n.LocalLanguage
+import com.cojocari.alphabet.ui.components.FitText
 import com.cojocari.alphabet.ui.components.LocalGameAccess
 import com.cojocari.alphabet.ui.components.FeltAnimalPicture
 import com.cojocari.alphabet.ui.components.FeltColors
@@ -329,12 +330,13 @@ private fun AnimalDetail(
                     FeltSpeechBubble(
                         modifier = Modifier.graphicsLayer { scaleX = pop; scaleY = pop },
                     ) {
-                        Text(
+                        // Shrinks rather than break "Cock-a-doodle-doo!" in the middle of a word.
+                        FitText(
                             t.animalSound(a),
                             fontSize = if (short) 28.sp else 40.sp,
                             fontWeight = FontWeight.Black,
                             color = a.color,
-                            textAlign = TextAlign.Center,
+                            maxLines = 2,
                             modifier = Modifier.padding(horizontal = 30.dp, vertical = 12.dp),
                         )
                     }

@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.sp
 import com.cojocari.alphabet.audio.LocalSpeaker
 import com.cojocari.alphabet.audio.LocalSfx
 import com.cojocari.alphabet.i18n.LocalLanguage
+import com.cojocari.alphabet.ui.components.FitText
 import com.cojocari.alphabet.ui.components.FeltColors
 import com.cojocari.alphabet.ui.components.TopBar
 import com.cojocari.alphabet.ui.components.bouncyClick
@@ -111,7 +112,7 @@ fun SoundsScreen(onBack: () -> Unit) {
                             .background(Color(0xFFFFF3E0))
                             .padding(horizontal = 24.dp, vertical = 12.dp),
                     ) {
-                        Text(
+                        FitText(
                             lastSound!!,
                             fontSize = 32.sp,
                             fontWeight = FontWeight.Black,
