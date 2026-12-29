@@ -40,6 +40,26 @@ for kind in phone tablet; do
   xcrun simctl status_bar "$udid" override --time 9:41 --dataNetwork wifi --wifiMode active --wifiBars 3 \
     --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100 || true
   xcrun simctl install "$udid" "$app"
+  if [ -n "$DIAGNOSE" ]; then # Codemagic "iOS start check": how the app starts here, readable in the log, then stop
+    xcodebuild -version
+    for args in "" "-demo YES -route home"; do
+      xcrun simctl terminate "$udid" com.cojocari.alphabet 2>/dev/null || true
+      xcrun simctl launch --stdout=/tmp/app.out --stderr=/tmp/app.err "$udid" com.cojocari.alphabet $args || true
+      for wait in 15 45; do
+        sleep $wait
+        xcrun simctl spawn "$udid" launchctl list | grep cojocari || echo "app not running"
+        xcrun simctl io "$udid" screenshot /tmp/s.png > /dev/null 2>&1
+        sips -s format jpeg -s formatOptions 45 --resampleWidth 220 /tmp/s.png --out /tmp/s.jpg > /dev/null
+        echo "PICTURE[$args][$wait]:$(base64 -i /tmp/s.jpg | tr -d '\n'):END"
+      done
+      echo "--- app output"; head -c 3000 /tmp/app.out; head -c 3000 /tmp/app.err; echo
+    done
+    echo "--- system log"
+    xcrun simctl spawn "$udid" log show --last 3m --style compact --predicate 'process == "CleverOwl" AND (messageType == error OR messageType == fault)' | cut -c1-300 | tail -25
+    ls ~/Library/Logs/DiagnosticReports | tail -5
+    for f in ~/Library/Logs/DiagnosticReports/CleverOwl*; do [ -e "$f" ] && head -c 5000 "$f"; done
+    exit 0
+  fi
   for lang in en ro; do
     language=English; [ $lang = ro ] && language=Romanian
     shot() { # name, then launch arguments

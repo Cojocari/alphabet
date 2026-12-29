@@ -86,3 +86,28 @@ workflows:
         script: bash branding/shots-ios.sh
     artifacts:
       - shots/*.png
+
+  # Starts the app once in the newest simulator and prints its messages and small pictures into the log.
+  ios-start-check:
+    name: iOS start check
+    instance_type: mac_mini_m2
+    max_build_duration: 40
+    environment:
+      java: 17
+      xcode: latest
+      vars:
+        DIAGNOSE: "1"
+    cache:
+      cache_paths:
+        - ~/.konan
+        - ~/.gradle/caches
+        - ~/.gradle/wrapper
+    scripts:
+      - name: Tools
+        script: brew install xcodegen ffmpeg
+      - name: Prepare sounds and generate the Xcode project
+        script: |
+          sh iosApp/scripts/prepare-resources.sh
+          cd iosApp && xcodegen generate
+      - name: Build and start the app once
+        script: bash branding/shots-ios.sh
