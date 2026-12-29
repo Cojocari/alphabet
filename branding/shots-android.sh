@@ -26,12 +26,12 @@ for kind in phone tablet; do
     done <<LIST
 home home 0
 story30-3 story:30 3
-map story 0
 trace game:TraceUpper 0
 letters world:Letters 0
 house house 0
 balloons game:LetterBalloons 0
 experiments world:Experiments 0
+lava exp:LavaLamp 4
 LIST
   done
 done

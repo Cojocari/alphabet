@@ -127,9 +127,9 @@ felt, e.g. in the sticker album). In v5.1 (5.0 was tagged before it; the store r
 **v5.2 (versionCode 17), 2026-12-29:** home screen redesign (design A1: calm linen, big Hupi, felt world buttons,
 no scene background) and the new Experiments world (8 interactive science experiments for ages 2–6, all free, no
 story mode, no difficulty levels): Mix Colors, Float or Sink, Magnets, Shadows, Hot & Cold, Sounds, Growing,
-Day & Night. In review on both stores on 2026-12-29. **Those 8 mini-games are gone from the code after 5.2** (next section).
+Day & Night. Withdrawn from review on 2026-12-29, never released. **Those 8 mini-games are gone from the code after 5.2** (next section).
 
-## 2026-12-29, branch `home-experiments`: 50 real experiments to do at home (after 5.2, no version yet)
+## 2026-12-29, branch `home-experiments`: 50 real experiments to do at home (released as v5.3, versionCode 18)
 - The owner's call: the Experiments world is a list of **real experiments for the kitchen table** (salt lava lamp, volcano,
   magic milk…), not mini-games. **Text only, no voice** (never call `speaker` there), in its own bright flat cartoon style, not felt.
 - `ui/experiments/Experiments.kt`: `Exp` (50, in screen order; the first `FreeExperiments` = 10 are free, the rest open with
@@ -138,8 +138,8 @@ Day & Night. In review on both stores on 2026-12-29. **Those 8 mini-games are go
 - The moving pictures are drawn in code (`ExperimentScenes*.kt`, helpers in `ExperimentArt.kt` / `ExperimentThings.kt`): each
   is a function of the step and how far the step is (0..1), on a 1000x1000 stage with the table at 860. No video, no library.
 - Pages: 0 = what you need, 1..n = steps, n+1 = Wow. Debug route: `--es route exp:LavaLamp --ei step 2`.
-- Nobody has tried the 50 experiments by hand yet. Before the release: store texts and screenshots (they describe the old 8),
-  website, reels.
+- Nobody has tried the 50 experiments by hand yet. Store texts, screenshots (grid and lava lamp as 2 and 3) and
+  reels changed for v5.3; the experiments are text only, so the texts say the games and the story are spoken, not everything.
 
 ## 2026-11-22, iOS port (merged into `develop` in v4.2)
 - iOS port (Kotlin Multiplatform, see `docs/ios.md`). GitHub Actions builds it, takes simulator screenshots

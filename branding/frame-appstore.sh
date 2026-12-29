@@ -25,13 +25,13 @@ page() { perl branding/frame-page.pl branding/appstore-frame.html "$@"; } # page
 
 # Order and captions as on Google Play (docs/store-listing.md): number|raw shot|English|Romanian
 captions="1|home|Learn through play: letters, numbers, reading|Învață jucându-te: litere, cifre, citire
-2|$story|Hupi's Adventure: teach Hupi and learn along|Aventura lui Hupi: îl înveți pe Hupi și înveți și tu
-3|map|7 story chapters, step by step|7 capitole de poveste, pas cu pas
-4|trace|Trace letters and numbers with helpful arrows|Scrie literele și cifrele cu săgeți ajutătoare
-5|letters|\"Learn with Hupi\" in every world|„Învață cu Hupi” în fiecare lume
-6|house|See what your child has learned|Vezi ce a învățat copilul
-7|balloons|24 games on 3 levels|24 de jocuri, pe 3 niveluri
-8|animals|28 animals with real sounds|28 de animale cu sunete reale"
+2|experiments|50 experiments to do at home|50 de experimente de făcut acasă
+3|lava|Step by step, with a grown-up|Pas cu pas, împreună cu un adult
+4|$story|Hupi's Adventure: teach Hupi and learn along|Aventura lui Hupi: îl înveți pe Hupi și înveți și tu
+5|trace|Trace letters and numbers with helpful arrows|Scrie literele și cifrele cu săgeți ajutătoare
+6|letters|\"Learn with Hupi\" in every world|„Învață cu Hupi” în fiecare lume
+7|house|See what your child has learned|Vezi ce a învățat copilul
+8|balloons|24 games on 3 levels|24 de jocuri, pe 3 niveluri"
 
 for lang in en ro; do
   mkdir -p "$out/$lang"
