@@ -150,20 +150,6 @@ interface Strings {
 
     // ---- Experiments ----
     val worldExperiments: String
-    val expMixColors: String
-    val expFloatSink: String
-    val expMagnets: String
-    val expShadows: String
-    val expHotCold: String
-    val expSounds: String
-    val expGrowing: String
-    val expDayNight: String
-    /** Instruction shown at the top of each experiment screen. */
-    val expTryIt: String
-    /** Warning shown when a real-life experiment would be messy. */
-    val expWarningMessy: String
-    /** Warning shown when a real-life experiment needs adult supervision. */
-    val expWarningAdult: String
 
     // ---- Animals ----
     val worldAnimals: String
@@ -368,17 +354,6 @@ object EnglishStrings : Strings {
     override val gameShapes = "Shapes"
     override val gameFreeDraw = "Free draw"
     override val worldExperiments = "Experiments"
-    override val expMixColors = "Mix colors"
-    override val expFloatSink = "Float or sink"
-    override val expMagnets = "Magnets"
-    override val expShadows = "Shadows"
-    override val expHotCold = "Hot & cold"
-    override val expSounds = "Sounds"
-    override val expGrowing = "Growing"
-    override val expDayNight = "Day & night"
-    override val expTryIt = "Tap to try!"
-    override val expWarningMessy = "🎨 This can be messy! Ask a grown-up first."
-    override val expWarningAdult = "⚠️ Don't try this alone! Ask a grown-up."
 
     override val worldAnimals = "Animals"
     override val gameFarmAnimals = "Farm & pets"
@@ -420,6 +395,7 @@ object EnglishStrings : Strings {
     override val demoEndBody = "That was the free try. Ask a grown-up to unlock this game and all the others."
     override val paywallFeatures = listOf(
         "🎮  All 24 games in 7 worlds, with 28 animal sounds",
+        "🧪  All 50 science experiments to do at home",
         "⭐  Easy, Medium and Hard levels in every game",
         "🇷🇴🇬🇧  Romanian and English",
         "🎁  Every future game and update, free",
@@ -610,17 +586,6 @@ object RomanianStrings : Strings {
     override val gameShapes = "Forme"
     override val gameFreeDraw = "Desen liber"
     override val worldExperiments = "Experimente"
-    override val expMixColors = "Amestecă culori"
-    override val expFloatSink = "Plutește sau se scufundă"
-    override val expMagnets = "Magneți"
-    override val expShadows = "Umbre"
-    override val expHotCold = "Cald și rece"
-    override val expSounds = "Sunete"
-    override val expGrowing = "Crește o plantă"
-    override val expDayNight = "Zi și noapte"
-    override val expTryIt = "Atinge ca să încerci!"
-    override val expWarningMessy = "🎨 Se poate murdări! Cere ajutorul unui adult."
-    override val expWarningAdult = "⚠️ Nu încerca singur! Cere ajutorul unui adult."
 
     override val worldAnimals = "Animale"
     override val gameFarmAnimals = "Domestice"
@@ -663,6 +628,7 @@ object RomanianStrings : Strings {
     override val demoEndBody = "Aceasta a fost încercarea gratuită. Roagă un adult să deblocheze acest joc și toate celelalte."
     override val paywallFeatures = listOf(
         "🎮  Toate cele 24 de jocuri din 7 lumi, cu 28 de sunete de animale",
+        "🧪  Toate cele 50 de experimente de făcut acasă",
         "⭐  Nivel ușor, mediu și greu în fiecare joc",
         "🇷🇴🇬🇧  Română și engleză",
         "🎁  Toate jocurile și actualizările viitoare, gratuit",

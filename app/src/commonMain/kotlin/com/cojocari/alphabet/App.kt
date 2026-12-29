@@ -42,6 +42,9 @@ import com.cojocari.alphabet.ui.WorldScreen
 import com.cojocari.alphabet.ui.components.LinenBackground
 import com.cojocari.alphabet.ui.components.LocalGoHome
 import com.cojocari.alphabet.ui.parent.ParentGate
+import com.cojocari.alphabet.ui.experiments.Exp
+import com.cojocari.alphabet.ui.experiments.ExperimentScreen
+import com.cojocari.alphabet.ui.experiments.ExperimentsScreen
 import com.cojocari.alphabet.ui.parent.ParentScreen
 import com.cojocari.alphabet.ui.storyPath
 import com.cojocari.alphabet.ui.world
@@ -49,10 +52,12 @@ import com.cojocari.alphabet.ui.theme.AlphabetTheme
 
 /**
  * Where the app is. Kept as a plain string so it survives rotation:
- * "home", "world:Letters", "game:Add", "path:Letters", "path:Letters/15", "stickers" or "parent".
+ * "home", "world:Letters", "game:Add", "exp:LavaLamp", "path:Letters", "path:Letters/15", "stickers" or "parent".
  */
 private fun worldOf(route: String) = route.removePrefix("world:").let { n -> World.entries.firstOrNull { it.name == n } }
 private fun gameOf(route: String) = route.removePrefix("game:").let { n -> GameId.entries.firstOrNull { it.name == n } }
+
+private fun expOf(route: String) = route.removePrefix("exp:").let { n -> Exp.entries.firstOrNull { it.name == n } }
 
 /** "path:Letters" is a world's story path, "path:Letters/15" a scene played from it. */
 private fun pathWorldOf(route: String) = route.removePrefix("path:").substringBefore('/').let { n -> World.entries.firstOrNull { it.name == n } }
@@ -119,6 +124,7 @@ fun CleverOwlApp(
                     when {
                         gate -> gate = false
                         route.startsWith("game:") -> route = gameOf(route)?.let { "world:${it.world.name}" } ?: "home"
+                        route.startsWith("exp:") -> route = "world:Experiments"
                         route == "scene" -> route = "stickers"
                         route.startsWith("story:") || route == "house" -> route = "story"
                         route.startsWith("path:") -> route =
@@ -184,6 +190,14 @@ fun CleverOwlApp(
                                     )
                                 }
                             }
+                            current == "world:Experiments" -> ExperimentsScreen(
+                                title = World.Experiments.label(language.strings),
+                                onBack = goHome,
+                                onOpen = { route = "exp:${it.name}" },
+                                onLocked = openUnlock,
+                            )
+                            current.startsWith("exp:") && expOf(current) != null ->
+                                ExperimentScreen(expOf(current)!!, onBack = { route = "world:Experiments" }, startPage = startStep)
                             current.startsWith("world:") && worldOf(current) != null -> {
                                 val world = worldOf(current)!!
                                 WorldScreen(

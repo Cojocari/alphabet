@@ -69,15 +69,6 @@ enum class GameId(val emoji: String, val label: (Strings) -> String) {
     AnimalsFarm("🐄", { it.gameFarmAnimals }),
     AnimalsWild("🦁", { it.gameWildAnimals }),
     AnimalsAll("🐾", { it.gameAllAnimals }),
-
-    MixColors("🎨", { it.expMixColors }),
-    FloatSink("🌊", { it.expFloatSink }),
-    Magnets("🧲", { it.expMagnets }),
-    Shadows("☀️", { it.expShadows }),
-    HotCold("🌡️", { it.expHotCold }),
-    Sounds("🔊", { it.expSounds }),
-    Growing("🌱", { it.expGrowing }),
-    DayNight("🌙", { it.expDayNight }),
 }
 
 /** The learning worlds on the home screen. */
@@ -118,10 +109,8 @@ enum class World(
     ),
     Experiments(
         "🔬", "🧪", listOf(Color(0xFF7048E8), Color(0xFF5F3DC4)), { it.worldExperiments },
-        listOf(
-            GameId.MixColors, GameId.FloatSink, GameId.Magnets, GameId.Shadows,
-            GameId.HotCold, GameId.Sounds, GameId.Growing, GameId.DayNight,
-        ),
+        // The home experiments have their own screens (ui/experiments), not mini-games.
+        emptyList(),
     ),
 }
 
@@ -133,9 +122,6 @@ enum class World(
 val FreeGames = setOf(
     GameId.LetterCards, GameId.NumberCards, GameId.ReadPicture,
     GameId.TraceUpper, GameId.Add, GameId.FreeDraw, GameId.AnimalsFarm,
-    // All experiments are free: they're not part of the story or the unlock.
-    GameId.MixColors, GameId.FloatSink, GameId.Magnets, GameId.Shadows,
-    GameId.HotCold, GameId.Sounds, GameId.Growing, GameId.DayNight,
 )
 
 val GameId.isFree: Boolean get() = this in FreeGames
@@ -272,15 +258,6 @@ fun GameContent(id: GameId, onBack: () -> Unit, onUnlock: () -> Unit) {
             GameId.AnimalsFarm -> AnimalsScreen(onBack, Animals.filter { it.habitat == Habitat.Farm }, t.gameFarmAnimals, id.emoji)
             GameId.AnimalsWild -> AnimalsScreen(onBack, Animals.filter { it.habitat == Habitat.Wild }, t.gameWildAnimals, id.emoji)
             GameId.AnimalsAll -> AnimalsScreen(onBack, Animals, t.worldAnimals, id.emoji)
-
-            GameId.MixColors -> com.cojocari.alphabet.ui.experiments.MixColorsScreen(onBack)
-            GameId.FloatSink -> com.cojocari.alphabet.ui.experiments.FloatSinkScreen(onBack)
-            GameId.Magnets -> com.cojocari.alphabet.ui.experiments.MagnetsScreen(onBack)
-            GameId.Shadows -> com.cojocari.alphabet.ui.experiments.ShadowsScreen(onBack)
-            GameId.HotCold -> com.cojocari.alphabet.ui.experiments.HotColdScreen(onBack)
-            GameId.Sounds -> com.cojocari.alphabet.ui.experiments.SoundsScreen(onBack)
-            GameId.Growing -> com.cojocari.alphabet.ui.experiments.GrowingScreen(onBack)
-            GameId.DayNight -> com.cojocari.alphabet.ui.experiments.DayNightScreen(onBack)
         }
     }
 }
@@ -291,6 +268,4 @@ val GameId.hasLevels: Boolean
     get() = this !in setOf(
         GameId.LetterCards, GameId.NumberCards, GameId.FreeDraw,
         GameId.AnimalsFarm, GameId.AnimalsWild, GameId.AnimalsAll,
-        GameId.MixColors, GameId.FloatSink, GameId.Magnets, GameId.Shadows,
-        GameId.HotCold, GameId.Sounds, GameId.Growing, GameId.DayNight,
     )

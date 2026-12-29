@@ -641,14 +641,6 @@ private fun gameIcon(game: GameId): DrawableResource = when (game) {
     GameId.AnimalsFarm -> Res.drawable.icon_cow
     GameId.AnimalsWild -> Res.drawable.icon_lion
     GameId.AnimalsAll -> Res.drawable.icon_animals_all
-    GameId.MixColors -> Res.drawable.icon_rainbow
-    GameId.FloatSink -> Res.drawable.icon_fish
-    GameId.Magnets -> Res.drawable.icon_key
-    GameId.Shadows -> Res.drawable.icon_sun
-    GameId.HotCold -> Res.drawable.icon_ice_cream
-    GameId.Sounds -> Res.drawable.icon_music
-    GameId.Growing -> Res.drawable.icon_flower
-    GameId.DayNight -> Res.drawable.icon_moon
 }
 
 /**
