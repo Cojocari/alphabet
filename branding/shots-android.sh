@@ -19,10 +19,16 @@ for kind in phone tablet; do
     MSYS_NO_PATHCONV=1 $ADB shell "run-as com.cojocari.alphabet cp /data/local/tmp/settings.xml shared_prefs/settings.xml"
     $ADB shell run-as com.cojocari.alphabet cat shared_prefs/settings.xml | grep -q $L || { echo "language not set to $L"; exit 1; }
     while read name route step; do
-      $ADB shell am start -S -n com.cojocari.alphabet/.MainActivity --ez demo true --es route "$route" --ei step $step >/dev/null </dev/null
-      sleep 13
-      $ADB exec-out screencap -p </dev/null > $out/$lang-$kind-$name.png
-      echo "$lang-$kind-$name $(stat -c %s $out/$lang-$kind-$name.png)"
+      shot=$out/$lang-$kind-$name.png; n=0
+      # -W waits for the app's own window, so the launcher behind it is never taken for the app.
+      $ADB shell am start -S -W -n com.cojocari.alphabet/.MainActivity --ez demo true --es route "$route" --ei step $step >/dev/null </dev/null
+      # The loading screen is a flat colour, so a small file: wait for two real pictures in a row, then 4 s for the entrance animations.
+      for i in $(seq 1 40); do sleep 1; $ADB exec-out screencap -p </dev/null > $shot
+        if [ $(stat -c %s $shot) -gt 300000 ]; then n=$((n+1)); else n=0; fi; [ $n = 2 ] && break; done
+      sleep 4
+      $ADB exec-out screencap -p </dev/null > $shot
+      size=$(stat -c %s $shot); note=; [ $size -gt 300000 ] || note=BLANK
+      echo "$lang-$kind-$name $size $note"
     done <<LIST
 home home 0
 story30-3 story:30 3

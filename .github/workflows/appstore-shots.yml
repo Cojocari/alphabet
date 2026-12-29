@@ -4,7 +4,7 @@
 # ci-appstore-shots branch. They are framed with captions afterwards (branding/appstore-frame.html, see
 # docs/ios.md). The "unlock" shot (without the purchase) is the in-app purchase's review screenshot.
 # Starts by hand (Actions → App Store screenshots → Run workflow) or when this file changes
-# (last change: the 50 home experiments, 2026-12-29).
+# (last change: the 50 home experiments, 2026-12-29; second run, GitHub had no free Mac).
 name: App Store screenshots
 
 on:
