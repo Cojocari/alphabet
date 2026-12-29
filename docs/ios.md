@@ -62,3 +62,10 @@ the file changes) takes them raw on an iPhone 6.9″ (1320×2868, Apple's requir
 `sh branding/frame-appstore.sh` adds captions and writes `branding/screenshots/appstore/{en,ro}/`. Check the
 result: if the app crashes at launch, every shot shows the simulator's home screen (it happened once, when the
 demo progress asked a chapter's show for lessons; `DemoProgressTest` guards it now).
+
+## White screen in Codemagic's simulator (30 December 2026)
+
+In the iOS 27.2 simulator on Codemagic (Xcode 27.2, virtual M2) the app starts and runs without errors but draws nothing,
+also when its SDK version is set back to 26.0. On GitHub's `macos-15` the same commit draws every screen. 5.1 and 5.3 were both built
+with SDK 24B8118 and Compose Multiplatform 1.9.3. The cause isn't known; 5.3 (19.6) was not tried on a real iPhone before it was sent for review.
+So take the App Store screenshots with GitHub Actions; Codemagic's *iOS start check* repeats this test.
