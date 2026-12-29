@@ -5,7 +5,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -21,13 +20,11 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,9 +38,6 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -57,16 +51,14 @@ import androidx.compose.ui.semantics.semantics
 import com.cojocari.alphabet.audio.LocalSfx
 import com.cojocari.alphabet.audio.LocalSpeaker
 import com.cojocari.alphabet.data.LocalProgress
-import com.cojocari.alphabet.i18n.Language
 import com.cojocari.alphabet.i18n.LocalLanguage
-import com.cojocari.alphabet.ui.components.FeltBunny
+import com.cojocari.alphabet.ui.components.FeltBlocks
 import com.cojocari.alphabet.ui.components.FeltColors
-import com.cojocari.alphabet.ui.components.FeltFox
-import com.cojocari.alphabet.ui.components.FeltHedgehog
 import com.cojocari.alphabet.ui.components.FeltHupi
 import com.cojocari.alphabet.ui.components.FeltIcon
 import com.cojocari.alphabet.ui.components.FeltPatchImage
-import com.cojocari.alphabet.ui.components.FeltSceneBackground
+import com.cojocari.alphabet.ui.components.FeltPillow
+import com.cojocari.alphabet.ui.components.FeltPlayTriangle
 import com.cojocari.alphabet.resources.Res
 import com.cojocari.alphabet.resources.patch_square
 import com.cojocari.alphabet.resources.icon_abacus
@@ -81,16 +73,23 @@ import com.cojocari.alphabet.resources.icon_compare
 import com.cojocari.alphabet.resources.icon_count
 import com.cojocari.alphabet.resources.icon_cow
 import com.cojocari.alphabet.resources.icon_find
+import com.cojocari.alphabet.resources.icon_fish
+import com.cojocari.alphabet.resources.icon_flower
 import com.cojocari.alphabet.resources.icon_gear
 import com.cojocari.alphabet.resources.icon_gift
 import com.cojocari.alphabet.resources.icon_grapes
+import com.cojocari.alphabet.resources.icon_ice_cream
 import com.cojocari.alphabet.resources.icon_lion
+import com.cojocari.alphabet.resources.icon_key
 import com.cojocari.alphabet.resources.icon_memory
+import com.cojocari.alphabet.resources.icon_moon
+import com.cojocari.alphabet.resources.icon_music
 import com.cojocari.alphabet.resources.icon_paint
 import com.cojocari.alphabet.resources.icon_palette
 import com.cojocari.alphabet.resources.icon_paw
 import com.cojocari.alphabet.resources.icon_pencil
 import com.cojocari.alphabet.resources.icon_read_picture
+import com.cojocari.alphabet.resources.icon_rocket
 import com.cojocari.alphabet.resources.icon_rainbow
 import com.cojocari.alphabet.resources.icon_speaker
 import com.cojocari.alphabet.resources.icon_spell
@@ -98,24 +97,33 @@ import com.cojocari.alphabet.resources.icon_star
 import com.cojocari.alphabet.resources.shape_circle
 import com.cojocari.alphabet.resources.shape_star
 import com.cojocari.alphabet.resources.icon_subtract
+import com.cojocari.alphabet.resources.icon_sun
 import com.cojocari.alphabet.resources.icon_trace_big
 import com.cojocari.alphabet.resources.icon_trace_small
 import com.cojocari.alphabet.resources.icon_which_word
 import org.jetbrains.compose.resources.DrawableResource
+import com.cojocari.alphabet.ui.components.FitText
 import com.cojocari.alphabet.ui.components.TopBar
+import com.cojocari.alphabet.ui.components.asFixedSp
 import com.cojocari.alphabet.ui.components.stitchedBorder
 import com.cojocari.alphabet.ui.components.stitchedRing
 import com.cojocari.alphabet.ui.components.isCompactWidth
 import com.cojocari.alphabet.ui.components.bouncyClick
 import com.cojocari.alphabet.ui.theme.Ink
 
+/**
+ * The first screen (design A1, picked by Adrian 2026-12-15): a big Hupi in front of his adventure,
+ * the seven worlds as felt buttons and nothing in the background. The stars open the sticker book;
+ * language and settings are in the grown-ups' corner (the small gear).
+ *
+ * Every size is a share of the window, so everything fits without scrolling on any phone or tablet.
+ */
 @Composable
 fun HomeScreen(
     onWorld: (World) -> Unit,
     onStory: () -> Unit,
     onStickers: () -> Unit,
     onParent: () -> Unit,
-    onLanguage: (Language) -> Unit,
 ) {
     val speaker = LocalSpeaker.current
     val sfx = LocalSfx.current
@@ -126,469 +134,291 @@ fun HomeScreen(
     LaunchedEffect(language) { speaker.say(t.greet(progress.childName)) }
     // Quiet music box on home only; it stops when leaving for a game/story.
     com.cojocari.alphabet.audio.FeltMusic(progress.soundEffects)
-    val roomy = com.cojocari.alphabet.ui.components.windowWidthDp() >= 600
-    val anim = rememberInfiniteTransition(label = "home")
-    val giftWiggle by anim.animateFloat(-12f, 12f, infiniteRepeatable(tween(300), RepeatMode.Reverse), label = "gift")
 
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        // Wide screens (landscape tablet / iPad) get the wide felt scene and a
-        // side-by-side greeting; portrait keeps the tall scene and layout.
-        val wide = maxWidth > maxHeight
-        val shortScreen = maxHeight < 560.dp
-        FeltSceneBackground(wide = wide)
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        // Top bar: stars & sticker book on the left; language and grown-ups on the right.
-        // Phones get smaller buttons so the row fits (an iPhone 17 Pro is 402 dp wide).
-        val compact = isCompactWidth()
-        val gap = if (compact) 6.dp else 10.dp
-        val circle = if (compact) 48.dp else 56.dp
-        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Row(
-                modifier = Modifier
-                    .shadow(4.dp, RoundedCornerShape(32.dp))
-                    .clip(RoundedCornerShape(32.dp))
-                    .background(FeltColors.Cream)
-                    .stitchedBorder(color = FeltColors.LinenDark, corner = 32.dp, inset = 4.dp)
-                    .bouncyClick { sfx.tap(); onStickers() }
-                    .padding(horizontal = if (compact) 12.dp else 18.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text("📒", fontSize = if (compact) 26.sp else 32.sp)
-                Spacer(Modifier.width(8.dp))
-                FeltIcon(Res.drawable.icon_star, Modifier.size(30.dp))
-                Text(
-                    "${progress.stars}",
-                    fontSize = 26.sp,
-                    fontWeight = FontWeight.Black,
-                    color = Color(0xFFF77F00),
-                    modifier = Modifier.padding(start = 4.dp),
-                )
-            }
-            // Day streak.
-            if (roomy && progress.streak > 0) {
-                Row(
-                    modifier = Modifier
-                        .padding(start = 10.dp)
-                        .shadow(4.dp, RoundedCornerShape(32.dp))
-                        .clip(RoundedCornerShape(32.dp))
-                        .background(FeltColors.Cream)
-                        .stitchedBorder(color = FeltColors.LinenDark, corner = 32.dp, inset = 4.dp)
-                        .bouncyClick { sfx.tap(); speaker.say(t.streak(progress.streak)) }
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text("🔥", fontSize = 26.sp)
-                    Text(
-                        "${progress.streak}",
-                        fontSize = 26.sp,
-                        fontWeight = FontWeight.Black,
-                        color = Color(0xFFE63946),
-                        modifier = Modifier.padding(start = 4.dp),
-                    )
-                }
-            }
-            // Today's gift, wiggling until it's opened.
-            if (progress.giftAvailable) {
-                Box(
-                    modifier = Modifier
-                        .padding(start = gap)
-                        .size(if (compact) 52.dp else 60.dp)
-                        .rotate(giftWiggle)
-                        .bouncyClick {
-                            sfx.fanfare()
-                            speaker.say(t.giftOpened)
-                            progress.openGift()
-                        },
-                    contentAlignment = Alignment.Center,
-                ) { FeltIcon(Res.drawable.icon_gift, Modifier.size(if (compact) 44.dp else 52.dp)) }
-            }
-            Spacer(Modifier.weight(1f))
-            // No second Hupi here: the big Hupi beside the greeting below is
-            // the tap-for-a-friendly-word mascot.
-            Language.entries.forEach { lang ->
-                val isSelected = lang == language
-                Box(
-                    modifier = Modifier
-                        .padding(start = gap)
-                        .size(circle)
-                        .clip(CircleShape)
-                        .background(if (isSelected) FeltColors.Cream else Color.Transparent)
-                        .stitchedRing(color = if (isSelected) FeltColors.Sky else Color.Transparent)
-                        .border(if (isSelected) 4.dp else 0.dp, FeltColors.Sky, CircleShape)
-                        .alpha(if (isSelected) 1f else 0.45f)
-                        .bouncyClick { if (!isSelected) onLanguage(lang) },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(lang.flag, fontSize = if (compact) 26.sp else 30.sp)
-                }
-            }
-            Box(
-                modifier = Modifier
-                    .padding(start = gap)
-                    .size(circle)
-                    .clip(CircleShape)
-                    .background(FeltColors.Cream)
-                    .stitchedRing(color = FeltColors.LinenDark)
-                    .bouncyClick(onParent),
-                contentAlignment = Alignment.Center,
-            ) {
-                FeltIcon(Res.drawable.icon_gear, Modifier.size(if (compact) 34.dp else 40.dp))
-            }
+    val openStory = {
+        sfx.tap()
+        speaker.say(language.story.title)
+        onStory()
+    }
+    val talk = { speaker.say(t.mascotLines.random()) }
+    val worldButton: @Composable (World, Dp, Dp, Boolean) -> Unit = { world, width, height, wide ->
+        WorldButton(world, world.label(t), width, height, wide) {
+            feltSounds.pop()
+            speaker.say(world.label(t))
+            onWorld(world)
         }
+    }
 
+    // A calmer, lighter linen than on the other screens, with no scenery: nothing competes with the buttons.
+    Box(Modifier.fillMaxSize().background(Color(0xFFFBF1E3).copy(alpha = 0.6f)))
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 10.dp)) {
+        HomeTopBar(onStickers, onParent)
         if (!speaker.hasVoice) {
             Text(t.missingVoice, fontSize = 16.sp, color = Ink, modifier = Modifier.padding(top = 6.dp))
         }
-
-        // Hupi's greeting, design 3 (Adrian's pick from mockups): no speech
-        // bubble. The hello is live text, each letter a different felt
-        // colour, extra-bold, tilted a touch with a soft shadow so it feels
-        // like stitched felt letters; the question sits below in warm brown
-        // on a soft white cloud patch. Same t.greet words and voice, split
-        // for presentation only. Smaller on short landscape phones; the
-        // hello shrinks for long names so it always fits on one line.
-        // Adrian: the greeting elements are centred on screen (same centre
-        // axis as the adventure banner below) in every layout. Hupi and his
-        // friends overlay the end of the greeting box instead of sitting in
-        // a row beside it, so they no longer pull the text off centre and
-        // the greeting keeps its height (the worlds below still fit).
-        val phonePortrait = !wide && !shortScreen && compact
-        val greeting: @Composable (Modifier) -> Unit = { greetingModifier ->
-            val words = t.greet(progress.childName)
-            val split = words.indexOfFirst { it == '!' || it == '.' }
-            val hello = if (split >= 0) words.substring(0, split + 1) else words
-            val question = if (split >= 0) words.substring(split + 1).trim() else ""
-            val baseHello = when { shortScreen -> 30f; phonePortrait -> 34f; roomy -> 46f; else -> 38f }
-            val helloSize = (baseHello * (12f / hello.length.coerceAtLeast(12)))
-                .coerceAtLeast(if (shortScreen) 20f else 24f).sp
-            val questionSize = when { shortScreen || phonePortrait -> 16.sp; roomy -> 22.sp; else -> 19.sp }
-            // Real vivid colours (Adrian: dusty tones were hard to see):
-            // true red, orange, deep yellow (readable on cream), green,
-            // blue, purple, pink. Cream halo keeps them popping on linen.
-            val letterColors = listOf(
-                Color(0xFFE53935), Color(0xFFFB8C00), Color(0xFFF9A825),
-                Color(0xFF2E9E4F), Color(0xFF1E88E5), Color(0xFF7B1FA2),
-                Color(0xFFD81B60),
-            )
-            Column(
-                modifier = greetingModifier.padding(top = if (shortScreen) 4.dp else 8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Row(
-                    modifier = Modifier.semantics { contentDescription = hello },
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    var letterIndex = 0
-                    hello.forEach { ch ->
-                        if (ch == ' ') {
-                            Spacer(Modifier.width((helloSize.value * 0.34f).dp))
-                        } else {
-                            val i = letterIndex++
-                            // Cream halo copy behind each letter, so it reads
-                            // as a felt cut-out stitched onto the scene.
-                            Box(
-                                modifier = Modifier
-                                    .offset(y = if (i % 2 == 0) (-1).dp else 1.dp)
-                                    .rotate(if (i % 2 == 0) -1.5f else 1.5f),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text(
-                                    ch.toString(),
-                                    fontSize = helloSize,
-                                    lineHeight = helloSize * 1.1f,
-                                    fontWeight = FontWeight.Black,
-                                    color = FeltColors.Cream,
-                                    style = TextStyle(
-                                        shadow = Shadow(
-                                            color = FeltColors.Cream,
-                                            offset = Offset(0f, 0f),
-                                            blurRadius = 9f,
-                                        ),
-                                    ),
-                                )
-                                Text(
-                                    ch.toString(),
-                                    fontSize = helloSize,
-                                    lineHeight = helloSize * 1.1f,
-                                    fontWeight = FontWeight.Black,
-                                    color = letterColors[i % letterColors.size],
-                                    style = TextStyle(
-                                        shadow = Shadow(
-                                            color = FeltColors.Ink.copy(alpha = 0.30f),
-                                            offset = Offset(0f, 2f),
-                                            blurRadius = 2f,
-                                        ),
-                                    ),
-                                )
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+            val w = maxWidth
+            val h = maxHeight
+            val gap = if (w < 480.dp) 12.dp else 16.dp
+            // The first 6 worlds go in a 2×3 or 3×2 grid; Animals and Experiments are wide buttons.
+            val grid = World.entries.dropLast(2)
+            val wide1 = World.Animals
+            val wide2 = World.Experiments
+            if (w > h) {
+                // Landscape tablets: Hupi on the left, the worlds on the right.
+                val panel = w * 0.34f
+                val right = w - panel - gap * 1.5f
+                val tileHeight = (h - gap * 4) / 3.4f
+                Row(Modifier.padding(top = gap), horizontalArrangement = Arrangement.spacedBy(gap * 1.5f)) {
+                    StoryCardTall(language.story.title, panel, h - gap, openStory, talk)
+                    Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+                        grid.chunked(3).forEach { row ->
+                            Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                                row.forEach { worldButton(it, (right - gap * 2) / 3, tileHeight, false) }
                             }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                            worldButton(wide1, (right - gap) / 2, tileHeight * 0.72f, true)
+                            worldButton(wide2, (right - gap) / 2, tileHeight * 0.72f, true)
                         }
                     }
                 }
-                if (question.isNotEmpty()) {
-                    Spacer(Modifier.height(if (shortScreen) 6.dp else 10.dp))
-                    // Soft organic cloud patch drawn as one smooth shape
-                    // (rounder bumps, not a pill), cream fill, dashed
-                    // stitched border following the outline, soft shadow
-                    // from a slightly offset grey copy underneath.
-                    Box(contentAlignment = Alignment.Center) {
-                        Canvas(Modifier.matchParentSize()) {
-                            val w = size.width
-                            val h = size.height
-                            fun cloudPath(inset: Float): Path {
-                                val l = inset
-                                val r = w - inset
-                                val t = inset
-                                val b = h - inset
-                                val midY = t + (b - t) * 0.52f
-                                return Path().apply {
-                                    moveTo(l + (r - l) * 0.16f, b)
-                                    cubicTo(l, b, l, midY, l + (r - l) * 0.07f, midY - (b - t) * 0.12f)
-                                    cubicTo(l + (r - l) * 0.10f, t + (b - t) * 0.10f, l + (r - l) * 0.26f, t, l + (r - l) * 0.38f, t + (b - t) * 0.10f)
-                                    cubicTo(l + (r - l) * 0.46f, t - (b - t) * 0.02f, l + (r - l) * 0.62f, t, l + (r - l) * 0.70f, t + (b - t) * 0.14f)
-                                    cubicTo(l + (r - l) * 0.84f, t + (b - t) * 0.06f, r, t + (b - t) * 0.28f, r - (r - l) * 0.03f, midY)
-                                    cubicTo(r, b - (b - t) * 0.10f, r - (r - l) * 0.10f, b, r - (r - l) * 0.22f, b)
-                                    cubicTo(l + (r - l) * 0.62f, b + (b - t) * 0.02f, l + (r - l) * 0.34f, b, l + (r - l) * 0.16f, b)
-                                    close()
-                                }
-                            }
-                            drawPath(cloudPath(7f), FeltColors.Ink.copy(alpha = 0.14f))
-                            drawPath(cloudPath(4f), FeltColors.Cream.copy(alpha = 0.97f))
-                            drawPath(
-                                cloudPath(11f),
-                                FeltColors.LinenDark,
-                                style = Stroke(
-                                    width = 2.5f,
-                                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(9f, 7f)),
-                                ),
-                            )
+            } else {
+                val hero = minOf(h * 0.26f, w * 0.56f)
+                val tileHeight = (h - hero - gap * 5) / 4.5f
+                Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+                    StoryCard(language.story.title, w, hero, openStory, talk)
+                    grid.chunked(2).forEach { row ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                            row.forEach { worldButton(it, (w - gap) / 2, tileHeight, false) }
                         }
-                        Text(
-                            question,
-                            fontSize = questionSize,
-                            lineHeight = questionSize * 1.25f,
-                            letterSpacing = 0.3.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = FeltColors.Ink,
-                            textAlign = TextAlign.Center,
-                            maxLines = 2,
-                            modifier = Modifier.padding(
-                                horizontal = if (roomy && !shortScreen) 40.dp else if (phonePortrait) 26.dp else 32.dp,
-                                vertical = if (shortScreen) 14.dp else 18.dp,
-                            ),
-                        )
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                        worldButton(wide1, (w - gap) / 2, tileHeight * 0.82f, true)
+                        worldButton(wide2, (w - gap) / 2, tileHeight * 0.82f, true)
                     }
                 }
             }
         }
-        // Tapping Hupi says a friendly word (the old top-bar mascot line).
-        val tapHupi: @Composable (Dp) -> Unit = { size ->
-            FeltHupi(
-                Modifier
-                    .size(size)
-                    .bouncyClick { speaker.say(t.mascotLines.random()) },
-            )
-        }
-        if (shortScreen) {
-            // Short landscape phone: centred greeting, Hupi overlaid at the end, so the banner,
-            // tiles and controls stay reachable in about 400 dp of height.
-            Box(
-                modifier = Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.Center,
-            ) {
-                greeting(Modifier.widthIn(max = 520.dp))
-                Box(Modifier.align(Alignment.BottomEnd)) { tapHupi(84.dp) }
-            }
-        } else if (wide) {
-            // Landscape tablet / iPad: centred greeting, Hupi and friends overlaid at the end. Stacked, they
-            // took so much height that the second row of worlds was pushed off the screen.
-            Box(
-                modifier = Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.Center,
-            ) {
-                greeting(Modifier.widthIn(max = 560.dp))
-                Row(
-                    modifier = Modifier.align(Alignment.BottomEnd),
-                    verticalAlignment = Alignment.Bottom,
-                ) {
-                    FeltFox(Modifier.size(if (roomy) 72.dp else 60.dp))
-                    tapHupi(if (roomy) 112.dp else 100.dp)
-                    FeltBunny(Modifier.size(if (roomy) 76.dp else 64.dp))
-                    FeltHedgehog(Modifier.size(if (roomy) 62.dp else 52.dp))
-                }
-            }
-        } else if (phonePortrait) {
-            // Phone held upright: hello + cloud centred on screen, Hupi
-            // overlaid at the top end, beside the hello and in front of the sun.
-            // (At the bottom end he covered the end of the question: on a
-            // 360 dp phone the cloud is nearly as wide as the screen.)
-            // The fox, bunny and hedgehog row is left out here: it cost the height the worlds need
-            // (Hupi's friends still appear on the story banner and in the story).
-            Box(
-                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                greeting(Modifier.fillMaxWidth())
-                Box(Modifier.align(Alignment.TopEnd).padding(end = 4.dp)) { tapHupi(62.dp) }
-            }
-        } else {
-            // Portrait tablet: greeting centred at the top, Hupi and
-            // friends standing beneath it, as in Adrian's chosen mockup.
-            greeting(Modifier.fillMaxWidth())
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.Bottom,
-            ) {
-                FeltFox(Modifier.size(if (roomy) 72.dp else 60.dp))
-                tapHupi(if (roomy) 112.dp else 100.dp)
-                FeltBunny(Modifier.size(if (roomy) 76.dp else 64.dp))
-                FeltHedgehog(Modifier.size(if (roomy) 62.dp else 52.dp))
-            }
-        }
-
-        StoryBanner(roomy) {
-            sfx.tap()
-            speaker.say(language.story.title)
-            onStory()
-        }
-
-        BoxWithConstraints(
-            Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .padding(top = 14.dp)
-        ) {
-            // As many columns as gives the biggest tiles in the space that is left (judged by a tile's
-            // shorter side), so all seven worlds show at a natural size on phones and tablets alike.
-            val gap = if (maxWidth < 480.dp) 12.dp else 16.dp
-            // A count whose tiles would fall under the 104 dp minimum loses (they would overflow the screen).
-            val columns = (2..4).maxBy { c ->
-                val r = (World.entries.size + c - 1) / c
-                val w = (maxWidth - gap * (c - 1)) / c
-                val h = (maxHeight - gap * (r - 1)) / r
-                if (h < 104.dp) h.value - 1000f else minOf(w, h.coerceAtMost(360.dp)).value
-            }
-            val rows = World.entries.chunked(columns)
-            val tileWidth = (maxWidth - gap * (columns - 1)) / columns
-            // Tiles share the height that is left so every world shows without scrolling; scrolling is
-            // only a last resort below 104 dp a tile (WorldTile shrinks its icon and label to match).
-            val tileHeight = ((maxHeight - gap * (rows.size - 1)) / rows.size).coerceIn(104.dp, 360.dp)
-            // Rows of world tiles; a shorter last row is centred.
-            Column(
-                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(gap),
-            ) {
-                rows.forEach { row ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally),
-                    ) {
-                        row.forEach { world ->
-                            Box(Modifier.width(tileWidth)) {
-                                WorldTile(worldIcon(world), world.colors, world.label(t), tileWidth, tileHeight, delayIndex = world.ordinal) {
-                                    feltSounds.pop()
-                                    speaker.say(world.label(t))
-                                    onWorld(world)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
     }
 }
 
-/**
- * A big colourful felt world pillow: one felt icon, big in the middle, over
- * an opaque felt patch in the world's colour, label beneath. No duplicate
- * emoji or glyph beside the icon.
- */
+/** The grown-ups' gear on the left; the stars (sticker book), day streak and daily gift on the right. */
 @Composable
-private fun WorldTile(
-    icon: DrawableResource,
-    colors: List<Color>,
-    label: String,
-    width: Dp,
-    height: Dp,
-    delayIndex: Int,
-    onClick: () -> Unit,
-) {
-    // Sized from the tile's width as well as its height, with room kept for
-    // the label underneath, so the icon (bob and tilt included) always sits
-    // fully inside the tile and clear of the stitching on phone and tablet.
-    val iconSize = minOf(height * 0.42f, width - 44.dp, height - 58.dp)
-        .coerceIn(40.dp, 128.dp)
-    val anim = rememberInfiniteTransition(label = "tile")
-    val bob by anim.animateFloat(
-        initialValue = -6f,
-        targetValue = 6f,
-        animationSpec = infiniteRepeatable(tween(1100 + delayIndex * 130), RepeatMode.Reverse),
-        label = "bob",
-    )
-    val tilt by anim.animateFloat(
-        initialValue = -4f,
-        targetValue = 4f,
-        animationSpec = infiniteRepeatable(tween(1500 + delayIndex * 170), RepeatMode.Reverse),
-        label = "tilt",
-    )
+private fun HomeTopBar(onStickers: () -> Unit, onParent: () -> Unit) {
+    val speaker = LocalSpeaker.current
+    val sfx = LocalSfx.current
+    val progress = LocalProgress.current
+    val t = LocalLanguage.current.strings
+    val roomy = com.cojocari.alphabet.ui.components.windowWidthDp() >= 600
+    val compact = isCompactWidth()
+    val anim = rememberInfiniteTransition(label = "gift")
+    val giftWiggle by anim.animateFloat(-12f, 12f, infiniteRepeatable(tween(300), RepeatMode.Reverse), label = "gift")
+    val pill: @Composable (() -> Unit, @Composable () -> Unit) -> Unit = { onClick, content ->
+        Row(
+            modifier = Modifier
+                .clip(RoundedCornerShape(32.dp))
+                .background(FeltColors.Cream)
+                .stitchedBorder(color = FeltColors.LinenDark, corner = 32.dp, inset = 4.dp)
+                .bouncyClick { onClick() }
+                .padding(horizontal = if (compact) 14.dp else 18.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) { content() }
+    }
 
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(height)
-            .shadow(12.dp, RoundedCornerShape(36.dp))
-            .clip(RoundedCornerShape(36.dp))
-            .background(colors.first())
-            .bouncyClick(onClick)
-            .stitchedBorder(corner = 36.dp, inset = 7.dp),
-    ) {
-        // Felt patch texture under a strong colour wash, so the tile stays
-        // opaque and saturated over the scene (trees no longer show through).
-        FeltPatchImage(
-            resource = Res.drawable.patch_square,
-            tint = colors.first().copy(alpha = 0.94f),
-            modifier = Modifier.fillMaxSize(),
-        )
-        Column(
-            modifier = Modifier.fillMaxSize().padding(if (height < 130.dp) 8.dp else 14.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceEvenly,
-        ) {
-            // Reserved box a little bigger than the icon, so the bob and
-            // tilt move inside it instead of pushing into the stitching
-            // above or the label below.
-            Box(
-                modifier = Modifier.size(iconSize + 14.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                FeltIcon(
-                    icon,
-                    Modifier
-                        .offset(y = bob.dp)
-                        .rotate(tilt)
-                        .size(iconSize),
-                )
-            }
-            com.cojocari.alphabet.ui.components.FitText(
-                label,
-                // Side room so a long label ("Colors & Shapes" on a phone) wraps or shrinks before it touches the stitching.
-                modifier = Modifier.padding(horizontal = 6.dp),
-                fontSize = (height.value * 0.13f).coerceIn(18f, 40f).sp,
-                maxLines = 2,
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        // Small and out of the way, behind the parental gate.
+        Box(
+            modifier = Modifier
+                .size(48.dp)
+                .clip(CircleShape)
+                .background(FeltColors.Cream)
+                .stitchedRing(color = FeltColors.LinenDark)
+                .semantics { contentDescription = t.parentTitle }
+                .bouncyClick(onParent),
+            contentAlignment = Alignment.Center,
+        ) { FeltIcon(Res.drawable.icon_gear, Modifier.size(34.dp)) }
+        Spacer(Modifier.weight(1f))
+        pill({ sfx.tap(); onStickers() }) {
+            FeltIcon(Res.drawable.icon_star, Modifier.size(32.dp))
+            Text(
+                "${progress.stars}",
+                fontSize = 26.sp,
                 fontWeight = FontWeight.Black,
-                color = Color.White,
-                style = TextStyle(shadow = Shadow(Color.Black.copy(alpha = 0.2f), Offset(2f, 3f), 4f)),
+                color = Color(0xFFF77F00),
+                modifier = Modifier.padding(start = 6.dp),
             )
         }
+        if (roomy && progress.streak > 0) {
+            Spacer(Modifier.width(10.dp))
+            pill({ sfx.tap(); speaker.say(t.streak(progress.streak)) }) {
+                Text("🔥", fontSize = 26.sp)
+                Text(
+                    "${progress.streak}",
+                    fontSize = 26.sp,
+                    fontWeight = FontWeight.Black,
+                    color = Color(0xFFE63946),
+                    modifier = Modifier.padding(start = 4.dp),
+                )
+            }
+        }
+        // Today's gift, wiggling until it's opened.
+        if (progress.giftAvailable) {
+            Box(
+                modifier = Modifier
+                    .padding(start = if (compact) 6.dp else 10.dp)
+                    .size(if (compact) 52.dp else 60.dp)
+                    .rotate(giftWiggle)
+                    .bouncyClick {
+                        sfx.fanfare()
+                        speaker.say(t.giftOpened)
+                        progress.openGift()
+                    },
+                contentAlignment = Alignment.Center,
+            ) { FeltIcon(Res.drawable.icon_gift, Modifier.size(if (compact) 44.dp else 52.dp)) }
+        }
     }
+}
+
+private val StoryOrange = Color(0xFFF9731A)
+private val OnFelt = TextStyle(shadow = Shadow(Color.Black.copy(alpha = 0.25f), Offset(1f, 2f), 4f))
+
+/** Hupi's Adventure on phones and portrait tablets: Hupi, the main character, stands in front of the card. */
+@Composable
+private fun StoryCard(title: String, width: Dp, height: Dp, onStory: () -> Unit, onHupi: () -> Unit) {
+    val card = height * 0.56f
+    val hupi = height * 0.97f
+    Box(Modifier.size(width, height)) {
+        FeltPillow(StoryOrange, width, card, Modifier.align(Alignment.BottomCenter).bouncyClick(onStory)) {
+            Row(
+                Modifier.fillMaxSize().padding(start = hupi * 0.95f, end = card * 0.18f),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                FitText(
+                    title,
+                    modifier = Modifier.weight(1f),
+                    fontSize = (card * 0.185f).asFixedSp(),
+                    maxLines = 2,
+                    fontWeight = FontWeight.Black,
+                    color = Color.White,
+                    style = OnFelt,
+                )
+                FeltPlayTriangle(card * 0.34f)
+            }
+        }
+        FeltHupi(
+            Modifier.align(Alignment.BottomStart).offset(y = -card * 0.05f).size(hupi * 0.95f, hupi).bouncyClick(onHupi),
+            outline = HupiWithoutFloor,
+        )
+    }
+}
+
+/** The same card for landscape tablets: Hupi above, the title and ▶ under his feet. */
+@Composable
+private fun StoryCardTall(title: String, width: Dp, height: Dp, onStory: () -> Unit, onHupi: () -> Unit) {
+    val words = height * 0.18f
+    val hupi = minOf(height * 0.76f, width * 0.98f)
+    Box(Modifier.size(width, height)) {
+        FeltPillow(
+            StoryOrange, width, words + hupi * 0.48f,
+            Modifier.align(Alignment.BottomCenter).bouncyClick(onStory),
+            roundness = 0.18f,
+        ) {
+            Row(
+                Modifier.align(Alignment.BottomCenter).height(words).padding(start = width * 0.09f, end = width * 0.09f, bottom = words * 0.14f),
+                horizontalArrangement = Arrangement.spacedBy(width * 0.04f),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                FitText(
+                    title,
+                    modifier = Modifier.weight(1f, fill = false),
+                    fontSize = minOf(words * 0.36f, width * 0.10f).asFixedSp(),
+                    fontWeight = FontWeight.Black,
+                    color = Color.White,
+                    style = OnFelt,
+                )
+                FeltPlayTriangle(words * 0.46f)
+            }
+        }
+        FeltHupi(
+            Modifier.align(Alignment.BottomCenter).offset(y = -words).size(hupi * 0.95f, hupi).bouncyClick(onHupi),
+            outline = HupiWithoutFloor,
+        )
+    }
+}
+
+/** A world on the home screen: its picture on a white felt circle and its name; [wide] puts them side by side. */
+@Composable
+private fun WorldButton(world: World, label: String, width: Dp, height: Dp, wide: Boolean, onClick: () -> Unit) {
+    val disc = minOf(height * if (wide) 0.74f else 0.58f, width * 0.56f)
+    val picture: @Composable () -> Unit = {
+        Box(Modifier.size(disc).clip(CircleShape).background(Color(0xFFFFFDF6)), contentAlignment = Alignment.Center) {
+            when (world) {
+                World.Letters ->
+                    FeltBlocks("ABC", listOf(Color(0xFFF08A24), Color(0xFF2E9E4F), Color(0xFFE4572E)), disc * 0.62f)
+                World.Numbers ->
+                    FeltBlocks("123", listOf(Color(0xFF7B4B94), Color(0xFFE4572E), Color(0xFF17A398)), disc * 0.62f)
+                else -> FeltIcon(worldIcon(world), Modifier.size(disc * 0.74f))
+            }
+        }
+    }
+    val name: @Composable (Dp) -> Unit = { size ->
+        FitText(
+            label,
+            fontSize = size.asFixedSp(),
+            fontWeight = FontWeight.Black,
+            color = Color.White,
+            style = OnFelt,
+        )
+    }
+    FeltPillow(homeColor(world), width, height, Modifier.bouncyClick(onClick), roundness = 0.26f) {
+        if (wide) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(height * 0.22f),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                picture()
+                name(height * 0.26f)
+            }
+        } else {
+            Column(
+                Modifier.fillMaxSize().padding(start = height * 0.19f, end = height * 0.19f, top = height * 0.09f, bottom = height * 0.135f),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceBetween,
+            ) {
+                picture()
+                name(minOf(height * 0.155f, width * 0.12f))
+            }
+        }
+    }
+}
+
+/** Strong felt colours for the home buttons, all different, with white names on them. */
+private fun homeColor(world: World): Color = when (world) {
+    World.Letters -> Color(0xFFE63E7B)
+    World.Numbers -> Color(0xFF1E88D8)
+    World.Reading -> Color(0xFF8E5BD0)
+    World.Writing -> Color(0xFF3FAE52)
+    World.Math -> Color(0xFFF2542D)
+    World.Art -> Color(0xFFF5A000)
+    World.Animals -> Color(0xFF17A398)
+    World.Experiments -> Color(0xFF7048E8)
+}
+
+/** Hupi's outline in hupi.webp from the wings down: leaves out the pale photo floor around the feet. */
+private val HupiWithoutFloor = GenericShape { size, _ ->
+    // Points in the picture's own pixels (855 × 900), from the bottom right, around the feet, to the left wing.
+    val points = listOf(
+        855 to 0, 855 to 700, 735 to 805, 680 to 818, 700 to 850, 696 to 868, 655 to 876, 635 to 886, 590 to 888, 558 to 884,
+        545 to 868, 542 to 855, 440 to 855, 433 to 880, 415 to 887, 350 to 886, 325 to 880, 320 to 874, 285 to 870,
+        276 to 855, 282 to 840, 300 to 828, 285 to 815, 262 to 796, 250 to 777, 238 to 750, 0 to 750, 0 to 0,
+    )
+    points.forEachIndexed { i, (x, y) ->
+        val px = size.width * x / 855f
+        val py = size.height * y / 900f
+        if (i == 0) moveTo(px, py) else lineTo(px, py)
+    }
+    close()
 }
 
 /** A world's own page: its games as big tiles, paid ones with a lock badge. */
@@ -726,72 +556,6 @@ fun WorldScreen(world: World, onBack: () -> Unit, onGame: (GameId) -> Unit, onLo
     }
 }
 
-/** The big entry to Hupi's Adventure, above the worlds: Hupi as he is now and the chapter reached. */
-@Composable
-private fun StoryBanner(roomy: Boolean, onClick: () -> Unit) {
-    val story = com.cojocari.alphabet.story.LocalStory.current
-    val s = LocalLanguage.current.story
-    val height = if (roomy) 130.dp else if (isCompactWidth()) 92.dp else 104.dp
-    Box(
-        modifier = Modifier
-            .padding(top = 14.dp)
-            .fillMaxWidth()
-            .height(height)
-            .shadow(12.dp, RoundedCornerShape(36.dp))
-            .clip(RoundedCornerShape(36.dp))
-            .background(FeltColors.Orange)
-            .bouncyClick(onClick)
-            .stitchedBorder(corner = 36.dp, inset = 7.dp),
-    ) {
-        // Solid orange felt with a stitched edge; the patch photo stretched
-        // sideways into hair-like stripes at banner aspect ratios.
-    Row(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        // Felt Hupi grows with the child's story stage; the badge shows the
-        // scarf colour they picked (the photo scarf itself stays red).
-        Box(contentAlignment = Alignment.BottomEnd) {
-            val grown = (height - 12.dp) * (0.72f + 0.04f * story.stage.coerceAtMost(7))
-            FeltHupi(Modifier.size(grown))
-            Box(
-                Modifier
-                    .size(22.dp)
-                    .clip(CircleShape)
-                    .background(com.cojocari.alphabet.story.ScarfColors[story.scarf])
-                    .border(3.dp, Color.White, CircleShape),
-            )
-        }
-        if (roomy) {
-            FeltFox(Modifier.size(54.dp).align(Alignment.Bottom))
-            FeltBunny(Modifier.size(54.dp).align(Alignment.Bottom))
-            FeltHedgehog(Modifier.size(48.dp).align(Alignment.Bottom))
-        }
-        Column(Modifier.weight(1f).padding(start = 12.dp)) {
-            com.cojocari.alphabet.ui.components.FitText(
-                s.title,
-                fontSize = if (roomy) 34.sp else 26.sp,
-                fontWeight = FontWeight.Black,
-                color = Color.White,
-                style = TextStyle(shadow = Shadow(Color.Black.copy(alpha = 0.25f), Offset(2f, 3f), 4f)),
-            )
-            Text(
-                if (story.finished) s.storyFinished
-                else s.chapterLabel(com.cojocari.alphabet.story.chapterOf(story.done.coerceAtMost(com.cojocari.alphabet.story.TotalScenes - 1))),
-                fontSize = if (roomy) 20.sp else 16.sp,
-                color = Color.White.copy(alpha = 0.9f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        Box(
-            Modifier.size(if (roomy) 70.dp else 56.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.25f)),
-            contentAlignment = Alignment.Center,
-        ) { Text("▶", fontSize = if (roomy) 34.sp else 26.sp, color = Color.White) }
-    }
-    }
-}
-
 /** A world's own story path with Hupi, above the world's games: Hupi, the stars won so far and ▶. */
 @Composable
 private fun PathBanner(world: World, path: List<Int>, onClick: () -> Unit) {
@@ -848,6 +612,7 @@ private fun worldIcon(world: World): DrawableResource = when (world) {
     World.Math -> Res.drawable.icon_add
     World.Art -> Res.drawable.icon_palette
     World.Animals -> Res.drawable.icon_paw
+    World.Experiments -> Res.drawable.icon_rocket
 }
 
 /** Unique felt icon for every mini-game tile, suggesting what the game is. */
@@ -876,6 +641,14 @@ private fun gameIcon(game: GameId): DrawableResource = when (game) {
     GameId.AnimalsFarm -> Res.drawable.icon_cow
     GameId.AnimalsWild -> Res.drawable.icon_lion
     GameId.AnimalsAll -> Res.drawable.icon_animals_all
+    GameId.MixColors -> Res.drawable.icon_rainbow
+    GameId.FloatSink -> Res.drawable.icon_fish
+    GameId.Magnets -> Res.drawable.icon_key
+    GameId.Shadows -> Res.drawable.icon_sun
+    GameId.HotCold -> Res.drawable.icon_ice_cream
+    GameId.Sounds -> Res.drawable.icon_music
+    GameId.Growing -> Res.drawable.icon_flower
+    GameId.DayNight -> Res.drawable.icon_moon
 }
 
 /**

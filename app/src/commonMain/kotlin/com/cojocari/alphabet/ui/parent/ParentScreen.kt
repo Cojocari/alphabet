@@ -1,6 +1,7 @@
 package com.cojocari.alphabet.ui.parent
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -28,9 +30,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -40,11 +45,13 @@ import com.cojocari.alphabet.audio.LocalSpeaker
 import com.cojocari.alphabet.billing.LocalBilling
 import com.cojocari.alphabet.data.LocalProgress
 import com.cojocari.alphabet.data.Stickers
+import com.cojocari.alphabet.i18n.Language
 import com.cojocari.alphabet.i18n.LocalLanguage
 import com.cojocari.alphabet.ui.components.FeltColors
 import com.cojocari.alphabet.ui.components.FeltPicture
 import com.cojocari.alphabet.ui.components.LinenBackground
 import com.cojocari.alphabet.ui.components.TopBar
+import com.cojocari.alphabet.ui.components.bouncyClick
 import com.cojocari.alphabet.ui.components.stitchedBorder
 import com.cojocari.alphabet.ui.theme.Ink
 import com.cojocari.alphabet.story.belongsTo
@@ -53,7 +60,7 @@ import com.cojocari.alphabet.story.short
 
 /** Settings and the purchase, for adults only (reached through the parental gate). */
 @Composable
-fun ParentScreen(onBack: () -> Unit) {
+fun ParentScreen(onBack: () -> Unit, onLanguage: (Language) -> Unit) {
     val speaker = LocalSpeaker.current
     val progress = LocalProgress.current
     val billing = LocalBilling.current
@@ -162,6 +169,23 @@ fun ParentScreen(onBack: () -> Unit) {
                 }
 
                 Section {
+                    // The game's language (on the home screen until the 2026-12-15 redesign).
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Language.entries.forEach { lang ->
+                            val selected = lang == language
+                            Box(
+                                modifier = Modifier
+                                    .size(60.dp)
+                                    .clip(CircleShape)
+                                    .background(if (selected) Color.White else Color.Transparent)
+                                    .border(if (selected) 4.dp else 1.dp, if (selected) FeltColors.Sky else FeltColors.LinenDark, CircleShape)
+                                    .alpha(if (selected) 1f else 0.6f)
+                                    .semantics { contentDescription = lang.name }
+                                    .bouncyClick { if (!selected) onLanguage(lang) },
+                                contentAlignment = Alignment.Center,
+                            ) { Text(lang.flag, fontSize = 32.sp) }
+                        }
+                    }
                     if (speaker.voiceCount > 1) {
                         SettingRow(t.voice) {
                             OutlinedButton(onClick = {

@@ -153,7 +153,13 @@ fun CleverOwlApp(
                             current == "house" -> com.cojocari.alphabet.story.StoryHouseScreen(onBack = { route = "story" })
                             current == "stickers" -> StickersScreen(onBack = goHome, onScene = { route = "scene" })
                             current == "scene" -> com.cojocari.alphabet.ui.StickerSceneScreen(onBack = { route = "stickers" })
-                            current == "parent" -> ParentScreen(onBack = goHome)
+                            current == "parent" -> ParentScreen(
+                                onBack = goHome,
+                                onLanguage = {
+                                    language = it
+                                    saveLanguage(it)
+                                },
+                            )
                             current == "unlock" -> com.cojocari.alphabet.ui.parent.PaywallScreen(onBack = { route = unlockReturn })
                             current.startsWith("path:") && pathWorldOf(current)?.storyPath != null -> {
                                 val world = pathWorldOf(current)!!
@@ -197,10 +203,6 @@ fun CleverOwlApp(
                                 onStory = { route = "story" },
                                 onStickers = { route = "stickers" },
                                 onParent = { gatePurpose = "parent"; gate = true },
-                                onLanguage = {
-                                    language = it
-                                    saveLanguage(it)
-                                },
                             )
                         }
                     }

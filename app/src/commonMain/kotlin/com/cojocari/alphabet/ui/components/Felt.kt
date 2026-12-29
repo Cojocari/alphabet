@@ -27,6 +27,8 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -351,12 +353,12 @@ private fun rememberBob(label: String, amount: Float = 3f, millis: Int = 1100): 
  * lives in story/Hupi.kt and is used on the story map.
  */
 @Composable
-fun FeltHupi(modifier: Modifier = Modifier) {
+fun FeltHupi(modifier: Modifier = Modifier, outline: Shape = RectangleShape) {
     val bob = rememberBob("feltHupi")
     Image(
         painter = painterResource(Res.drawable.hupi),
         contentDescription = null,
-        modifier = modifier.offset(y = bob.dp),
+        modifier = modifier.offset(y = bob.dp).clip(outline),
         contentScale = ContentScale.Fit,
     )
 }
