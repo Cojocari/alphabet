@@ -23,8 +23,8 @@ captions="1|home|Learn through play: letters, numbers, reading|Învață jucând
 4|trace|Trace letters and numbers with helpful arrows|Scrie literele și cifrele cu săgeți ajutătoare
 5|letters|\"Learn with Hupi\" in every world|„Învață cu Hupi” în fiecare lume
 6|house|See what your child has learned|Vezi ce a învățat copilul
-7|balloons|24 games on 3 levels|24 de jocuri, pe 3 niveluri
-8|animals|28 animals with real sounds|28 de animale cu sunete reale"
+7|balloons|32 games on 3 levels|32 de jocuri, pe 3 niveluri
+8|experiments|8 interactive science experiments|8 experimente interactive de știință"
 
 for lang in en ro; do
   mkdir -p "$out/$lang"

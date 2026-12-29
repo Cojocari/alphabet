@@ -191,7 +191,7 @@ Screenshot order and captions (Romanian / English):
 5. Letters world: „Învață cu Hupi” în fiecare lume / "Learn with Hupi" in every world
 6. Hupi's house: „Vezi ce a învățat copilul” / "See what your child has learned"
 7. Balloons: „32 de jocuri, pe 3 niveluri” / “32 games on 3 levels”
-8. Animals: „28 de animale cu sunete reale” / "28 animals with real sounds"
+8. Experiments: „8 experimente interactive de știință” / “8 interactive science experiments”
 
 To redo them after a change (felt look since 5.0: linen background, dark Nunito caption, the screen in a stitched
 coral felt frame, `branding/appstore-frame.html`): build the debug APK, start an Android emulator, then from Git Bash

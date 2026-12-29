@@ -124,6 +124,11 @@ The beige Hupi with button eyes and the knitted red scarf stays (Muse's brown-ow
 not a redesign). After the v5.0 tag, Muse's `hupi-characters-clean.zip` replaced hupi/fox/bunny/hedgehog (same
 sizes, cleaner edges; the whitish photo floor under the feet is still mostly there) and added `icon-panda` (🐼 now
 felt, e.g. in the sticker album). In v5.1 (5.0 was tagged before it; the store release is 5.1).
+**v5.2 (versionCode 17), 2026-12-29:** home screen redesign (design A1: calm linen, big Hupi, felt world buttons,
+no scene background) and the new Experiments world (8 interactive science experiments for ages 2–6, all free, no
+story mode, no difficulty levels): Mix Colors, Float or Sink, Magnets, Shadows, Hot & Cold, Sounds, Growing,
+Day & Night. Safety warnings on messy and adult-supervision experiments. Code in `ui/experiments/`. Not yet
+uploaded to either store.
 
 ## 2026-11-22, iOS port (merged into `develop` in v4.2)
 - iOS port (Kotlin Multiplatform, see `docs/ios.md`). GitHub Actions builds it, takes simulator screenshots
