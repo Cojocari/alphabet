@@ -124,14 +124,16 @@ Found a problem or have an idea? Write to us from the grown-ups' corner – we r
 
 ## Release notes, version 5.4 (≤500 per language; also the App Store's "What's New")
 
+Covers 5.3 too: 5.4 took its place on Google Play before it went live.
+
 Romanian:
 ```
-Nou: schimbi limba de pe orice ecran! Steagurile României și Marii Britanii sunt acum mereu sus, iar limba aleasă este evidențiată. Povestea, cartonașele și desenul rămân unde erau. Butonul „Experimente” are acum aceeași voce ca restul aplicației.
+Nou: 50 de experimente de știință de făcut acasă, împreună cu un adult! Lampa cu lavă, vulcanul, curcubeul din bomboane și multe altele, cu imagini animate și avertismente de siguranță. Primele 10 sunt gratuite. Steagurile de sus schimbă limba de pe orice ecran, iar limba aleasă este evidențiată. Plus: ecran principal nou, mai simplu, cu Hupi în prim-plan, și corecturi la vocea în română.
 ```
 
 English:
 ```
-New: change the language from any screen! The Romanian and British flags are now always at the top, with the chosen language highlighted. The story, the cards and your drawing stay where they were. Plus: a recorded Romanian voice for the Experiments button.
+New: 50 science experiments to do at home, together with a grown-up! A lava lamp, a volcano, a candy rainbow and many more, with moving pictures and safety warnings. The first 10 are free. The flags at the top change the language from any screen, and the chosen one is highlighted. Plus: a new, simpler home screen with Hupi front and centre, and fixes to the Romanian voice.
 ```
 
 ## Release notes, version 5.3 (≤500 per language; also the App Store's "What's New")
