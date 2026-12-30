@@ -70,8 +70,8 @@ android {
         applicationId = "com.cojocari.alphabet"
         minSdk = 26
         targetSdk = 36
-        versionCode = 19
-        versionName = "5.3"
+        versionCode = 20
+        versionName = "5.4"
     }
 
     signingConfigs {

@@ -122,6 +122,18 @@ Found a problem or have an idea? Write to us from the grown-ups' corner – we r
 
 ---
 
+## Release notes, version 5.4 (≤500 per language; also the App Store's "What's New")
+
+Romanian:
+```
+Nou: schimbi limba de pe orice ecran! Steagurile României și Marii Britanii sunt acum mereu sus, iar limba aleasă este evidențiată. Povestea, cartonașele și desenul rămân unde erau. Butonul „Experimente” are acum aceeași voce ca restul aplicației.
+```
+
+English:
+```
+New: change the language from any screen! The Romanian and British flags are now always at the top, with the chosen language highlighted. The story, the cards and your drawing stay where they were. Plus: a recorded Romanian voice for the Experiments button.
+```
+
 ## Release notes, version 5.3 (≤500 per language; also the App Store's "What's New")
 
 Romanian:
