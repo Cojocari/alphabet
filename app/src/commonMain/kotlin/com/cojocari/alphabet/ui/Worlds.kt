@@ -156,7 +156,8 @@ fun GameContent(id: GameId, onBack: () -> Unit, onUnlock: () -> Unit) {
     // Bumped by "play again" at the end of a demo, to start it over.
     var demoRun by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
     // Changing the level (or buying) restarts the game with freshly generated rounds.
-    key(language, id, d, premium, demoRun) {
+    // So does changing the language, except in the cards, animals and drawing: they stay where they are.
+    key(language.takeIf { id.hasLevels }, id, d, premium, demoRun) {
     val access = remember {
         com.cojocari.alphabet.ui.components.GameAccess(
             demo = demo,
@@ -175,7 +176,7 @@ fun GameContent(id: GameId, onBack: () -> Unit, onUnlock: () -> Unit) {
     ) {
         when (id) {
             GameId.LetterCards -> {
-                val items = remember {
+                val items = remember(language) {
                     language.alphabet.map {
                         CardItem(
                             "${it.char} ${it.char.lowercaseChar()}", it.emoji, 110.sp, it.word,
@@ -196,7 +197,7 @@ fun GameContent(id: GameId, onBack: () -> Unit, onUnlock: () -> Unit) {
             GameId.FirstLetter -> PickGame(onBack) { firstLetterRound(language, d, rnd) }
 
             GameId.NumberCards -> {
-                val items = remember {
+                val items = remember(language) {
                     (1..20).map { n ->
                         val size = when {
                             n <= 5 -> 80.sp

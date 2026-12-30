@@ -132,12 +132,15 @@ fun StoryScene(scene: Int, onExit: (finished: Boolean) -> Unit, startStep: Int =
         LocalGameAccess provides access,
         LocalShowDifficulty provides true,
     ) {
+        // Kept when the language changes: a tap on the flag doesn't send the child back to the start.
+        var index by remember(level) { mutableIntStateOf(startStep) }
         key(language, level) {
             val steps = remember {
                 if (scene == WarmupScene) buildWarmup(language, story)
                 else buildScene(scene, language, level, story, progress.premium, path = path)
             }
-            var index by remember { mutableIntStateOf(startStep) }
+            // The other language's scene may be shorter.
+            remember { if (index > steps.lastIndex) index = steps.lastIndex }
             val stepScope = rememberCoroutineScope()
             var mood by remember { mutableStateOf(Mood.Normal) }
             var struggles by remember { mutableIntStateOf(0) }

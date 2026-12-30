@@ -103,6 +103,7 @@ import com.cojocari.alphabet.resources.icon_trace_small
 import com.cojocari.alphabet.resources.icon_which_word
 import org.jetbrains.compose.resources.DrawableResource
 import com.cojocari.alphabet.ui.components.FitText
+import com.cojocari.alphabet.ui.components.LanguagePicker
 import com.cojocari.alphabet.ui.components.TopBar
 import com.cojocari.alphabet.ui.components.asFixedSp
 import com.cojocari.alphabet.ui.components.stitchedBorder
@@ -203,7 +204,7 @@ fun HomeScreen(
     }
 }
 
-/** The grown-ups' gear on the left; the stars (sticker book), day streak and daily gift on the right. */
+/** The grown-ups' gear and the language flags on the left; the stars (sticker book), day streak and daily gift on the right. */
 @Composable
 private fun HomeTopBar(onStickers: () -> Unit, onParent: () -> Unit) {
     val speaker = LocalSpeaker.current
@@ -238,6 +239,7 @@ private fun HomeTopBar(onStickers: () -> Unit, onParent: () -> Unit) {
                 .bouncyClick(onParent),
             contentAlignment = Alignment.Center,
         ) { FeltIcon(Res.drawable.icon_gear, Modifier.size(34.dp)) }
+        LanguagePicker(height = 48.dp, modifier = Modifier.padding(start = 8.dp))
         Spacer(Modifier.weight(1f))
         pill({ sfx.tap(); onStickers() }) {
             FeltIcon(Res.drawable.icon_star, Modifier.size(32.dp))

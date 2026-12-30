@@ -169,7 +169,7 @@ fun ParentScreen(onBack: () -> Unit, onLanguage: (Language) -> Unit) {
                 }
 
                 Section {
-                    // The game's language (on the home screen until the 2026-12-15 redesign).
+                    // The game's language (also the flags at the top of every screen).
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Language.entries.forEach { lang ->
                             val selected = lang == language

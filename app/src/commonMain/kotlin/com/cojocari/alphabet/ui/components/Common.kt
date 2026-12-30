@@ -13,6 +13,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.semantics.selected
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -40,6 +46,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.cojocari.alphabet.i18n.Language
+import com.cojocari.alphabet.i18n.LocalLanguage
 
 /** Makes anything squish a little when pressed, which small kids find satisfying. */
 @Composable
@@ -136,12 +144,58 @@ fun RepeatQuestionButton(onClick: () -> Unit, modifier: Modifier = Modifier, siz
     }
 }
 
+/** Changes the app's language from any screen; provided by CleverOwlApp. */
+val LocalSetLanguage = staticCompositionLocalOf<(Language) -> Unit> { {} }
+
+/**
+ * Both languages' flags side by side: the selected one in full colour with a blue ring, the other
+ * smaller and faded. On every screen, next to the home button (or the grown-ups' gear on the home screen).
+ */
+@Composable
+fun LanguagePicker(height: Dp, modifier: Modifier = Modifier) {
+    val current = LocalLanguage.current
+    val setLanguage = LocalSetLanguage.current
+    val pill = RoundedCornerShape(50)
+    val circle = height * 0.74f
+    Row(
+        modifier = modifier
+            .height(height)
+            .shadow(4.dp, pill)
+            .clip(pill)
+            .background(FeltColors.Cream)
+            .padding(horizontal = 3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Language.entries.forEach { lang ->
+            val isSelected = lang == current
+            Box(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .width(circle)
+                    .semantics { contentDescription = lang.name; selected = isSelected }
+                    .bouncyClick { if (!isSelected) setLanguage(lang) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(circle)
+                        .clip(CircleShape)
+                        .background(if (isSelected) Color.White else Color.Transparent)
+                        .border(if (isSelected) 3.dp else 0.dp, if (isSelected) FeltColors.Sky else Color.Transparent, CircleShape)
+                        .alpha(if (isSelected) 1f else 0.4f),
+                    contentAlignment = Alignment.Center,
+                ) { Text(lang.flag, fontSize = (circle.value * if (isSelected) 0.56f else 0.46f).sp) }
+            }
+        }
+    }
+}
+
 /** Goes straight to the home screen from anywhere; provided by MainActivity. */
 val LocalGoHome = staticCompositionLocalOf<() -> Unit> { {} }
 
 /**
- * Top bar with a back button (one step up: game → its world → home) and a home button
- * on the left, and optional extra content on the right.
+ * Top bar with a back button (one step up: game → its world → home), a home button
+ * and the language flags on the left, and optional extra content on the right.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -150,7 +204,7 @@ fun TopBar(onBack: () -> Unit, trailing: @Composable () -> Unit = {}) {
     // Phones (an iPhone 17 Pro is 402 dp wide) get smaller buttons, and whatever still doesn't
     // fit moves to a second line instead of running off the screen.
     val compact = isCompactWidth()
-    val button = if (compact) 52.dp else 64.dp
+    val button = if (compact) 48.dp else 64.dp
     FlowRow(
         modifier = Modifier
             .fillMaxWidth()
@@ -159,9 +213,10 @@ fun TopBar(onBack: () -> Unit, trailing: @Composable () -> Unit = {}) {
         verticalArrangement = Arrangement.spacedBy(8.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 12.dp)) {
             RoundButton(emoji = "⬅️", color = FeltColors.Sunshine, onClick = onBack, size = button)
             RoundButton(emoji = "🏠", color = FeltColors.Sky, onClick = goHome, size = button)
+            LanguagePicker(height = button)
         }
         // While a finished round waits for the voice, ➡️ (move on now) takes the picker's place.
         if (PacingGate.waiting) SkipButton(size = button)
@@ -220,10 +275,11 @@ fun DifficultyPicker() {
                             speaker.say(t.difficultyNames[d.ordinal])
                         }
                     }
-                    .padding(horizontal = if (compact) 9.dp else 16.dp, vertical = if (compact) 8.dp else 10.dp),
+                    .padding(horizontal = if (compact) 7.dp else 16.dp, vertical = if (compact) 8.dp else 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                LevelBars(level = d.ordinal + 1, color = if (selected) Color.White else color)
+                // On phones the lock takes the bars' place, so the picker fits next to the flags.
+                if (!locked || !compact) LevelBars(level = d.ordinal + 1, color = if (selected) Color.White else color)
                 if (showWords) {
                     Text(
                         t.difficultyNames[d.ordinal].trimEnd('!'),
@@ -233,7 +289,7 @@ fun DifficultyPicker() {
                         modifier = Modifier.padding(start = 10.dp),
                     )
                 }
-                if (locked) Text("🔒", fontSize = 18.sp, modifier = Modifier.padding(start = 6.dp))
+                if (locked) Text("🔒", fontSize = 18.sp, modifier = Modifier.padding(start = if (compact) 0.dp else 6.dp))
             }
         }
     }

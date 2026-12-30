@@ -27,6 +27,7 @@ import com.cojocari.alphabet.billing.Billing
 import com.cojocari.alphabet.billing.LocalBilling
 import com.cojocari.alphabet.data.LocalProgress
 import com.cojocari.alphabet.data.Progress
+import com.cojocari.alphabet.i18n.Language
 import com.cojocari.alphabet.i18n.LocalLanguage
 import com.cojocari.alphabet.i18n.loadLanguage
 import com.cojocari.alphabet.i18n.saveLanguage
@@ -41,6 +42,7 @@ import com.cojocari.alphabet.ui.World
 import com.cojocari.alphabet.ui.WorldScreen
 import com.cojocari.alphabet.ui.components.LinenBackground
 import com.cojocari.alphabet.ui.components.LocalGoHome
+import com.cojocari.alphabet.ui.components.LocalSetLanguage
 import com.cojocari.alphabet.ui.parent.ParentGate
 import com.cojocari.alphabet.ui.experiments.Exp
 import com.cojocari.alphabet.ui.experiments.ExperimentScreen
@@ -97,6 +99,14 @@ fun CleverOwlApp(
         var unlockReturn by remember { mutableStateOf("home") }
         val openUnlock = { unlockReturn = route; gatePurpose = "unlock"; gate = true }
         val goHome = remember { { route = "home" } }
+        val setLanguage: (Language) -> Unit = remember(speaker) {
+            {
+                // Don't finish a sentence in the old language.
+                speaker.stop()
+                language = it
+                saveLanguage(it)
+            }
+        }
 
         // Count play time while the app is on screen.
         androidx.compose.runtime.LaunchedEffect(Unit) {
@@ -113,6 +123,7 @@ fun CleverOwlApp(
             LocalFeltSounds provides rememberFeltSounds { progress.soundEffects },
             LocalBilling provides billing,
             LocalGoHome provides goHome,
+            LocalSetLanguage provides setLanguage,
             com.cojocari.alphabet.story.LocalStory provides story,
         ) {
             Surface(
@@ -161,10 +172,7 @@ fun CleverOwlApp(
                             current == "scene" -> com.cojocari.alphabet.ui.StickerSceneScreen(onBack = { route = "stickers" })
                             current == "parent" -> ParentScreen(
                                 onBack = goHome,
-                                onLanguage = {
-                                    language = it
-                                    saveLanguage(it)
-                                },
+                                onLanguage = setLanguage,
                             )
                             current == "unlock" -> com.cojocari.alphabet.ui.parent.PaywallScreen(onBack = { route = unlockReturn })
                             current.startsWith("path:") && pathWorldOf(current)?.storyPath != null -> {

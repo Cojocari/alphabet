@@ -57,14 +57,16 @@ import com.cojocari.alphabet.ui.components.stitchedRing
 fun LettersScreen(onHome: () -> Unit, items: List<CardItem>) {
     val speaker = LocalSpeaker.current
 
-    var index by rememberSaveable { mutableIntStateOf(0) }
-    val letter = items[index.coerceAtMost(items.lastIndex)]
+    var saved by rememberSaveable { mutableIntStateOf(0) }
+    // The Romanian alphabet is longer, and the language can change here.
+    val index = saved.coerceAtMost(items.lastIndex)
+    val letter = items[index]
 
     fun go(delta: Int) {
-        index = (index + delta + items.size) % items.size
+        saved = (saved.coerceAtMost(items.lastIndex) + delta + items.size) % items.size
     }
 
-    LaunchedEffect(index) { speaker.say(letter.spoken) }
+    LaunchedEffect(index, items) { speaker.say(letter.spoken) }
 
     val strip = rememberLazyListState()
     LaunchedEffect(index) { strip.animateScrollToItem((index - 2).coerceAtLeast(0)) }
@@ -85,7 +87,7 @@ fun LettersScreen(onHome: () -> Unit, items: List<CardItem>) {
                 .weight(1f)
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp, vertical = 8.dp)
-                .pointerInput(Unit) {
+                .pointerInput(items) {
                     var dragged = 0f
                     detectHorizontalDragGestures(
                         onDragStart = { dragged = 0f },
@@ -123,7 +125,7 @@ fun LettersScreen(onHome: () -> Unit, items: List<CardItem>) {
                         .shadow(4.dp, CircleShape)
                         .clip(CircleShape)
                         .background(if (i == index) l.color else FeltColors.Cream)
-                        .bouncyClick { index = i }
+                        .bouncyClick { saved = i }
                         .stitchedRing(color = if (i == index) FeltColors.StitchCream else l.color),
                     contentAlignment = Alignment.Center,
                 ) {
